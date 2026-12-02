@@ -585,6 +585,17 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     setSelection(current => toggle(current, next));
   };
 
+  /**
+   * A press that started on the globe, never turned it and lands on no target
+   * drops the selection. Keyboard readers clear it on the selected target.
+   */
+  const clearOnEmptyTap = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.moved) return;
+    if ((event.target as Element).closest('button')) return;
+    setSelection(null);
+  };
+
   return (
     <div className="mt-8">
       {/*
@@ -600,6 +611,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       <div
         className="relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing"
         onPointerDown={onPointerDown}
+        onPointerUp={clearOnEmptyTap}
       >
         <div ref={containerRef} className="size-full" />
         <div className="hidden supports-[anchor-name:--a]:contents">
