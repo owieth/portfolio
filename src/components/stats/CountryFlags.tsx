@@ -9,7 +9,7 @@ import Image from 'next/image';
  * eleven flags pinned to it would fight the tiering for attention.
  *
  * A server component. Nothing here is interactive, so none of it needs to join
- * the MapLibre chunk `FlightGlobe` already pays for.
+ * the client bundle `FlightGlobe` already pays for.
  */
 
 /**

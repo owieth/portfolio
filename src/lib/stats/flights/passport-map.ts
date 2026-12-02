@@ -1,12 +1,11 @@
 /**
  * The map panel of the passport share card, as one SVG string.
  *
- * The globe on /stats cannot be reused: MapLibre needs WebGL and a tile
- * server, and an OG route has neither. What is reused is everything above the
- * renderer — the same `rankRoutes` and `airportVisits`, the same
- * `greatCirclePath`, the same tiers and the same accent — so the card and the
- * globe describe the same flights and weight them the same way. Only the
- * projection is new.
+ * The globe on /stats cannot be reused: cobe needs WebGL, and an OG route has
+ * none. What is reused is everything above the renderer — the same
+ * `rankRoutes` and `airportVisits`, the same tiers and the same accent — so
+ * the card and the globe describe the same flights. The card samples its arcs
+ * with `greatCirclePath` and projects them itself.
  *
  * A string, rather than JSX satori could render directly, because a string is
  * the return value of a pure function and `passport-map.test.ts` can read it.
