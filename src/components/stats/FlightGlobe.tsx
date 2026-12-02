@@ -408,6 +408,8 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     [legs],
   );
 
+  // False until cobe has a context, and so anchors for the targets to follow.
+  const [built, setBuilt] = useState(false);
   const [selection, setSelection] = useState<Selection | null>(null);
   // Read by the effect that builds the globe, which must not rebuild on a tap.
   const selectionRef = useRef<Selection | null>(null);
@@ -497,6 +499,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
         ...paint(routes, airports, selectionRef.current, palette),
       });
       globeRef.current = globe;
+      setBuilt(contextOf(canvas) !== null);
       if (!spins) settle();
     };
 
@@ -561,6 +564,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       }
       container.replaceChildren();
       globeRef.current = null;
+      setBuilt(false);
     };
   }, [routes, airports, dragRef]);
 
@@ -619,7 +623,9 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
         targets draw competes with the fixed header.
 
         The targets only render where anchor positioning does; elsewhere they
-        would all stack in the corner, and the globe is still a globe.
+        would all stack in the corner, and the globe is still a globe. Nor
+        before cobe has drawn: with no anchors to follow they collapse, and a
+        keyboard would tab through every one of them unseen.
       */}
       <div
         className="relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing"
@@ -647,38 +653,41 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
               />
             );
           })}
-          {routes.map(route => (
-            <Target
-              key={route.key}
-              anchor={`arc-${route.key}`}
-              label={`${route.from.city} to ${route.to.city}`}
-              pressed={
-                selection?.kind === 'route' && selection.key === route.key
-              }
-              onFocus={turnToOnKeyboardFocus(midpoint(route.from, route.to))}
-              onClick={() => select(routeSelection(route))}
-            />
-          ))}
+          {built &&
+            routes.map(route => (
+              <Target
+                key={route.key}
+                anchor={`arc-${route.key}`}
+                label={`${route.from.city} to ${route.to.city}`}
+                pressed={
+                  selection?.kind === 'route' && selection.key === route.key
+                }
+                onFocus={turnToOnKeyboardFocus(midpoint(route.from, route.to))}
+                onClick={() => select(routeSelection(route))}
+              />
+            ))}
           {/* After the routes, so a dot wins where the two overlap. */}
-          {airports.map(airport => (
-            <Target
-              key={airport.iata}
-              anchor={airport.iata}
-              airport={airport.iata}
-              label={`${airport.city} (${airport.iata})`}
-              pressed={
-                selection?.kind === 'airport' && selection.iata === airport.iata
-              }
-              onFocus={turnToOnKeyboardFocus(airport)}
-              onClick={event =>
-                select(
-                  airportSelection(
-                    nearestAirport(event, airport, airportByIata),
-                  ),
-                )
-              }
-            />
-          ))}
+          {built &&
+            airports.map(airport => (
+              <Target
+                key={airport.iata}
+                anchor={airport.iata}
+                airport={airport.iata}
+                label={`${airport.city} (${airport.iata})`}
+                pressed={
+                  selection?.kind === 'airport' &&
+                  selection.iata === airport.iata
+                }
+                onFocus={turnToOnKeyboardFocus(airport)}
+                onClick={event =>
+                  select(
+                    airportSelection(
+                      nearestAirport(event, airport, airportByIata),
+                    ),
+                  )
+                }
+              />
+            ))}
         </div>
       </div>
       {/*
