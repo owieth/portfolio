@@ -4,6 +4,7 @@ import createGlobe, { type Arc, type Globe, type Marker } from 'cobe';
 import {
   type CSSProperties,
   type FocusEvent,
+  type MouseEvent,
   type PointerEvent,
   useEffect,
   useMemo,
@@ -250,19 +251,23 @@ const INITIAL_PHI = phiFacing(INITIAL_LON);
  */
 const Target = ({
   anchor,
+  airport,
   label,
   pressed,
   onFocus,
   onClick,
 }: {
   anchor: string;
+  /** Set on airport targets, so a tap can find the nearest of them. */
+  airport?: string;
   label: string;
   pressed: boolean;
   onFocus: (event: FocusEvent<HTMLButtonElement>) => void;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
 }) => (
   <button
     type="button"
+    data-airport={airport}
     aria-label={label}
     aria-pressed={pressed}
     className="focus-visible:outline-foreground absolute size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
@@ -498,6 +503,49 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     window.addEventListener('pointercancel', onUp);
   };
 
+  const airportByIata = useMemo(
+    () => new Map(airports.map(airport => [airport.iata, airport])),
+    [airports],
+  );
+
+  /**
+   * The airport closest to where a tap landed, which is not always the target
+   * it landed on. At this size Zurich, Basel and Geneva sit a few pixels apart
+   * and their 24px targets stack, so whichever renders last would otherwise
+   * swallow every tap on the other two. Collapsed targets, round the back of
+   * the globe, have no size and are skipped.
+   */
+  const nearestAirport = (
+    event: MouseEvent<HTMLButtonElement>,
+    tapped: Airport,
+  ): Airport => {
+    // A keyboard activation has no position, and means the focused target.
+    if (event.detail === 0) return tapped;
+
+    let nearest = tapped;
+    let best = Infinity;
+    const targets =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
+        '[data-airport]',
+      ) ?? [];
+
+    for (const target of targets) {
+      const rect = target.getBoundingClientRect();
+      if (rect.width === 0) continue;
+      const distance = Math.hypot(
+        rect.x + rect.width / 2 - event.clientX,
+        rect.y + rect.height / 2 - event.clientY,
+      );
+      const airport = airportByIata.get(target.dataset.airport ?? '');
+      if (airport && distance < best) {
+        best = distance;
+        nearest = airport;
+      }
+    }
+
+    return nearest;
+  };
+
   /** A drag that ends over a target is not a tap on it. */
   const select = (next: Selection) => {
     if (dragRef.current?.moved) return;
@@ -539,12 +587,15 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
             <Target
               key={airport.iata}
               anchor={airport.iata}
+              airport={airport.iata}
               label={`${airport.city} (${airport.iata})`}
               pressed={
                 selection?.kind === 'airport' && selection.iata === airport.iata
               }
               onFocus={turnToOnKeyboardFocus(airport)}
-              onClick={() => select(airportSelection(airport))}
+              onClick={event =>
+                select(airportSelection(nearestAirport(event, airport)))
+              }
             />
           ))}
         </div>
