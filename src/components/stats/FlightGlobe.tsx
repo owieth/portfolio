@@ -639,7 +639,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
             makes. Under the targets, so every dot stays tappable through the
             cards above it.
           */}
-          {airports.toReversed().map(airport => {
+          {[...airports].reverse().map(airport => {
             const selected =
               selection !== null && airportIsSelected(selection, airport.iata);
             return (
