@@ -1,106 +1,119 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-// Types only. The library itself comes from `loadMaplibre`, and one value
-// import here would put all of it back in the page's initial JS.
-import type {
-  Map as MlMap,
-  MapGeoJSONFeature,
-  Point as Point2D,
-  StyleSpecification,
-  TransformStyleFunction,
-} from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-
-import type {
-  Feature,
-  FeatureCollection,
-  MultiLineString,
-  Point,
-} from 'geojson';
-
-import { loadMaplibre } from '@/lib/maplibre/load';
-import { globeStyle } from '@/lib/stats/maplibre/styles';
-import { formatDistanceKm } from '@/lib/stats/flights/format';
-import { greatCirclePath } from '@/lib/stats/flights/geo';
-import { airportVisits, rankRoutes } from '@/lib/stats/flights/stats';
+import createGlobe, { type Arc, type Globe, type Marker } from 'cobe';
 import {
-  AIRPORT_VISIT_TIERS,
-  ROUTE_FLIGHT_TIERS,
-  stepExpression,
-} from '@/lib/stats/flights/tiers';
+  type CSSProperties,
+  type FocusEvent,
+  type PointerEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import { formatDistanceKm } from '@/lib/stats/flights/format';
+import type { GeoPoint } from '@/lib/stats/flights/geo';
+import { airportVisits, rankRoutes } from '@/lib/stats/flights/stats';
+import { AIRPORT_VISIT_TIERS, tierValue } from '@/lib/stats/flights/tiers';
 import type { FlightLeg } from '@/lib/stats/flights/types';
 import { prefersReducedMotion } from '@/lib/wo-haere/motion';
 
 /**
- * The flight paths on a globe: one great-circle arc per route, one dot per
- * airport, the whole thing turning slowly until someone grabs it. Tapping a
- * route or an airport dims everything it does not touch and names it below.
+ * The flight paths on a cobe globe: one arc per route, one dot per airport,
+ * the whole thing turning slowly until someone grabs it. Tapping a route or an
+ * airport dims everything it does not touch and names it below.
+ *
+ * cobe draws dots and arcs into one canvas and offers no hit testing, so the
+ * targets are real buttons laid over it with CSS anchor positioning: every
+ * marker and arc with an `id` gets an anchor that follows it around the
+ * sphere. That also makes the globe reachable from the keyboard, which the
+ * MapLibre version never was.
  *
  * `prefersReducedMotion` is imported across the wo häre? boundary rather than
- * moved — `CookieNotice` already reaches for `cn` the same way, and promoting
- * either into a shared `src/lib/` is its own change.
+ * moved — promoting it into a shared `src/lib/` is its own change.
  */
 
-const FLIGHTS_SOURCE_ID = 'flights';
-const AIRPORTS_SOURCE_ID = 'airports';
-const PATHS_LAYER_ID = 'flight-paths';
-const DOTS_LAYER_ID = 'airport-dots';
-/**
- * Invisible, and the only things a tap is ever tested against. The drawn line
- * is 1px at its thinnest and the drawn dot barely wider, which is a target
- * nobody can hit on a phone — so the pointer gets its own geometry, sized for
- * a fingertip rather than for the eye.
- */
-const PATHS_HIT_LAYER_ID = 'flight-paths-hit';
-const DOTS_HIT_LAYER_ID = 'airport-dots-hit';
-
-/** Roughly half a fingertip, which is what the WCAG 24px target works out to. */
-const HIT_RADIUS = 12;
+type Rgb = [number, number, number];
 
 /** The green already on the home page. One accent, no second colour. */
-const ACCENT = '#71BC92';
+const ACCENT: Rgb = [0x71 / 255, 0xbc / 255, 0x92 / 255];
 
-/** What the unselected half fades to. Present, but plainly not the subject. */
-const DIMMED = 0.12;
+/** How much of the accent the unselected half keeps. */
+const DIMMED = 0.25;
 
 /**
- * Degrees of longitude per second. Driven off the frame delta rather than a
- * fixed per-frame step, so the globe turns at the same speed on a 120 Hz
- * display as on a 60 Hz one.
+ * `AIRPORT_VISIT_TIERS` is in pixels; cobe sizes markers as a fraction of the
+ * globe's radius. This lands the 2.5px tier on a dot of about that size on a
+ * phone-width globe.
  */
-const SPIN_DEG_PER_SEC = 3;
+const MARKER_SIZE_PER_PX = 0.008;
 
-/** Build the map slightly before it scrolls into view, not as it lands. */
+/** How much a selected dot grows, matching the arcs' 1.8x of old. */
+const SELECTED_MARKER_SCALE = 1.5;
+
+/**
+ * cobe bends every arc through one control point at a fixed height, whatever
+ * its length. Lower than this and the transatlantic arcs sink into the
+ * sphere; higher and the Zurich–Geneva hop becomes a spike.
+ */
+const ARC_HEIGHT = 0.25;
+
+/** Radians of longitude per second, off the frame delta rather than per frame. */
+const SPIN_RAD_PER_SEC = 0.05;
+
+/** Radians per dragged pixel. */
+const DRAG_SENSITIVITY = 0.005;
+
+/** Below this many pixels of travel a press is a tap, not a drag. */
+const DRAG_THRESHOLD = 4;
+
+/** Tilted towards the north, where every airport on the log is. */
+const THETA = 0.6;
+
+/** The Atlantic, where most of the arcs are, front and centre. */
+const INITIAL_LON = -20;
+
+/** How long a still globe keeps redrawing after it is built; see `settle`. */
+const SETTLE_MS = 500;
+
+/** Build the globe slightly before it scrolls into view, not as it lands. */
 const PREBUILD_MARGIN = '200px';
 
-type MapLayer = StyleSpecification['layers'][number];
-type MapSource = StyleSpecification['sources'][string];
-type LineLayer = Extract<MapLayer, { type: 'line' }>;
-type LineWidth = NonNullable<NonNullable<LineLayer['paint']>['line-width']>;
-
-/**
- * A style expression. MapLibre re-exports neither `ExpressionSpecification`
- * nor `FilterSpecification`, so it is read back off the one place the shipped
- * types spell it out: the predicate slot of a `case`.
- */
-type Expression = Extract<
-  Extract<LineWidth, readonly ['case', ...unknown[]]>[1],
-  object
->;
-
-/** Flat on purpose: feature properties have to survive the trip to the worker. */
-interface RouteProperties {
-  key: string;
-  flights: number;
-  distanceKm: number;
-  from: string;
-  to: string;
-  fromIata: string;
-  toIata: string;
+interface Palette {
+  dark: number;
+  baseColor: Rgb;
+  glowColor: Rgb;
+  mapBrightness: number;
+  diffuse: number;
 }
 
-interface AirportProperties {
+/** Read off `--background` in globals.css, so the globe sits on the page. */
+const PALETTES: Record<'light' | 'dark', Palette> = {
+  light: {
+    dark: 0,
+    baseColor: [1, 1, 1],
+    glowColor: [0.9, 0.9, 0.9],
+    mapBrightness: 6,
+    diffuse: 1.2,
+  },
+  dark: {
+    dark: 1,
+    baseColor: [0.3, 0.3, 0.3],
+    glowColor: [0.15, 0.15, 0.15],
+    mapBrightness: 6,
+    diffuse: 1.2,
+  },
+};
+
+interface Route {
+  key: string;
+  from: GeoPoint & { iata: string; city: string };
+  to: GeoPoint & { iata: string; city: string };
+  flights: number;
+  distanceKm: number;
+}
+
+interface Airport extends GeoPoint {
   iata: string;
   city: string;
   visits: number;
@@ -111,241 +124,49 @@ type Selection =
   | { kind: 'route'; key: string; iatas: [string, string]; label: string }
   | { kind: 'airport'; iata: string; label: string };
 
-interface Scene {
-  sources: Record<string, MapSource>;
-  layers: MapLayer[];
-  /** Kept so the selection paint can thicken the base rather than replace it. */
-  lineWidth: Expression;
-  circleRadius: Expression;
-}
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+const toDeg = (rad: number) => (rad * 180) / Math.PI;
 
 /**
- * Both sources and both layers, derived once from the legs.
- *
- * The arcs are sampled by `greatCirclePath` rather than left to the renderer,
- * which interpolates a two-point line in projected space and would draw the
- * transatlantic routes as visibly wrong rhumb lines.
+ * The `phi` that turns a longitude to face the camera. cobe places a location
+ * at `lon - π` and rotates by `phi` about the pole, so the front is where the
+ * two add up to a quarter turn.
  */
-function buildScene(legs: FlightLeg[]): Scene {
-  const routes = rankRoutes(legs);
-  const visits = airportVisits(legs);
+const phiFacing = (lon: number) => (3 * Math.PI) / 2 - toRad(lon);
 
-  const paths: Feature<MultiLineString, RouteProperties>[] = routes.map(
-    route => ({
-      type: 'Feature',
-      geometry: greatCirclePath(route.a, route.b),
-      properties: {
-        key: route.key,
-        flights: route.flights,
-        distanceKm: route.distanceKm,
-        from: route.a.city,
-        to: route.b.city,
-        fromIata: route.a.iata,
-        toIata: route.b.iata,
-      },
-    }),
-  );
-
-  const dots: Feature<Point, AirportProperties>[] = visits.map(
-    ({ airport, visits: count }) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [airport.lon, airport.lat] },
-      properties: { iata: airport.iata, city: airport.city, visits: count },
-    }),
-  );
-
-  // The tiers themselves live in `tiers.ts`, because the passport share card
-  // resolves the same steps in plain JavaScript and the two renderers have to
-  // agree about what "a lot" means. `tiers.test.ts` pins these expressions to
-  // the literals that used to sit here.
-  const lineWidth = stepExpression('flights', ROUTE_FLIGHT_TIERS) as Expression;
-  const circleRadius = stepExpression(
-    'visits',
-    AIRPORT_VISIT_TIERS,
-  ) as Expression;
+/** The point halfway along the great circle, for turning a route into view. */
+function midpoint(a: GeoPoint, b: GeoPoint): GeoPoint {
+  const vector = ({ lat, lon }: GeoPoint) => [
+    Math.cos(toRad(lat)) * Math.cos(toRad(lon)),
+    Math.cos(toRad(lat)) * Math.sin(toRad(lon)),
+    Math.sin(toRad(lat)),
+  ];
+  const [x, y, z] = vector(a).map((value, i) => value + vector(b)[i]);
 
   return {
-    lineWidth,
-    circleRadius,
-    sources: {
-      [FLIGHTS_SOURCE_ID]: {
-        type: 'geojson',
-        data: {
-          type: 'FeatureCollection',
-          features: paths,
-        } as FeatureCollection,
-      },
-      [AIRPORTS_SOURCE_ID]: {
-        type: 'geojson',
-        data: {
-          type: 'FeatureCollection',
-          features: dots,
-        } as FeatureCollection,
-      },
-    },
-    layers: [
-      {
-        id: PATHS_HIT_LAYER_ID,
-        type: 'line',
-        source: FLIGHTS_SOURCE_ID,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-opacity': 0, 'line-width': HIT_RADIUS * 2 },
-      },
-      {
-        id: DOTS_HIT_LAYER_ID,
-        type: 'circle',
-        source: AIRPORTS_SOURCE_ID,
-        paint: { 'circle-opacity': 0, 'circle-radius': HIT_RADIUS },
-      },
-      {
-        id: PATHS_LAYER_ID,
-        type: 'line',
-        source: FLIGHTS_SOURCE_ID,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: {
-          'line-color': ACCENT,
-          'line-opacity': 0.85,
-          'line-width': lineWidth,
-        },
-      },
-      {
-        id: DOTS_LAYER_ID,
-        type: 'circle',
-        source: AIRPORTS_SOURCE_ID,
-        paint: {
-          'circle-color': ACCENT,
-          'circle-radius': circleRadius,
-          // The halo is the same accent at low opacity rather than a second
-          // colour, so it works on both styles.
-          'circle-stroke-color': ACCENT,
-          'circle-stroke-opacity': 0.25,
-          'circle-stroke-width': 3,
-        },
-      },
-    ],
+    lat: toDeg(Math.atan2(z, Math.hypot(x, y))),
+    lon: toDeg(Math.atan2(y, x)),
   };
 }
 
-/** True for the routes the selection covers: the one tapped, or all of an
- * airport's. */
-const matchesRoute = (selection: Selection): Expression =>
-  selection.kind === 'route'
-    ? ['==', ['get', 'key'], selection.key]
-    : [
-        'any',
-        ['==', ['get', 'fromIata'], selection.iata],
-        ['==', ['get', 'toIata'], selection.iata],
-      ];
-
-/** True for the dots at either end of the selection. */
-const matchesAirport = (selection: Selection): Expression =>
-  selection.kind === 'airport'
-    ? ['==', ['get', 'iata'], selection.iata]
-    : [
-        'any',
-        ['==', ['get', 'iata'], selection.iatas[0]],
-        ['==', ['get', 'iata'], selection.iatas[1]],
-      ];
-
-/**
- * Repaints both layers for the current selection.
- *
- * Nothing is added or removed: the same two layers carry a `case` around the
- * base expressions, so the selected arcs keep the thickness their flight count
- * earned them and merely gain on it. Also runs after a theme swap, where the
- * layers are re-added from `scene` with their unselected paint.
- */
-function applySelection(
-  map: MlMap,
-  selection: Selection | null,
-  scene: Scene,
-): void {
-  if (!map.getLayer(PATHS_LAYER_ID) || !map.getLayer(DOTS_LAYER_ID)) return;
-
-  if (!selection) {
-    map.setPaintProperty(PATHS_LAYER_ID, 'line-opacity', 0.85);
-    map.setPaintProperty(PATHS_LAYER_ID, 'line-width', scene.lineWidth);
-    map.setPaintProperty(DOTS_LAYER_ID, 'circle-opacity', 1);
-    map.setPaintProperty(DOTS_LAYER_ID, 'circle-stroke-opacity', 0.25);
-    return;
-  }
-
-  const route = matchesRoute(selection);
-  const airport = matchesAirport(selection);
-
-  map.setPaintProperty(PATHS_LAYER_ID, 'line-opacity', [
-    'case',
-    route,
-    1,
-    DIMMED,
-  ]);
-  map.setPaintProperty(PATHS_LAYER_ID, 'line-width', [
-    'case',
-    route,
-    ['*', scene.lineWidth, 1.8],
-    scene.lineWidth,
-  ]);
-  map.setPaintProperty(DOTS_LAYER_ID, 'circle-opacity', [
-    'case',
-    airport,
-    1,
-    DIMMED,
-  ]);
-  map.setPaintProperty(DOTS_LAYER_ID, 'circle-stroke-opacity', [
-    'case',
-    airport,
-    0.5,
-    0,
-  ]);
-}
-
-/** The tapped point's closest dot, by screen distance to its own centre. */
-function nearest(
-  map: MlMap,
-  point: Point2D,
-  features: MapGeoJSONFeature[] | undefined,
-): MapGeoJSONFeature | undefined {
-  let closest: MapGeoJSONFeature | undefined;
-  let best = Infinity;
-
-  for (const feature of features ?? []) {
-    if (feature.geometry.type !== 'Point') continue;
-    const [lon, lat] = feature.geometry.coordinates;
-    const at = map.project([lon, lat]);
-    const distance = Math.hypot(at.x - point.x, at.y - point.y);
-    if (distance < best) {
-      best = distance;
-      closest = feature;
-    }
-  }
-
-  return closest;
-}
+const mix = (from: Rgb, to: Rgb, amount: number): Rgb =>
+  from.map((value, i) => value + (to[i] - value) * amount) as Rgb;
 
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? '' : 's'}`;
 
-const routeSelection = (feature: MapGeoJSONFeature): Selection => {
-  const { key, from, to, fromIata, toIata, flights, distanceKm } =
-    feature.properties as RouteProperties;
+const routeSelection = (route: Route): Selection => ({
+  kind: 'route',
+  key: route.key,
+  iatas: [route.from.iata, route.to.iata],
+  label: `${route.from.city} · ${route.to.city} — ${plural(route.flights, 'flight')}, ${formatDistanceKm(route.distanceKm)}`,
+});
 
-  return {
-    kind: 'route',
-    key,
-    iatas: [fromIata, toIata],
-    label: `${from} · ${to} — ${plural(flights, 'flight')}, ${formatDistanceKm(distanceKm)}`,
-  };
-};
-
-const airportSelection = (feature: MapGeoJSONFeature): Selection => {
-  const { iata, city, visits } = feature.properties as AirportProperties;
-
-  return {
-    kind: 'airport',
-    iata,
-    label: `${city} (${iata}) — ${plural(visits, 'visit')}`,
-  };
-};
+const airportSelection = (airport: Airport): Selection => ({
+  kind: 'airport',
+  iata: airport.iata,
+  label: `${airport.city} (${airport.iata}) — ${plural(airport.visits, 'visit')}`,
+});
 
 /** Tapping the same thing twice clears it, so there is always a way back out. */
 const toggle = (
@@ -360,38 +181,151 @@ const toggle = (
     ? null
     : next;
 
+const routeIsSelected = (selection: Selection, route: Route) =>
+  selection.kind === 'route'
+    ? selection.key === route.key
+    : selection.iata === route.from.iata || selection.iata === route.to.iata;
+
+const airportIsSelected = (selection: Selection, iata: string) =>
+  selection.kind === 'airport'
+    ? selection.iata === iata
+    : selection.iatas.includes(iata);
+
+/**
+ * The markers and arcs for one selection. The selected ones keep the accent
+ * and the rest fade towards the globe's own colour, since cobe has no
+ * per-arc opacity to lower instead.
+ */
+function paint(
+  routes: Route[],
+  airports: Airport[],
+  selection: Selection | null,
+  palette: Palette,
+): { arcs: Arc[]; markers: Marker[] } {
+  const dimmed = mix(palette.baseColor, ACCENT, DIMMED);
+
+  return {
+    arcs: routes.map(route => ({
+      id: route.key,
+      from: [route.from.lat, route.from.lon],
+      to: [route.to.lat, route.to.lon],
+      color: !selection || routeIsSelected(selection, route) ? ACCENT : dimmed,
+    })),
+    markers: airports.map(airport => {
+      const selected = selection && airportIsSelected(selection, airport.iata);
+      const size =
+        tierValue(AIRPORT_VISIT_TIERS, airport.visits) * MARKER_SIZE_PER_PX;
+
+      return {
+        id: airport.iata,
+        location: [airport.lat, airport.lon],
+        size: selected ? size * SELECTED_MARKER_SCALE : size,
+        color: !selection || selected ? ACCENT : dimmed,
+      };
+    }),
+  };
+}
+
+/**
+ * Pins a button to one of cobe's anchors. cobe sets the visibility variable
+ * to a non-number while the anchor faces the camera, which `scale` rejects
+ * and falls back to its initial `none`; behind the globe it is unset and the
+ * fallback of 0 collapses the button so it cannot be tapped through the
+ * sphere.
+ */
+const anchoredTo = (name: string): CSSProperties => ({
+  positionAnchor: `--cobe-${name}`,
+  left: 'anchor(center)',
+  top: 'anchor(center)',
+  scale: `var(--cobe-visible-${name}, 0)`,
+});
+
+const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
+
+const INITIAL_PHI = phiFacing(INITIAL_LON);
+
+/**
+ * An invisible tap target over one of cobe's anchors. 24px whatever the dot
+ * underneath, which is what the WCAG target size works out to.
+ */
+const Target = ({
+  anchor,
+  label,
+  pressed,
+  onFocus,
+  onClick,
+}: {
+  anchor: string;
+  label: string;
+  pressed: boolean;
+  onFocus: (event: FocusEvent<HTMLButtonElement>) => void;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    aria-label={label}
+    aria-pressed={pressed}
+    className="focus-visible:outline-foreground absolute size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
+    style={anchoredTo(anchor)}
+    onFocus={onFocus}
+    onClick={onClick}
+  />
+);
+
 export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MlMap | null>(null);
-  const scene = useMemo(() => buildScene(legs), [legs]);
+  const globeRef = useRef<Globe | null>(null);
+  const phiRef = useRef(INITIAL_PHI);
+  // A reader who has asked for less motion never gets the spin at all.
+  const spinsRef = useRef(true);
+  const dragRef = useRef<{ x: number; phi: number; moved: boolean } | null>(
+    null,
+  );
+  /** The first grab stops the spin for good. Set by the build effect. */
+  const stopSpinRef = useRef(() => {});
+
+  const routes = useMemo<Route[]>(
+    () =>
+      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
+        key,
+        from: a,
+        to: b,
+        flights,
+        distanceKm,
+      })),
+    [legs],
+  );
+  const airports = useMemo<Airport[]>(
+    () =>
+      airportVisits(legs).map(({ airport, visits }) => ({
+        iata: airport.iata,
+        city: airport.city,
+        lat: airport.lat,
+        lon: airport.lon,
+        visits,
+      })),
+    [legs],
+  );
+
   const [selection, setSelection] = useState<Selection | null>(null);
-  // Read inside map handlers, which outlive the render that registered them.
+  // Read by the effect that builds the globe, which must not rebuild on a tap.
   const selectionRef = useRef<Selection | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    let map: MlMap | null = null;
+    let globe: Globe | null = null;
+    let canvas: HTMLCanvasElement | null = null;
     let frame: number | null = null;
     let previousFrameTime = 0;
-    // A reader who has asked for less motion never gets the spin at all.
-    let spins = !prefersReducedMotion();
-    // Within `PREBUILD_MARGIN` of the viewport, as the observer last saw it,
-    // so a finished build knows whether to start the spin.
     let visible = false;
-    // One build at a time: scrolling out and back within `PREBUILD_MARGIN`
-    // fires the observer again while the library is still downloading.
-    let building = false;
-    // Set first in the cleanup, so a build still waiting on the library
-    // stands down rather than opening a map nothing will remove.
-    let disposed = false;
+    spinsRef.current = !prefersReducedMotion();
 
     // Read here and never during render: dark mode is pure `@media`, so there
-    // is no class or cookie the server could match and a branch in JSX would
-    // hydrate wrong.
+    // is no class or cookie the server could match.
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
-    const styleFor = () => globeStyle(dark.matches ? 'dark' : 'light');
+    let palette = schemeOf(dark.matches);
 
     const stopSpin = () => {
       if (frame === null) return;
@@ -403,150 +337,83 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       frame = requestAnimationFrame(tick);
       const elapsed = previousFrameTime ? now - previousFrameTime : 0;
       previousFrameTime = now;
-      // Never fight a camera the user or an ease is already moving.
-      if (!map || map.isMoving()) return;
+      // Never fight a drag in progress.
+      if (!globe || dragRef.current) return;
 
-      const center = map.getCenter();
-      center.lng += (SPIN_DEG_PER_SEC * elapsed) / 1000;
-      map.setCenter(center);
+      phiRef.current -= (SPIN_RAD_PER_SEC * elapsed) / 1000;
+      globe.update({ phi: phiRef.current });
     };
 
     const startSpin = () => {
-      if (!spins || !map || frame !== null) return;
+      if (!spinsRef.current || !globe || frame !== null) return;
       // Cleared so the first frame after a pause contributes no jump.
       previousFrameTime = 0;
       frame = requestAnimationFrame(tick);
     };
 
     /**
-     * The first grab stops the spin for good.
-     *
-     * Deliberately not on `wheel`: that fires on plain trackpad page-scroll
-     * even with `scrollZoom` off, so a reader scrolling past would freeze the
-     * globe for no visible reason.
+     * The canvas is made here rather than rendered: cobe wraps it in a div of
+     * its own and appends its anchors there, and none of that should be in a
+     * tree React reconciles.
      */
-    const engage = () => {
-      spins = false;
-      stopSpin();
+    const build = () => {
+      const size = container.clientWidth;
+      canvas = document.createElement('canvas');
+      canvas.className = 'size-full';
+      container.append(canvas);
+
+      globe = createGlobe(canvas, {
+        width: size,
+        height: size,
+        devicePixelRatio: Math.min(window.devicePixelRatio, 2),
+        phi: phiRef.current,
+        theta: THETA,
+        mapSamples: 16000,
+        markerColor: ACCENT,
+        arcColor: ACCENT,
+        arcWidth: 0.5,
+        arcHeight: ARC_HEIGHT,
+        markerElevation: 0.01,
+        ...palette,
+        ...paint(routes, airports, selectionRef.current, palette),
+      });
+      globeRef.current = globe;
+      if (!spinsRef.current) settle();
     };
 
     /**
-     * `addSource` and `addLayer` both throw "Style is not done loading" before
-     * the style is ready, so they live here rather than beside the constructor
-     * — and `isStyleLoaded()` is not a reliable gate, see the docblock on
-     * `Wandcharte.syncStyle`. The projection needs no such call: it is declared
-     * in the style itself.
-     *
-     * Every call is guarded, because `transformStyle` carries the sources and
-     * layers across a theme swap and `style.load` fires again afterwards.
+     * cobe decodes its land texture asynchronously and only draws on
+     * `update`, so a globe that never spins would stay an empty sphere. A
+     * few redraws cover the decode of what is a tiny inline PNG.
      */
-    const onStyleLoad = () => {
-      if (!map) return;
-      for (const [id, source] of Object.entries(scene.sources)) {
-        if (!map.getSource(id)) map.addSource(id, source);
-      }
-      for (const layer of scene.layers) {
-        if (!map.getLayer(layer.id)) map.addLayer(layer);
-      }
-      // A swap re-adds the layers with their unselected paint.
-      applySelection(map, selectionRef.current, scene);
+    const settle = () => {
+      const until = performance.now() + SETTLE_MS;
+      const redraw = (now: number) => {
+        if (!globe) return;
+        globe.update({});
+        if (now < until) requestAnimationFrame(redraw);
+      };
+      requestAnimationFrame(redraw);
     };
-
-    const pointer = (over: boolean) => () => {
-      if (map) map.getCanvas().style.cursor = over ? 'pointer' : '';
-    };
-
-    const build = async () => {
-      const maplibre = await loadMaplibre();
-      if (disposed) return;
-
-      map = new maplibre.Map({
-        container,
-        style: styleFor(),
-        // The Atlantic, where most of the arcs are, front and centre.
-        center: [-20, 40],
-        zoom: 1.5,
-        // Not `cooperativeGestures`: it sets `touch-action: pan-x pan-y` and
-        // gates `touchmove` on two touches, so a one-finger drag on a phone
-        // would scroll the page instead of spinning the globe. Suppressing
-        // scroll zoom alone leaves page scroll untouched and needs no overlay.
-        scrollZoom: false,
-        attributionControl: { compact: true },
-      });
-      mapRef.current = map;
-
-      map.on('style.load', onStyleLoad);
-      map.on('mousedown', engage);
-      map.on('touchstart', engage);
-
-      map.on('click', DOTS_HIT_LAYER_ID, event => {
-        // The hit circles are wider than the dots and the European airports
-        // sit on top of each other at this zoom, so a tap routinely catches
-        // several. The nearest one is the one that was meant.
-        const feature = nearest(map!, event.point, event.features);
-        if (!feature) return;
-        setSelection(current => toggle(current, airportSelection(feature)));
-      });
-
-      map.on('click', PATHS_HIT_LAYER_ID, event => {
-        const feature = event.features?.[0];
-        // Dots sit on top and are the smaller target, so a tap that catches
-        // both belongs to the dot and its own handler has already taken it.
-        if (!feature || !map) return;
-        if (
-          map.queryRenderedFeatures(event.point, {
-            layers: [DOTS_HIT_LAYER_ID],
-          }).length
-        ) {
-          return;
-        }
-        setSelection(current => toggle(current, routeSelection(feature)));
-      });
-
-      // Anywhere else on the globe drops the selection. Layer handlers fire
-      // for the same click, so this asks what is actually under the pointer
-      // rather than assuming.
-      map.on('click', event => {
-        if (!map) return;
-        const hits = map.queryRenderedFeatures(event.point, {
-          layers: [PATHS_HIT_LAYER_ID, DOTS_HIT_LAYER_ID],
-        });
-        if (hits.length === 0) setSelection(null);
-      });
-
-      for (const layer of [PATHS_HIT_LAYER_ID, DOTS_HIT_LAYER_ID]) {
-        map.on('mouseenter', layer, pointer(true));
-        map.on('mouseleave', layer, pointer(false));
-      }
-
-      if (visible) startSpin();
-    };
-
-    /**
-     * A bare `setStyle` takes the diff path, which removes every source and
-     * layer the incoming style does not declare — both of ours.
-     * `transformStyle` runs before the diff instead, so nothing is removed and
-     * the paths never blink.
-     *
-     * The default `diff: true` stays: the two schemes differ only in their
-     * paint, so the swap costs three `setPaintProperty` calls and no tile is
-     * refetched.
-     */
-    const transformStyle: TransformStyleFunction = (_previous, next) => ({
-      ...next,
-      sources: { ...next.sources, ...scene.sources },
-      layers: [...next.layers, ...scene.layers],
-    });
 
     const onThemeChange = () => {
-      map?.setStyle(styleFor(), { transformStyle });
+      palette = schemeOf(dark.matches);
+      globe?.update({
+        ...palette,
+        ...paint(routes, airports, selectionRef.current, palette),
+      });
     };
     dark.addEventListener('change', onThemeChange);
 
-    // Two jobs: never open a WebGL context or request a tile for a reader who
-    // scrolls past, and pause the spin while it is off-screen. Once built the
-    // map stays built.
-    const observer = new IntersectionObserver(
+    const resizeObserver = new ResizeObserver(() => {
+      const size = container.clientWidth;
+      globe?.update({ width: size, height: size });
+    });
+    resizeObserver.observe(container);
+
+    // Two jobs: never open a WebGL context for a reader who scrolls past, and
+    // pause the spin while it is off-screen. Once built it stays built.
+    const intersectionObserver = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
           visible = entry.isIntersecting;
@@ -554,57 +421,133 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
             stopSpin();
             continue;
           }
-          if (!map && !building) {
-            building = true;
-            build().catch((error: unknown) => {
-              // No error UI: the box stays empty, and the next time it nears
-              // the viewport the build is tried again.
-              building = false;
-              console.error(error);
-            });
-          }
+          if (!globe) build();
           startSpin();
         }
       },
       { rootMargin: PREBUILD_MARGIN },
     );
-    observer.observe(container);
+    intersectionObserver.observe(container);
+
+    stopSpinRef.current = () => {
+      spinsRef.current = false;
+      stopSpin();
+    };
 
     return () => {
-      disposed = true;
-      observer.disconnect();
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
       dark.removeEventListener('change', onThemeChange);
       stopSpin();
-      map?.remove();
-      map = null;
-      mapRef.current = null;
+      globe?.destroy();
+      container.replaceChildren();
+      globeRef.current = null;
     };
-  }, [scene]);
+  }, [routes, airports]);
 
   useEffect(() => {
     selectionRef.current = selection;
-    const map = mapRef.current;
-    if (map) applySelection(map, selection, scene);
-  }, [selection, scene]);
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    globeRef.current?.update(
+      paint(routes, airports, selection, schemeOf(dark)),
+    );
+  }, [selection, routes, airports]);
+
+  const turnTo = (point: GeoPoint) => {
+    stopSpinRef.current();
+    phiRef.current = phiFacing(point.lon);
+    globeRef.current?.update({ phi: phiRef.current });
+  };
+
+  /**
+   * A keyboard reader tabbing onto a dot round the back would otherwise focus
+   * something invisible. Only on `:focus-visible`, so a click — which focuses
+   * the button too in most browsers — does not yank the globe round.
+   */
+  const turnToOnKeyboardFocus =
+    (point: GeoPoint) => (event: FocusEvent<HTMLButtonElement>) => {
+      if (event.currentTarget.matches(':focus-visible')) turnTo(point);
+    };
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    stopSpinRef.current();
+    dragRef.current = { x: event.clientX, phi: phiRef.current, moved: false };
+
+    const onMove = (move: globalThis.PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || move.pointerId !== event.pointerId) return;
+      const dx = move.clientX - drag.x;
+      if (Math.abs(dx) > DRAG_THRESHOLD) drag.moved = true;
+      phiRef.current = drag.phi + dx * DRAG_SENSITIVITY;
+      globeRef.current?.update({ phi: phiRef.current });
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      // Left in place until the click that follows has read it.
+      requestAnimationFrame(() => {
+        dragRef.current = null;
+      });
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  /** A drag that ends over a target is not a tap on it. */
+  const select = (next: Selection) => {
+    if (dragRef.current?.moved) return;
+    setSelection(current => toggle(current, next));
+  };
 
   return (
     <div className="mt-8">
       {/*
-        Sized rather than `absolute inset-0`: maplibre's stylesheet forces
-        `position: relative` on .maplibregl-map, and both are single-class
-        selectors, so `absolute` loses on source order and the box collapses.
+        `touch-action: pan-y` hands vertical swipes to the page and horizontal
+        ones to the globe, so a phone can still scroll past it.
 
-        `isolate` gives the wrapper a stacking context, so nothing maplibre
-        draws competes with the fixed header. `border-foreground/20` rather
-        than `border-line`, which is half-white in dark mode and would read as
-        a highlight around a dark map.
+        `isolate` gives the box a stacking context, so nothing cobe or the
+        targets draw competes with the fixed header.
 
-        The variant undoes the safe-area margin in globals.css, which was
-        written for the fullscreen wo häre? map and pushes the attribution off
-        the edge of an inline box on iOS.
+        The targets only render where anchor positioning does; elsewhere they
+        would all stack in the corner, and the globe is still a globe.
       */}
-      <div className="border-foreground/20 relative isolate h-[60dvh] min-h-80 w-full overflow-hidden rounded-lg border [&_.maplibregl-ctrl-bottom-right]:mb-0">
+      <div
+        className="relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        onPointerDown={onPointerDown}
+      >
         <div ref={containerRef} className="size-full" />
+        <div className="hidden supports-[anchor-name:--a]:contents">
+          {routes.map(route => (
+            <Target
+              key={route.key}
+              anchor={`arc-${route.key}`}
+              label={`${route.from.city} to ${route.to.city}`}
+              pressed={
+                selection?.kind === 'route' && selection.key === route.key
+              }
+              onFocus={turnToOnKeyboardFocus(midpoint(route.from, route.to))}
+              onClick={() => select(routeSelection(route))}
+            />
+          ))}
+          {/* After the routes, so a dot wins where the two overlap. */}
+          {airports.map(airport => (
+            <Target
+              key={airport.iata}
+              anchor={airport.iata}
+              label={`${airport.city} (${airport.iata})`}
+              pressed={
+                selection?.kind === 'airport' && selection.iata === airport.iata
+              }
+              onFocus={turnToOnKeyboardFocus(airport)}
+              onClick={() => select(airportSelection(airport))}
+            />
+          ))}
+        </div>
       </div>
       {/*
         The caption is the only readout of what is selected, so it is polite
