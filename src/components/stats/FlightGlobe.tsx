@@ -24,8 +24,10 @@ import { prefersReducedMotion } from '@/lib/wo-haere/motion';
 
 /**
  * The flight paths on a cobe globe: one arc per route, one dot per airport,
- * the whole thing turning slowly until someone grabs it. Tapping a route or an
- * airport dims everything it does not touch and names it below.
+ * the whole thing turning slowly. It holds still while it is dragged or
+ * something on it is picked, and picks the turn back up shortly after. Tapping
+ * a route or an airport dims everything it does not touch and names it
+ * below.
  *
  * cobe draws dots and arcs into one canvas and offers no hit testing, so the
  * targets are real buttons laid over it with CSS anchor positioning: every
@@ -64,6 +66,9 @@ const ARC_HEIGHT = 0.25;
 
 /** Radians of longitude per second, off the frame delta rather than per frame. */
 const SPIN_RAD_PER_SEC = 0.05;
+
+/** How long the spin waits after the last drag, selection or focus. */
+const RESUME_DELAY_MS = 2000;
 
 /** Radians per dragged pixel. */
 const DRAG_SENSITIVITY = 0.005;
@@ -332,13 +337,11 @@ interface Drag {
 function useDragToTurn(
   phiRef: RefObject<number>,
   globeRef: RefObject<Globe | null>,
-  stopSpinRef: RefObject<() => void>,
 ) {
   const dragRef = useRef<Drag | null>(null);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
-    stopSpinRef.current();
     dragRef.current = { x: event.clientX, phi: phiRef.current, moved: false };
 
     const onMove = (move: globalThis.PointerEvent) => {
@@ -372,15 +375,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
-  // A reader who has asked for less motion never gets the spin at all.
-  const spinsRef = useRef(true);
-  /** The first grab stops the spin for good. Set by the build effect. */
-  const stopSpinRef = useRef(() => {});
-  const { dragRef, onPointerDown } = useDragToTurn(
-    phiRef,
-    globeRef,
-    stopSpinRef,
-  );
+  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
 
   const routes = useMemo<Route[]>(
     () =>
@@ -418,7 +413,10 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     let frame: number | null = null;
     let previousFrameTime = 0;
     let visible = false;
-    spinsRef.current = !prefersReducedMotion();
+    // A reader who has asked for less motion never gets the spin at all.
+    const spins = !prefersReducedMotion();
+    // When the globe last had a reason to hold still; see `held`.
+    let heldAt = -Infinity;
 
     // Read here and never during render: dark mode is pure `@media`, so there
     // is no class or cookie the server could match.
@@ -431,19 +429,34 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       frame = null;
     };
 
+    /**
+     * The spin waits while someone is dragging, while something is selected
+     * (or the selection would turn out of view), and while a target has
+     * keyboard focus (or the focus ring would). Only `:focus-visible`: a tap
+     * leaves the tapped button focused, and that alone should not stop it.
+     */
+    const held = () =>
+      dragRef.current !== null ||
+      selectionRef.current !== null ||
+      Boolean(container.parentElement?.matches(':has(:focus-visible)'));
+
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const elapsed = previousFrameTime ? now - previousFrameTime : 0;
       previousFrameTime = now;
-      // Never fight a drag in progress.
-      if (!globe || dragRef.current) return;
+      if (!globe) return;
+      if (held()) {
+        heldAt = now;
+        return;
+      }
+      if (now - heldAt < RESUME_DELAY_MS) return;
 
       phiRef.current -= (SPIN_RAD_PER_SEC * elapsed) / 1000;
       globe.update({ phi: phiRef.current });
     };
 
     const startSpin = () => {
-      if (!spinsRef.current || !globe || frame !== null) return;
+      if (!spins || !globe || frame !== null) return;
       // Cleared so the first frame after a pause contributes no jump.
       previousFrameTime = 0;
       frame = requestAnimationFrame(tick);
@@ -476,7 +489,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
         ...paint(routes, airports, selectionRef.current, palette),
       });
       globeRef.current = globe;
-      if (!spinsRef.current) settle();
+      if (!spins) settle();
     };
 
     /**
@@ -527,11 +540,6 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     );
     intersectionObserver.observe(container);
 
-    stopSpinRef.current = () => {
-      spinsRef.current = false;
-      stopSpin();
-    };
-
     return () => {
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
@@ -552,7 +560,6 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
   }, [selection, routes, airports]);
 
   const turnTo = (point: GeoPoint) => {
-    stopSpinRef.current();
     phiRef.current = phiFacing(point.lon);
     globeRef.current?.update({ phi: phiRef.current });
   };
