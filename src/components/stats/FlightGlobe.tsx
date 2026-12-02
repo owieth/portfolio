@@ -251,6 +251,14 @@ const anchoredTo = (name: string): CSSProperties => ({
 
 const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
 
+/**
+ * The context cobe opened on this canvas, if it managed to. A canvas hands
+ * back the context it already has and null for the other kind, so asking for
+ * both never opens a second one.
+ */
+const contextOf = (canvas: HTMLCanvasElement) =>
+  canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+
 const INITIAL_PHI = phiFacing(INITIAL_LON);
 
 /**
@@ -546,6 +554,11 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       dark.removeEventListener('change', onThemeChange);
       stopSpin();
       globe?.destroy();
+      // cobe's `destroy` frees its buffers but keeps the context, and a page
+      // only gets a handful before the browser starts dropping the oldest.
+      if (canvas) {
+        contextOf(canvas)?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
       container.replaceChildren();
       globeRef.current = null;
     };
