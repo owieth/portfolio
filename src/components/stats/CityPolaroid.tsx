@@ -10,6 +10,12 @@ import { cn } from '@/lib/wo-haere/cn';
  * the same way: `scale` falls back to 0 while the airport is round the back,
  * which also keeps a hidden card from catching taps through the sphere.
  *
+ * It fades in as its airport comes round the front, and on first load once
+ * cobe has placed the anchors. Opacity reads the same visibility variable as
+ * `scale`, but only opacity transitions: on the way back out `scale` drops to
+ * 0 at once, so the card leaves with its airport instead of hanging in the air
+ * over the back of the globe.
+ *
  * Not in the tab order and hidden from assistive tech, because the airport's
  * own target already carries the name and the selection. The card is a second,
  * bigger place to tap, not a second thing to announce.
@@ -42,7 +48,7 @@ const CityPolaroid = ({
       tabIndex={-1}
       aria-hidden
       className={cn(
-        'border-foreground/10 bg-background absolute w-16 -translate-x-1/2 -translate-y-1.5 cursor-pointer rounded-sm border p-1 shadow-md sm:w-20',
+        'border-foreground/10 bg-background absolute w-16 -translate-x-1/2 -translate-y-1.5 cursor-pointer rounded-sm border p-1 shadow-md transition-opacity duration-200 ease-out motion-reduce:transition-none sm:w-20',
         selected && 'z-10',
       )}
       style={{
@@ -51,6 +57,7 @@ const CityPolaroid = ({
         bottom: 'anchor(top)',
         rotate: `${tilt(iata)}deg`,
         scale: `var(--cobe-visible-${iata}, 0)`,
+        opacity: `var(--cobe-visible-${iata}, 0)`,
       }}
       onClick={onClick}
     >
