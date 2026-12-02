@@ -1,27 +1,23 @@
 import type { StyleSpecification } from 'maplibre-gl';
 
 /**
- * The stats page's basemaps: land, water, country outlines. No labels.
+ * The stats page's basemap: land, water, country outlines. No labels.
  *
  * OpenFreeMap's `positron` and `dark` would do the job, but a third of their
- * layers are `symbol` layers, and a globe at zoom 1.5 covered in place names
- * reads as a map of the world rather than as the thing the flight paths are
- * drawn on. Flighty's globe carries no text at all, and the paths are the
- * subject here too.
+ * layers are `symbol` layers, and a map covered in place names reads as a map
+ * of the world rather than as the thing the rail lines are drawn on. The lines
+ * are the subject.
  *
  * So the style is written out rather than fetched and filtered: three layers,
  * no `glyphs`, no `sprite`, and nothing to strip at runtime. The colours and
- * filters are lifted from those two styles so the globe still belongs to the
- * same family as the map wo häre? uses.
+ * filters are lifted from those two styles so the map still belongs to the
+ * same family as the one wo häre? uses.
  *
- * The same three layers come in two projections: a globe for the flights and
- * a flat Mercator map for the rail network, which covers one small country and
- * would only bulge on a sphere.
- *
- * `projection` is declared here rather than set on `style.load`. It means the
- * map has its projection from its first frame, and — because both schemes
- * declare it — a `setStyle` diff never emits the `setProjection(undefined)`
- * that would reset it.
+ * Mercator, because the rail network covers one small country and would only
+ * bulge on a sphere. `projection` is declared here rather than set on
+ * `style.load`. It means the map has its projection from its first frame,
+ * and — because both schemes declare it — a `setStyle` diff never emits the
+ * `setProjection(undefined)` that would reset it.
  */
 
 /** Same host as the `liberty` style wo häre? uses, so the CSP is unchanged. */
@@ -61,15 +57,12 @@ const PALETTE: Record<Scheme, Palette> = {
   },
 };
 
-function basemap(
-  scheme: Scheme,
-  projection: 'globe' | 'mercator',
-): StyleSpecification {
+export function flatStyle(scheme: Scheme): StyleSpecification {
   const palette = PALETTE[scheme];
 
   return {
     version: 8,
-    projection: { type: projection },
+    projection: { type: 'mercator' },
     sources: {
       [SOURCE_ID]: {
         type: 'vector',
@@ -126,9 +119,3 @@ function basemap(
     ],
   };
 }
-
-export const globeStyle = (scheme: Scheme): StyleSpecification =>
-  basemap(scheme, 'globe');
-
-export const flatStyle = (scheme: Scheme): StyleSpecification =>
-  basemap(scheme, 'mercator');

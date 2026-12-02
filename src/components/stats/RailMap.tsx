@@ -2,7 +2,8 @@
 
 import { Combobox } from '@base-ui/react/combobox';
 import { useEffect, useMemo, useRef, useState } from 'react';
-// Types only, for the reason FlightGlobe gives.
+// Types only. The library itself comes from `loadMaplibre`, and one value
+// import here would put all of it back in the page's initial JS.
 import type {
   Map as MlMap,
   LngLatBoundsLike,
@@ -54,7 +55,7 @@ const LINES_URL = '/rail/lines.geojson';
 /** What `lines.geojson` carries in its own `attribution`; ODbL wants it shown. */
 const LINES_ATTRIBUTION = '© OpenStreetMap contributors';
 
-/** Roughly half a fingertip, as on the globe. */
+/** Roughly half a fingertip, which is what the WCAG 24px target works out to. */
 const HIT_RADIUS = 12;
 
 /** The green already on the home page and the globe. One accent. */
@@ -108,7 +109,11 @@ type MapSource = StyleSpecification['sources'][string];
 type LineLayer = Extract<MapLayer, { type: 'line' }>;
 type LineWidth = NonNullable<NonNullable<LineLayer['paint']>['line-width']>;
 
-/** Read back off a `case` predicate, for the reason FlightGlobe gives. */
+/**
+ * A style expression. MapLibre re-exports neither `ExpressionSpecification`
+ * nor `FilterSpecification`, so it is read back off the one place the shipped
+ * types spell it out: the predicate slot of a `case`.
+ */
 type Expression = Extract<
   Extract<LineWidth, readonly ['case', ...unknown[]]>[1],
   object
@@ -294,16 +299,27 @@ export default function RailMap({
     if (!container) return;
 
     let map: MlMap | null = null;
-    // Set first in the cleanup, for the reason FlightGlobe gives.
+    // Set first in the cleanup, so a build still waiting on the library
+    // stands down rather than opening a map nothing will remove.
     let disposed = false;
     const ridden = new Set(riddenIds);
 
-    // Read here and never during render, for the reason FlightGlobe gives.
+    // Read here and never during render: dark mode is pure `@media`, so there
+    // is no class or cookie the server could match and a branch in JSX would
+    // hydrate wrong.
     const dark = window.matchMedia('(prefers-color-scheme: dark)');
     const scheme = (): Scheme => (dark.matches ? 'dark' : 'light');
     const layers = () => layersFor(scheme(), wholeIds, selectedIdRef.current);
 
-    /** Guarded for the reason `FlightGlobe.onStyleLoad` gives. */
+    /**
+     * `addSource` and `addLayer` both throw "Style is not done loading" before
+     * the style is ready, so they live here rather than beside the constructor
+     * — and `isStyleLoaded()` is not a reliable gate, see the docblock on
+     * `Wandcharte.syncStyle`.
+     *
+     * Every call is guarded, because `transformStyle` carries the sources and
+     * layers across a theme swap and `style.load` fires again afterwards.
+     */
     const onStyleLoad = () => {
       if (!map) return;
       for (const [id, source] of Object.entries(sources)) {
@@ -332,8 +348,9 @@ export default function RailMap({
         maxZoom: MAX_ZOOM,
         renderWorldCopies: false,
         // Scroll zoom stays on but only sees a wheel with a modifier held; see
-        // `onWheel`. Not `cooperativeGestures`, for the reason FlightGlobe
-        // gives.
+        // `onWheel`. Not `cooperativeGestures`: it sets `touch-action: pan-x
+        // pan-y` and gates `touchmove` on two touches, so a one-finger drag on
+        // a phone would scroll the page instead of panning the map.
         dragRotate: false,
         pitchWithRotate: false,
         touchPitch: false,
@@ -375,7 +392,12 @@ export default function RailMap({
       map.on('mouseleave', LINES_HIT_LAYER_ID, pointer(false));
     };
 
-    /** `transformStyle` rather than a bare `setStyle`, as on the globe. */
+    /**
+     * A bare `setStyle` takes the diff path, which removes every source and
+     * layer the incoming style does not declare — all of ours.
+     * `transformStyle` runs before the diff instead, so nothing is removed and
+     * the lines never blink.
+     */
     const transformStyle: TransformStyleFunction = (_previous, next) => ({
       ...next,
       sources: { ...next.sources, ...sources },
@@ -436,9 +458,20 @@ export default function RailMap({
   return (
     <div className="mt-8">
       {/*
-        The same box as FlightGlobe's, for the same reasons, but sized by its
-        aspect ratio rather than the viewport: Switzerland is wider than tall,
-        and a fixed ratio reserves the height before the map exists.
+        Sized rather than `absolute inset-0`: maplibre's stylesheet forces
+        `position: relative` on .maplibregl-map, and both are single-class
+        selectors, so `absolute` loses on source order and the box collapses.
+        By aspect ratio, since Switzerland is wider than tall and a fixed ratio
+        reserves the height before the map exists.
+
+        `isolate` gives the wrapper a stacking context, so nothing maplibre
+        draws competes with the fixed header. `border-foreground/20` rather
+        than `border-line`, which is half-white in dark mode and would read as
+        a highlight around a dark map.
+
+        The variant undoes the safe-area margin in globals.css, which was
+        written for the fullscreen wo häre? map and pushes the attribution off
+        the edge of an inline box on iOS.
       */}
       <div className="border-foreground/20 relative isolate aspect-4/3 w-full overflow-hidden rounded-lg border sm:aspect-16/10 [&_.maplibregl-ctrl-bottom-right]:mb-0">
         <div ref={containerRef} className="size-full" />

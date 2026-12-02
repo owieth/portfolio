@@ -8,10 +8,9 @@
  * there to make a once-flown route findable, not to be proportional — which is
  * also why the 10+ stop stays even though no line reaches it yet.
  *
- * Shared because there are now two renderers: MapLibre on /stats, which wants
- * a `step` expression, and the share card, which wants a number. They have to
- * agree about what "a lot" means, and the only way to be sure of that is for
- * there to be one set of numbers.
+ * Shared because there are two renderers: the globe on /stats and the share
+ * card. They have to agree about what "a lot" means, and the only way to be
+ * sure of that is for there to be one set of numbers.
  */
 
 export interface Tier {
@@ -20,7 +19,10 @@ export interface Tier {
   value: number;
 }
 
-/** Line width in pixels, by how many flights the route has seen. */
+/**
+ * Line width in pixels, by how many flights the route has seen. The share card
+ * only: cobe draws every arc on the globe at one width.
+ */
 export const ROUTE_FLIGHT_TIERS: Tier[] = [
   { from: 1, value: 1 },
   { from: 2, value: 2.25 },
@@ -49,21 +51,4 @@ export function tierValue(tiers: Tier[], count: number): number {
   }
 
   return value;
-}
-
-/**
- * The same tiers as a MapLibre `step`: a base value, then alternating stop and
- * value. The first tier's `from` is implicit in `step`, which is why it is
- * dropped here and asserted in the test.
- */
-export function stepExpression(
-  property: string,
-  tiers: Tier[],
-): (number | string | string[])[] {
-  return [
-    'step',
-    ['get', property],
-    tiers[0].value,
-    ...tiers.slice(1).flatMap(({ from, value }) => [from, value]),
-  ];
 }
