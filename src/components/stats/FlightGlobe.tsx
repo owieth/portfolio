@@ -13,6 +13,8 @@ import {
   useState,
 } from 'react';
 
+import CityPhotoCredits from '@/components/stats/CityPhotoCredits';
+import CityPolaroid from '@/components/stats/CityPolaroid';
 import { formatDistanceKm } from '@/lib/stats/flights/format';
 import type { GeoPoint } from '@/lib/stats/flights/geo';
 import { airportVisits, rankRoutes } from '@/lib/stats/flights/stats';
@@ -310,7 +312,7 @@ const Target = ({
     data-airport={airport}
     aria-label={label}
     aria-pressed={pressed}
-    className="focus-visible:outline-foreground absolute size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
+    className="focus-visible:outline-foreground absolute z-20 size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
     style={anchoredTo(anchor)}
     onFocus={onFocus}
     onClick={onClick}
@@ -594,6 +596,25 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       >
         <div ref={containerRef} className="size-full" />
         <div className="hidden supports-[anchor-name:--a]:contents">
+          {/*
+            Least visited first, so the hubs land on top of the pile Europe
+            makes. Under the targets, so every dot stays tappable through the
+            cards above it.
+          */}
+          {airports.toReversed().map(airport => {
+            const selected =
+              selection !== null && airportIsSelected(selection, airport.iata);
+            return (
+              <CityPolaroid
+                key={airport.iata}
+                iata={airport.iata}
+                city={airport.city}
+                selected={selected}
+                dimmed={selection !== null && !selected}
+                onClick={() => select(airportSelection(airport))}
+              />
+            );
+          })}
           {routes.map(route => (
             <Target
               key={route.key}
@@ -639,6 +660,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       >
         {selection?.label ?? 'Tap a route or an airport to follow it.'}
       </p>
+      <CityPhotoCredits airports={airports} />
     </div>
   );
 }

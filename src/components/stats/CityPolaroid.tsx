@@ -1,0 +1,75 @@
+import Image from 'next/image';
+
+import { cityPhoto } from '@/lib/stats/flights/city-photos';
+import { cn } from '@/lib/wo-haere/cn';
+
+/**
+ * A city's photo as a polaroid, pinned above its airport on the globe.
+ *
+ * Positioned off the same cobe anchor as the airport's tap target, and hidden
+ * the same way: `scale` falls back to 0 while the airport is round the back,
+ * which also keeps a hidden card from catching taps through the sphere.
+ *
+ * Not in the tab order and hidden from assistive tech, because the airport's
+ * own target already carries the name and the selection. The card is a second,
+ * bigger place to tap, not a second thing to announce.
+ */
+
+/** A few degrees either way, fixed per airport so a card never jitters. */
+const tilt = (iata: string) =>
+  ([...iata].reduce((sum, char, i) => sum + char.charCodeAt(0) * (i + 3), 0) %
+    11) -
+  5;
+
+const CityPolaroid = ({
+  iata,
+  city,
+  selected,
+  dimmed,
+  onClick,
+}: {
+  iata: string;
+  city: string;
+  selected: boolean;
+  dimmed: boolean;
+  onClick: () => void;
+}) => {
+  const photo = cityPhoto(iata);
+
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden
+      className={cn(
+        'border-foreground/10 bg-background absolute w-16 -translate-x-1/2 -translate-y-1.5 cursor-pointer rounded-sm border p-1 shadow-md sm:w-20',
+        selected && 'z-10',
+      )}
+      style={{
+        positionAnchor: `--cobe-${iata}`,
+        left: 'anchor(center)',
+        bottom: 'anchor(top)',
+        rotate: `${tilt(iata)}deg`,
+        scale: `var(--cobe-visible-${iata}, 0)`,
+      }}
+      onClick={onClick}
+    >
+      <span className={cn('block', dimmed && 'opacity-35')}>
+        {photo && (
+          <Image
+            src={photo.src}
+            alt=""
+            width={192}
+            height={192}
+            unoptimized
+            draggable={false}
+            className="aspect-square w-full rounded-xs object-cover"
+          />
+        )}
+        <span className="block truncate pt-1 text-center text-xs">{city}</span>
+      </span>
+    </button>
+  );
+};
+
+export default CityPolaroid;
