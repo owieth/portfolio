@@ -6,6 +6,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type PointerEvent,
+  type RefObject,
   useEffect,
   useMemo,
   useRef,
@@ -246,6 +247,45 @@ const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
 const INITIAL_PHI = phiFacing(INITIAL_LON);
 
 /**
+ * The airport closest to where a tap landed, which is not always the target
+ * it landed on. At this size Zurich, Basel and Geneva sit a few pixels apart
+ * and their 24px targets stack, so whichever renders last would otherwise
+ * swallow every tap on the other two. Collapsed targets, round the back of
+ * the globe, have no size and are skipped.
+ */
+function nearestAirport(
+  event: MouseEvent<HTMLButtonElement>,
+  tapped: Airport,
+  airportByIata: Map<string, Airport>,
+): Airport {
+  // A keyboard activation has no position, and means the focused target.
+  if (event.detail === 0) return tapped;
+
+  let nearest = tapped;
+  let best = Infinity;
+  const targets =
+    event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
+      '[data-airport]',
+    ) ?? [];
+
+  for (const target of targets) {
+    const rect = target.getBoundingClientRect();
+    if (rect.width === 0) continue;
+    const distance = Math.hypot(
+      rect.x + rect.width / 2 - event.clientX,
+      rect.y + rect.height / 2 - event.clientY,
+    );
+    const airport = airportByIata.get(target.dataset.airport ?? '');
+    if (airport && distance < best) {
+      best = distance;
+      nearest = airport;
+    }
+  }
+
+  return nearest;
+}
+
+/**
  * An invisible tap target over one of cobe's anchors. 24px whatever the dot
  * underneath, which is what the WCAG target size works out to.
  */
@@ -277,17 +317,68 @@ const Target = ({
   />
 );
 
+interface Drag {
+  x: number;
+  phi: number;
+  moved: boolean;
+}
+
+/**
+ * Horizontal drag turns the globe. The drag stays readable for one frame after
+ * the pointer lifts, so the click that follows can tell it was not a tap.
+ */
+function useDragToTurn(
+  phiRef: RefObject<number>,
+  globeRef: RefObject<Globe | null>,
+  stopSpinRef: RefObject<() => void>,
+) {
+  const dragRef = useRef<Drag | null>(null);
+
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    stopSpinRef.current();
+    dragRef.current = { x: event.clientX, phi: phiRef.current, moved: false };
+
+    const onMove = (move: globalThis.PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || move.pointerId !== event.pointerId) return;
+      const dx = move.clientX - drag.x;
+      if (Math.abs(dx) > DRAG_THRESHOLD) drag.moved = true;
+      phiRef.current = drag.phi + dx * DRAG_SENSITIVITY;
+      globeRef.current?.update({ phi: phiRef.current });
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      // Left in place until the click that follows has read it.
+      requestAnimationFrame(() => {
+        dragRef.current = null;
+      });
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  return { dragRef, onPointerDown };
+}
+
 export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
   // A reader who has asked for less motion never gets the spin at all.
   const spinsRef = useRef(true);
-  const dragRef = useRef<{ x: number; phi: number; moved: boolean } | null>(
-    null,
-  );
   /** The first grab stops the spin for good. Set by the build effect. */
   const stopSpinRef = useRef(() => {});
+  const { dragRef, onPointerDown } = useDragToTurn(
+    phiRef,
+    globeRef,
+    stopSpinRef,
+  );
 
   const routes = useMemo<Route[]>(
     () =>
@@ -448,7 +539,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       container.replaceChildren();
       globeRef.current = null;
     };
-  }, [routes, airports]);
+  }, [routes, airports, dragRef]);
 
   useEffect(() => {
     selectionRef.current = selection;
@@ -474,77 +565,10 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       if (event.currentTarget.matches(':focus-visible')) turnTo(point);
     };
 
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    stopSpinRef.current();
-    dragRef.current = { x: event.clientX, phi: phiRef.current, moved: false };
-
-    const onMove = (move: globalThis.PointerEvent) => {
-      const drag = dragRef.current;
-      if (!drag || move.pointerId !== event.pointerId) return;
-      const dx = move.clientX - drag.x;
-      if (Math.abs(dx) > DRAG_THRESHOLD) drag.moved = true;
-      phiRef.current = drag.phi + dx * DRAG_SENSITIVITY;
-      globeRef.current?.update({ phi: phiRef.current });
-    };
-
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      // Left in place until the click that follows has read it.
-      requestAnimationFrame(() => {
-        dragRef.current = null;
-      });
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-  };
-
   const airportByIata = useMemo(
     () => new Map(airports.map(airport => [airport.iata, airport])),
     [airports],
   );
-
-  /**
-   * The airport closest to where a tap landed, which is not always the target
-   * it landed on. At this size Zurich, Basel and Geneva sit a few pixels apart
-   * and their 24px targets stack, so whichever renders last would otherwise
-   * swallow every tap on the other two. Collapsed targets, round the back of
-   * the globe, have no size and are skipped.
-   */
-  const nearestAirport = (
-    event: MouseEvent<HTMLButtonElement>,
-    tapped: Airport,
-  ): Airport => {
-    // A keyboard activation has no position, and means the focused target.
-    if (event.detail === 0) return tapped;
-
-    let nearest = tapped;
-    let best = Infinity;
-    const targets =
-      event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
-        '[data-airport]',
-      ) ?? [];
-
-    for (const target of targets) {
-      const rect = target.getBoundingClientRect();
-      if (rect.width === 0) continue;
-      const distance = Math.hypot(
-        rect.x + rect.width / 2 - event.clientX,
-        rect.y + rect.height / 2 - event.clientY,
-      );
-      const airport = airportByIata.get(target.dataset.airport ?? '');
-      if (airport && distance < best) {
-        best = distance;
-        nearest = airport;
-      }
-    }
-
-    return nearest;
-  };
 
   /** A drag that ends over a target is not a tap on it. */
   const select = (next: Selection) => {
@@ -594,7 +618,11 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
               }
               onFocus={turnToOnKeyboardFocus(airport)}
               onClick={event =>
-                select(airportSelection(nearestAirport(event, airport)))
+                select(
+                  airportSelection(
+                    nearestAirport(event, airport, airportByIata),
+                  ),
+                )
               }
             />
           ))}
