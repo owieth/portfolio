@@ -379,38 +379,29 @@ function useDragToTurn(
   return { dragRef, onPointerDown };
 }
 
-export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const globeRef = useRef<Globe | null>(null);
-  const phiRef = useRef(INITIAL_PHI);
-  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
-
-  const routes = useMemo<Route[]>(
-    () =>
-      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
-        key,
-        from: a,
-        to: b,
-        flights,
-        distanceKm,
-      })),
-    [legs],
-  );
-  const airports = useMemo<Airport[]>(
-    () =>
-      airportVisits(legs).map(({ airport, visits }) => ({
-        iata: airport.iata,
-        city: airport.city,
-        lat: airport.lat,
-        lon: airport.lon,
-        visits,
-      })),
-    [legs],
-  );
-
-  // False until cobe has a context, and so anchors for the targets to follow.
+/**
+ * Builds the cobe globe into the container once it nears the viewport, then
+ * keeps it spinning, sized, themed and painted for the selection. Returns
+ * false until cobe has a context, and so anchors for the targets to follow.
+ */
+function useCobeGlobe({
+  containerRef,
+  globeRef,
+  phiRef,
+  dragRef,
+  routes,
+  airports,
+  selection,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+  globeRef: RefObject<Globe | null>;
+  phiRef: RefObject<number>;
+  dragRef: RefObject<Drag | null>;
+  routes: Route[];
+  airports: Airport[];
+  selection: Selection | null;
+}) {
   const [built, setBuilt] = useState(false);
-  const [selection, setSelection] = useState<Selection | null>(null);
   // Read by the effect that builds the globe, which must not rebuild on a tap.
   const selectionRef = useRef<Selection | null>(null);
 
@@ -566,7 +557,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       globeRef.current = null;
       setBuilt(false);
     };
-  }, [routes, airports, dragRef]);
+  }, [containerRef, globeRef, phiRef, dragRef, routes, airports]);
 
   useEffect(() => {
     selectionRef.current = selection;
@@ -574,7 +565,50 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     globeRef.current?.update(
       paint(routes, airports, selection, schemeOf(dark)),
     );
-  }, [selection, routes, airports]);
+  }, [globeRef, selection, routes, airports]);
+
+  return built;
+}
+
+export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<Globe | null>(null);
+  const phiRef = useRef(INITIAL_PHI);
+  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
+
+  const routes = useMemo<Route[]>(
+    () =>
+      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
+        key,
+        from: a,
+        to: b,
+        flights,
+        distanceKm,
+      })),
+    [legs],
+  );
+  const airports = useMemo<Airport[]>(
+    () =>
+      airportVisits(legs).map(({ airport, visits }) => ({
+        iata: airport.iata,
+        city: airport.city,
+        lat: airport.lat,
+        lon: airport.lon,
+        visits,
+      })),
+    [legs],
+  );
+
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const built = useCobeGlobe({
+    containerRef,
+    globeRef,
+    phiRef,
+    dragRef,
+    routes,
+    airports,
+    selection,
+  });
 
   const turnTo = (point: GeoPoint) => {
     phiRef.current = phiFacing(point.lon);
