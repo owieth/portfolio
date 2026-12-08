@@ -15,6 +15,7 @@ import {
   formatDuration,
 } from '@/lib/stats/flights/format';
 import { EARTH_CIRCUMFERENCE_KM } from '@/lib/stats/flights/geo';
+import { globeData } from '@/lib/stats/flights/globe';
 import { loadFlights } from '@/lib/stats/flights/query';
 import {
   aircraftUsage,
@@ -239,6 +240,7 @@ const Rail = ({
 const Flights = ({ legs }: { legs: FlightLeg[] }) => {
   const totals = flightTotals(legs);
   const routes = rankRoutes(legs);
+  const globe = globeData(legs);
   const airlines = rankAirlines(legs);
   const aircraftTypes = aircraftUsage(legs);
   const { longest, shortest } = flightSuperlatives(legs);
@@ -256,7 +258,7 @@ const Flights = ({ legs }: { legs: FlightLeg[] }) => {
 
   return (
     <>
-      <FlightGlobe legs={legs} />
+      <FlightGlobe routes={globe.routes} airports={globe.airports} />
       <CountryFlags legs={legs} />
 
       <Section title="Totals">
