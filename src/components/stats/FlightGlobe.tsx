@@ -663,12 +663,8 @@ function GlobeTargets({
   );
 }
 
-export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const globeRef = useRef<Globe | null>(null);
-  const phiRef = useRef(INITIAL_PHI);
-  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
-
+/** The routes and airports the globe draws, in the shapes it draws them in. */
+function useGlobeData(legs: FlightLeg[]) {
   const routes = useMemo<Route[]>(
     () =>
       rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
@@ -691,6 +687,16 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       })),
     [legs],
   );
+
+  return { routes, airports };
+}
+
+export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<Globe | null>(null);
+  const phiRef = useRef(INITIAL_PHI);
+  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
+  const { routes, airports } = useGlobeData(legs);
 
   const [selection, setSelection] = useState<Selection | null>(null);
   const built = useCobeGlobe({
