@@ -379,38 +379,29 @@ function useDragToTurn(
   return { dragRef, onPointerDown };
 }
 
-export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const globeRef = useRef<Globe | null>(null);
-  const phiRef = useRef(INITIAL_PHI);
-  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
-
-  const routes = useMemo<Route[]>(
-    () =>
-      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
-        key,
-        from: a,
-        to: b,
-        flights,
-        distanceKm,
-      })),
-    [legs],
-  );
-  const airports = useMemo<Airport[]>(
-    () =>
-      airportVisits(legs).map(({ airport, visits }) => ({
-        iata: airport.iata,
-        city: airport.city,
-        lat: airport.lat,
-        lon: airport.lon,
-        visits,
-      })),
-    [legs],
-  );
-
-  // False until cobe has a context, and so anchors for the targets to follow.
+/**
+ * Builds the cobe globe into the container once it nears the viewport, then
+ * keeps it spinning, sized, themed and painted for the selection. Returns
+ * false until cobe has a context, and so anchors for the targets to follow.
+ */
+function useCobeGlobe({
+  containerRef,
+  globeRef,
+  phiRef,
+  dragRef,
+  routes,
+  airports,
+  selection,
+}: {
+  containerRef: RefObject<HTMLDivElement | null>;
+  globeRef: RefObject<Globe | null>;
+  phiRef: RefObject<number>;
+  dragRef: RefObject<Drag | null>;
+  routes: Route[];
+  airports: Airport[];
+  selection: Selection | null;
+}) {
   const [built, setBuilt] = useState(false);
-  const [selection, setSelection] = useState<Selection | null>(null);
   // Read by the effect that builds the globe, which must not rebuild on a tap.
   const selectionRef = useRef<Selection | null>(null);
 
@@ -566,7 +557,7 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
       globeRef.current = null;
       setBuilt(false);
     };
-  }, [routes, airports, dragRef]);
+  }, [containerRef, globeRef, phiRef, dragRef, routes, airports]);
 
   useEffect(() => {
     selectionRef.current = selection;
@@ -574,13 +565,34 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
     globeRef.current?.update(
       paint(routes, airports, selection, schemeOf(dark)),
     );
-  }, [selection, routes, airports]);
+  }, [globeRef, selection, routes, airports]);
 
-  const turnTo = (point: GeoPoint) => {
-    phiRef.current = phiFacing(point.lon);
-    globeRef.current?.update({ phi: phiRef.current });
-  };
+  return built;
+}
 
+/**
+ * The polaroids and the tap targets laid over the globe.
+ *
+ * They only render where anchor positioning does; elsewhere they would all
+ * stack in the corner, and the globe is still a globe. Nor do the targets
+ * render before cobe has drawn: with no anchors to follow they collapse, and a
+ * keyboard would tab through every one of them unseen.
+ */
+function GlobeTargets({
+  routes,
+  airports,
+  selection,
+  built,
+  onSelect,
+  onTurnTo,
+}: {
+  routes: Route[];
+  airports: Airport[];
+  selection: Selection | null;
+  built: boolean;
+  onSelect: (next: Selection) => void;
+  onTurnTo: (point: GeoPoint) => void;
+}) {
   /**
    * A keyboard reader tabbing onto a dot round the back would otherwise focus
    * something invisible. Only on `:focus-visible`, so a click — which focuses
@@ -588,13 +600,119 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
    */
   const turnToOnKeyboardFocus =
     (point: GeoPoint) => (event: FocusEvent<HTMLButtonElement>) => {
-      if (event.currentTarget.matches(':focus-visible')) turnTo(point);
+      if (event.currentTarget.matches(':focus-visible')) onTurnTo(point);
     };
 
   const airportByIata = useMemo(
     () => new Map(airports.map(airport => [airport.iata, airport])),
     [airports],
   );
+
+  return (
+    <div className="hidden supports-[anchor-name:--a]:contents">
+      {/*
+        Least visited first, so the hubs land on top of the pile Europe
+        makes. Under the targets, so every dot stays tappable through the
+        cards above it.
+      */}
+      {[...airports].reverse().map(airport => {
+        const selected =
+          selection !== null && airportIsSelected(selection, airport.iata);
+        return (
+          <CityPolaroid
+            key={airport.iata}
+            iata={airport.iata}
+            city={airport.city}
+            selected={selected}
+            dimmed={selection !== null && !selected}
+            onClick={() => onSelect(airportSelection(airport))}
+          />
+        );
+      })}
+      {built &&
+        routes.map(route => (
+          <Target
+            key={route.key}
+            anchor={`arc-${route.key}`}
+            label={`${route.from.city} to ${route.to.city}`}
+            pressed={selection?.kind === 'route' && selection.key === route.key}
+            onFocus={turnToOnKeyboardFocus(midpoint(route.from, route.to))}
+            onClick={() => onSelect(routeSelection(route))}
+          />
+        ))}
+      {/* After the routes, so a dot wins where the two overlap. */}
+      {built &&
+        airports.map(airport => (
+          <Target
+            key={airport.iata}
+            anchor={airport.iata}
+            airport={airport.iata}
+            label={`${airport.city} (${airport.iata})`}
+            pressed={
+              selection?.kind === 'airport' && selection.iata === airport.iata
+            }
+            onFocus={turnToOnKeyboardFocus(airport)}
+            onClick={event =>
+              onSelect(
+                airportSelection(nearestAirport(event, airport, airportByIata)),
+              )
+            }
+          />
+        ))}
+    </div>
+  );
+}
+
+/** The routes and airports the globe draws, in the shapes it draws them in. */
+function useGlobeData(legs: FlightLeg[]) {
+  const routes = useMemo<Route[]>(
+    () =>
+      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
+        key,
+        from: a,
+        to: b,
+        flights,
+        distanceKm,
+      })),
+    [legs],
+  );
+  const airports = useMemo<Airport[]>(
+    () =>
+      airportVisits(legs).map(({ airport, visits }) => ({
+        iata: airport.iata,
+        city: airport.city,
+        lat: airport.lat,
+        lon: airport.lon,
+        visits,
+      })),
+    [legs],
+  );
+
+  return { routes, airports };
+}
+
+export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<Globe | null>(null);
+  const phiRef = useRef(INITIAL_PHI);
+  const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
+  const { routes, airports } = useGlobeData(legs);
+
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const built = useCobeGlobe({
+    containerRef,
+    globeRef,
+    phiRef,
+    dragRef,
+    routes,
+    airports,
+    selection,
+  });
+
+  const turnTo = (point: GeoPoint) => {
+    phiRef.current = phiFacing(point.lon);
+    globeRef.current?.update({ phi: phiRef.current });
+  };
 
   /** A drag that ends over a target is not a tap on it. */
   const select = (next: Selection) => {
@@ -621,11 +739,6 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
 
         `isolate` gives the box a stacking context, so nothing cobe or the
         targets draw competes with the fixed header.
-
-        The targets only render where anchor positioning does; elsewhere they
-        would all stack in the corner, and the globe is still a globe. Nor
-        before cobe has drawn: with no anchors to follow they collapse, and a
-        keyboard would tab through every one of them unseen.
       */}
       <div
         className="relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing"
@@ -633,62 +746,14 @@ export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
         onPointerUp={clearOnEmptyTap}
       >
         <div ref={containerRef} className="size-full" />
-        <div className="hidden supports-[anchor-name:--a]:contents">
-          {/*
-            Least visited first, so the hubs land on top of the pile Europe
-            makes. Under the targets, so every dot stays tappable through the
-            cards above it.
-          */}
-          {[...airports].reverse().map(airport => {
-            const selected =
-              selection !== null && airportIsSelected(selection, airport.iata);
-            return (
-              <CityPolaroid
-                key={airport.iata}
-                iata={airport.iata}
-                city={airport.city}
-                selected={selected}
-                dimmed={selection !== null && !selected}
-                onClick={() => select(airportSelection(airport))}
-              />
-            );
-          })}
-          {built &&
-            routes.map(route => (
-              <Target
-                key={route.key}
-                anchor={`arc-${route.key}`}
-                label={`${route.from.city} to ${route.to.city}`}
-                pressed={
-                  selection?.kind === 'route' && selection.key === route.key
-                }
-                onFocus={turnToOnKeyboardFocus(midpoint(route.from, route.to))}
-                onClick={() => select(routeSelection(route))}
-              />
-            ))}
-          {/* After the routes, so a dot wins where the two overlap. */}
-          {built &&
-            airports.map(airport => (
-              <Target
-                key={airport.iata}
-                anchor={airport.iata}
-                airport={airport.iata}
-                label={`${airport.city} (${airport.iata})`}
-                pressed={
-                  selection?.kind === 'airport' &&
-                  selection.iata === airport.iata
-                }
-                onFocus={turnToOnKeyboardFocus(airport)}
-                onClick={event =>
-                  select(
-                    airportSelection(
-                      nearestAirport(event, airport, airportByIata),
-                    ),
-                  )
-                }
-              />
-            ))}
-        </div>
+        <GlobeTargets
+          routes={routes}
+          airports={airports}
+          selection={selection}
+          built={built}
+          onSelect={select}
+          onTurnTo={turnTo}
+        />
       </div>
       {/*
         The caption is the only readout of what is selected, so it is polite
