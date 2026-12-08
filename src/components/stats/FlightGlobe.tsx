@@ -17,9 +17,8 @@ import CityPhotoCredits from '@/components/stats/CityPhotoCredits';
 import CityPolaroid from '@/components/stats/CityPolaroid';
 import { formatDistanceKm } from '@/lib/stats/flights/format';
 import type { GeoPoint } from '@/lib/stats/flights/geo';
-import { airportVisits, rankRoutes } from '@/lib/stats/flights/stats';
+import type { GlobeAirport, GlobeRoute } from '@/lib/stats/flights/globe';
 import { AIRPORT_VISIT_TIERS, tierValue } from '@/lib/stats/flights/tiers';
-import type { FlightLeg } from '@/lib/stats/flights/types';
 import { prefersReducedMotion } from '@/lib/wo-haere/motion';
 
 /**
@@ -114,20 +113,6 @@ const PALETTES: Record<'light' | 'dark', Palette> = {
   },
 };
 
-interface Route {
-  key: string;
-  from: GeoPoint & { iata: string; city: string };
-  to: GeoPoint & { iata: string; city: string };
-  flights: number;
-  distanceKm: number;
-}
-
-interface Airport extends GeoPoint {
-  iata: string;
-  city: string;
-  visits: number;
-}
-
 /** What the reader last tapped, and enough of it to both paint and name. */
 type Selection =
   | { kind: 'route'; key: string; iatas: [string, string]; label: string }
@@ -164,14 +149,14 @@ const mix = (from: Rgb, to: Rgb, amount: number): Rgb =>
 const plural = (count: number, noun: string) =>
   `${count} ${noun}${count === 1 ? '' : 's'}`;
 
-const routeSelection = (route: Route): Selection => ({
+const routeSelection = (route: GlobeRoute): Selection => ({
   kind: 'route',
   key: route.key,
   iatas: [route.from.iata, route.to.iata],
   label: `${route.from.city} · ${route.to.city} — ${plural(route.flights, 'flight')}, ${formatDistanceKm(route.distanceKm)}`,
 });
 
-const airportSelection = (airport: Airport): Selection => ({
+const airportSelection = (airport: GlobeAirport): Selection => ({
   kind: 'airport',
   iata: airport.iata,
   label: `${airport.city} (${airport.iata}) — ${plural(airport.visits, 'visit')}`,
@@ -190,7 +175,7 @@ const toggle = (
     ? null
     : next;
 
-const routeIsSelected = (selection: Selection, route: Route) =>
+const routeIsSelected = (selection: Selection, route: GlobeRoute) =>
   selection.kind === 'route'
     ? selection.key === route.key
     : selection.iata === route.from.iata || selection.iata === route.to.iata;
@@ -206,8 +191,8 @@ const airportIsSelected = (selection: Selection, iata: string) =>
  * per-arc opacity to lower instead.
  */
 function paint(
-  routes: Route[],
-  airports: Airport[],
+  routes: GlobeRoute[],
+  airports: GlobeAirport[],
   selection: Selection | null,
   palette: Palette,
 ): { arcs: Arc[]; markers: Marker[] } {
@@ -270,9 +255,9 @@ const INITIAL_PHI = phiFacing(INITIAL_LON);
  */
 function nearestAirport(
   event: MouseEvent<HTMLButtonElement>,
-  tapped: Airport,
-  airportByIata: Map<string, Airport>,
-): Airport {
+  tapped: GlobeAirport,
+  airportByIata: Map<string, GlobeAirport>,
+): GlobeAirport {
   // A keyboard activation has no position, and means the focused target.
   if (event.detail === 0) return tapped;
 
@@ -397,8 +382,8 @@ function useCobeGlobe({
   globeRef: RefObject<Globe | null>;
   phiRef: RefObject<number>;
   dragRef: RefObject<Drag | null>;
-  routes: Route[];
-  airports: Airport[];
+  routes: GlobeRoute[];
+  airports: GlobeAirport[];
   selection: Selection | null;
 }) {
   const [built, setBuilt] = useState(false);
@@ -586,8 +571,8 @@ function GlobeTargets({
   onSelect,
   onTurnTo,
 }: {
-  routes: Route[];
-  airports: Airport[];
+  routes: GlobeRoute[];
+  airports: GlobeAirport[];
   selection: Selection | null;
   built: boolean;
   onSelect: (next: Selection) => void;
@@ -663,40 +648,17 @@ function GlobeTargets({
   );
 }
 
-/** The routes and airports the globe draws, in the shapes it draws them in. */
-function useGlobeData(legs: FlightLeg[]) {
-  const routes = useMemo<Route[]>(
-    () =>
-      rankRoutes(legs).map(({ key, a, b, flights, distanceKm }) => ({
-        key,
-        from: a,
-        to: b,
-        flights,
-        distanceKm,
-      })),
-    [legs],
-  );
-  const airports = useMemo<Airport[]>(
-    () =>
-      airportVisits(legs).map(({ airport, visits }) => ({
-        iata: airport.iata,
-        city: airport.city,
-        lat: airport.lat,
-        lon: airport.lon,
-        visits,
-      })),
-    [legs],
-  );
-
-  return { routes, airports };
-}
-
-export default function FlightGlobe({ legs }: { legs: FlightLeg[] }) {
+export default function FlightGlobe({
+  routes,
+  airports,
+}: {
+  routes: GlobeRoute[];
+  airports: GlobeAirport[];
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
   const { dragRef, onPointerDown } = useDragToTurn(phiRef, globeRef);
-  const { routes, airports } = useGlobeData(legs);
 
   const [selection, setSelection] = useState<Selection | null>(null);
   const built = useCobeGlobe({
