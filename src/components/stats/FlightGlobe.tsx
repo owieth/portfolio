@@ -726,6 +726,7 @@ function GlobeTargets({
   routes,
   airports,
   selection,
+  raised,
   built,
   onSelect,
   onTurnTo,
@@ -733,6 +734,8 @@ function GlobeTargets({
   routes: GlobeRoute[];
   airports: GlobeAirport[];
   selection: Selection | null;
+  /** The airport whose card was last pulled to the top of the pile. */
+  raised: string | null;
   built: boolean;
   onSelect: (next: Selection) => void;
   onTurnTo: (point: GeoPoint) => void;
@@ -768,6 +771,7 @@ function GlobeTargets({
             iata={airport.iata}
             city={airport.city}
             selected={selected}
+            raised={raised === airport.iata}
             dimmed={selection !== null && !selected}
             onClick={() => onSelect(airportSelection(airport))}
           />
@@ -867,6 +871,7 @@ export default function FlightGlobe({
   );
 
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [raised, setRaised] = useState<string | null>(null);
   const built = useCobeGlobe({
     containerRef,
     globeRef,
@@ -887,6 +892,7 @@ export default function FlightGlobe({
   /** A drag that ends over a target is not a tap on it. */
   const select = (next: Selection) => {
     if (dragRef.current?.moved) return;
+    if (next.kind === 'airport') setRaised(next.iata);
     setSelection(current => toggle(current, next));
   };
 
@@ -930,6 +936,7 @@ export default function FlightGlobe({
           routes={routes}
           airports={airports}
           selection={selection}
+          raised={raised}
           built={built}
           onSelect={select}
           onTurnTo={turnTo}
