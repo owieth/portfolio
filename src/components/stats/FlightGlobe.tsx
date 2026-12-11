@@ -337,7 +337,7 @@ const Target = ({
     data-airport={airport}
     aria-label={label}
     aria-pressed={pressed}
-    className="focus-visible:outline-foreground absolute z-20 size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
+    className="focus-visible:outline-foreground absolute z-10 size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
     style={anchoredTo(anchor)}
     onFocus={onFocus}
     onClick={onClick}
@@ -756,8 +756,8 @@ function GlobeTargets({
     <div className="hidden supports-[anchor-name:--a]:contents">
       {/*
         Least visited first, so the hubs land on top of the pile Europe
-        makes. Under the targets, so every dot stays tappable through the
-        cards above it.
+        makes. Over the targets, so a tap on a card is a tap on that card;
+        a dot hidden under one is reached by zooming in, or by the keyboard.
       */}
       {[...airports].reverse().map(airport => {
         const selected =
@@ -822,7 +822,7 @@ function ZoomControls({
   const className = 'bg-background size-8 cursor-pointer p-0 text-base';
 
   return (
-    <div className="absolute right-0 bottom-0 z-30 flex flex-col gap-1">
+    <div className="absolute right-0 bottom-0 z-50 flex flex-col gap-1">
       <Button
         aria-label="Zoom in"
         disabled={zoom >= MAX_ZOOM}

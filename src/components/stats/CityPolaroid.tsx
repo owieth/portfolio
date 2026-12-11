@@ -6,6 +6,10 @@ import { cn } from '@/lib/wo-haere/cn';
 /**
  * A city's photo as a polaroid, pinned above its airport on the globe.
  *
+ * The cards sit over every tap target, so a tap lands on the card it looks
+ * like it lands on and not on a dot hidden under it. A selected card sits on
+ * top of the rest.
+ *
  * Positioned off the same cobe anchor as the airport's tap target, and hidden
  * the same way: `scale` falls back to 0 while the airport is round the back,
  * which also keeps a hidden card from catching taps through the sphere.
@@ -49,7 +53,7 @@ const CityPolaroid = ({
       aria-hidden
       className={cn(
         'border-foreground/10 bg-background absolute w-16 -translate-x-1/2 -translate-y-1.5 cursor-pointer rounded-sm border p-1 shadow-md transition-opacity duration-200 ease-out motion-reduce:transition-none sm:w-20',
-        selected && 'z-10',
+        selected ? 'z-30' : 'z-20',
       )}
       style={{
         positionAnchor: `--cobe-${iata}`,
