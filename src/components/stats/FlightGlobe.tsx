@@ -823,7 +823,8 @@ function GlobeTargets({
 /**
  * The only zoom a mouse without a modifier, or a keyboard, can reach. Each
  * button stays focusable at its limit, so pressing it there does not drop
- * focus to the page.
+ * focus to the page. A press stops here rather than reaching the globe, so it
+ * never starts a drag that turns it.
  */
 function ZoomControls({
   zoom,
@@ -835,7 +836,10 @@ function ZoomControls({
   const className = 'bg-background size-8 cursor-pointer p-0 text-base';
 
   return (
-    <div className="absolute right-0 bottom-0 z-50 flex flex-col gap-1">
+    <div
+      className="absolute right-0 bottom-0 z-50 flex flex-col gap-1"
+      onPointerDown={event => event.stopPropagation()}
+    >
       <Button
         aria-label="Zoom in"
         disabled={zoom >= MAX_ZOOM}
