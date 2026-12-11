@@ -94,6 +94,14 @@ const WHEEL_ZOOM_SENSITIVITY = 0.01;
 /** Tilted towards the north, where every airport on the log is. */
 const THETA = 0.6;
 
+/**
+ * How far a vertical drag tilts it: from the equator facing the camera to the
+ * pole most of the way up. Zoomed in, that is what brings Oslo or Rhodes into
+ * view instead of the Sahara the centre of the globe sits over.
+ */
+const MIN_THETA = 0;
+const MAX_THETA = 1.2;
+
 /** The Atlantic, where most of the arcs are, front and centre. */
 const INITIAL_LON = -20;
 
@@ -338,7 +346,9 @@ const Target = ({
 
 interface Drag {
   x: number;
+  y: number;
   phi: number;
+  theta: number;
   moved: boolean;
 }
 
@@ -396,13 +406,15 @@ function useZoom(
 }
 
 /**
- * Horizontal drag turns the globe, slower the further it is zoomed in, so the
- * land under the finger keeps up with it. A second finger turns the drag into
- * a pinch. The drag stays readable for one frame after the last pointer lifts,
- * so the click that follows can tell it was not a tap.
+ * Horizontal drag turns the globe and vertical drag tilts it, both slower the
+ * further it is zoomed in, so the land under the finger keeps up with it. A
+ * second finger turns the drag into a pinch. The drag stays readable for one
+ * frame after the last pointer lifts, so the click that follows can tell it
+ * was not a tap.
  */
 function useDragToTurn(
   phiRef: RefObject<number>,
+  thetaRef: RefObject<number>,
   globeRef: RefObject<Globe | null>,
   zoomRef: RefObject<number>,
   zoomTo: (next: number) => void,
@@ -418,7 +430,13 @@ function useDragToTurn(
     pointers.set(pointerId, { x: event.clientX, y: event.clientY });
 
     if (pointers.size === 1) {
-      dragRef.current = { x: event.clientX, phi: phiRef.current, moved: false };
+      dragRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+        phi: phiRef.current,
+        theta: thetaRef.current,
+        moved: false,
+      };
     } else {
       pinchRef.current = { spread: spreadOf(pointers), zoom: zoomRef.current };
       // A pinch is never a tap, whichever target either finger lands on.
@@ -438,9 +456,18 @@ function useDragToTurn(
       const drag = dragRef.current;
       if (!drag) return;
       const dx = move.clientX - drag.x;
-      if (Math.abs(dx) > DRAG_THRESHOLD) drag.moved = true;
-      phiRef.current = drag.phi + (dx * DRAG_SENSITIVITY) / zoomRef.current;
-      globeRef.current?.update({ phi: phiRef.current });
+      const dy = move.clientY - drag.y;
+      if (Math.hypot(dx, dy) > DRAG_THRESHOLD) drag.moved = true;
+      const radPerPx = DRAG_SENSITIVITY / zoomRef.current;
+      phiRef.current = drag.phi + dx * radPerPx;
+      thetaRef.current = Math.min(
+        MAX_THETA,
+        Math.max(MIN_THETA, drag.theta + dy * radPerPx),
+      );
+      globeRef.current?.update({
+        phi: phiRef.current,
+        theta: thetaRef.current,
+      });
     };
 
     const onUp = (up: globalThis.PointerEvent) => {
@@ -454,8 +481,15 @@ function useDragToTurn(
         pinchRef.current = null;
         // The finger left behind turns the globe from where it is, no jump.
         const [rest] = pointers.values();
-        if (rest)
-          dragRef.current = { x: rest.x, phi: phiRef.current, moved: true };
+        if (rest) {
+          dragRef.current = {
+            x: rest.x,
+            y: rest.y,
+            phi: phiRef.current,
+            theta: thetaRef.current,
+            moved: true,
+          };
+        }
       }
       if (pointers.size > 0) return;
 
@@ -483,6 +517,7 @@ function useCobeGlobe({
   containerRef,
   globeRef,
   phiRef,
+  thetaRef,
   zoomRef,
   dragRef,
   routes,
@@ -492,6 +527,7 @@ function useCobeGlobe({
   containerRef: RefObject<HTMLDivElement | null>;
   globeRef: RefObject<Globe | null>;
   phiRef: RefObject<number>;
+  thetaRef: RefObject<number>;
   zoomRef: RefObject<number>;
   dragRef: RefObject<Drag | null>;
   routes: GlobeRoute[];
@@ -577,7 +613,7 @@ function useCobeGlobe({
         height: size,
         devicePixelRatio: Math.min(window.devicePixelRatio, 2),
         phi: phiRef.current,
-        theta: THETA,
+        theta: thetaRef.current,
         scale: zoomRef.current,
         mapSamples: 16000,
         markerColor: ACCENT,
@@ -656,7 +692,16 @@ function useCobeGlobe({
       globeRef.current = null;
       setBuilt(false);
     };
-  }, [containerRef, globeRef, phiRef, zoomRef, dragRef, routes, airports]);
+  }, [
+    containerRef,
+    globeRef,
+    phiRef,
+    thetaRef,
+    zoomRef,
+    dragRef,
+    routes,
+    airports,
+  ]);
 
   useEffect(() => {
     selectionRef.current = selection;
@@ -811,9 +856,11 @@ export default function FlightGlobe({
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
+  const thetaRef = useRef(THETA);
   const { zoomRef, zoom, zoomTo } = useZoom(globeRef, surfaceRef);
   const { dragRef, onPointerDown } = useDragToTurn(
     phiRef,
+    thetaRef,
     globeRef,
     zoomRef,
     zoomTo,
@@ -824,6 +871,7 @@ export default function FlightGlobe({
     containerRef,
     globeRef,
     phiRef,
+    thetaRef,
     zoomRef,
     dragRef,
     routes,
@@ -858,7 +906,9 @@ export default function FlightGlobe({
       {/*
         `touch-action: pan-y` hands vertical swipes to the page and horizontal
         ones to the globe, so a phone can still scroll past it. It leaves out
-        `pinch-zoom`, so a pinch zooms the globe rather than the page.
+        `pinch-zoom`, so a pinch zooms the globe rather than the page. Zoomed
+        in, the globe takes every swipe, so it can be tilted as well as
+        turned; the page still scrolls from anywhere around it.
 
         `isolate` gives the box a stacking context, so nothing cobe or the
         targets draw competes with the fixed header.
@@ -870,7 +920,7 @@ export default function FlightGlobe({
         ref={surfaceRef}
         className={cn(
           'relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing',
-          zoom > MIN_ZOOM && 'overflow-hidden',
+          zoom > MIN_ZOOM && 'touch-none overflow-hidden',
         )}
         onPointerDown={onPointerDown}
         onPointerUp={clearOnEmptyTap}
