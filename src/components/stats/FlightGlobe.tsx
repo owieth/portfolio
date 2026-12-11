@@ -60,6 +60,14 @@ const MARKER_SIZE_PER_PX = 0.008;
 const SELECTED_MARKER_SCALE = 1.5;
 
 /**
+ * cobe has one width for every arc, so a selection widens them all. The ones
+ * it leaves out are faded nearly to the globe's colour, which is what lets
+ * the selected routes read as the wider ones.
+ */
+const ARC_WIDTH = 0.5;
+const SELECTED_ARC_WIDTH = ARC_WIDTH * 1.8;
+
+/**
  * cobe bends every arc through one control point at a fixed height, whatever
  * its length. Lower than this and the transatlantic arcs sink into the
  * sphere; higher and the Zurich–Geneva hop becomes a spike.
@@ -212,17 +220,19 @@ const airportIsSelected = (selection: Selection, iata: string) =>
 /**
  * The markers and arcs for one selection. The selected ones keep the accent
  * and the rest fade towards the globe's own colour, since cobe has no
- * per-arc opacity to lower instead.
+ * per-arc opacity to lower instead, and the arcs widen while anything is
+ * selected.
  */
 function paint(
   routes: GlobeRoute[],
   airports: GlobeAirport[],
   selection: Selection | null,
   palette: Palette,
-): { arcs: Arc[]; markers: Marker[] } {
+): { arcs: Arc[]; markers: Marker[]; arcWidth: number } {
   const dimmed = mix(palette.baseColor, ACCENT, DIMMED);
 
   return {
+    arcWidth: selection ? SELECTED_ARC_WIDTH : ARC_WIDTH,
     arcs: routes.map(route => ({
       id: route.key,
       from: [route.from.lat, route.from.lon],
@@ -618,7 +628,6 @@ function useCobeGlobe({
         mapSamples: 16000,
         markerColor: ACCENT,
         arcColor: ACCENT,
-        arcWidth: 0.5,
         arcHeight: ARC_HEIGHT,
         markerElevation: 0.01,
         ...palette,

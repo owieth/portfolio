@@ -57,6 +57,9 @@ const CityPolaroid = ({
       className={cn(
         'border-foreground/10 bg-background absolute w-16 -translate-x-1/2 -translate-y-1.5 cursor-pointer rounded-sm border p-1 shadow-md transition-opacity duration-200 ease-out motion-reduce:transition-none sm:w-20',
         raised ? 'z-40' : selected ? 'z-30' : 'z-20',
+        // See-through rather than only faded, so the selected routes show
+        // where they run under the cards left out.
+        dimmed && 'bg-background/35 border-foreground/5 shadow-none',
       )}
       style={{
         positionAnchor: `--cobe-${iata}`,
