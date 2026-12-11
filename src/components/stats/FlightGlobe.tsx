@@ -280,6 +280,15 @@ const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
 const clampZoom = (zoom: number) =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 
+/** Which end of the range a zoom sits at, if either. */
+type ZoomLimit = 'min' | 'max' | null;
+
+const limitOf = (zoom: number): ZoomLimit => {
+  if (zoom <= MIN_ZOOM) return 'min';
+  if (zoom >= MAX_ZOOM) return 'max';
+  return null;
+};
+
 /**
  * The context cobe opened on this canvas, if it managed to. A canvas hands
  * back the context it already has and null for the other kind, so asking for
@@ -382,25 +391,29 @@ const spreadOf = (pointers: Pointers) => {
 };
 
 /**
- * The zoom, kept in a ref for the globe and the gestures and mirrored into
- * state for the buttons. A wheel only zooms with ⌘ or Ctrl held, the same rule
- * as the rail map: a plain one belongs to the page scrolling past.
+ * The zoom, kept in a ref for the globe and the gestures. Only which limit it
+ * sits at goes into state, for the buttons and the box, so a pinch or a wheel
+ * re-renders nothing on its way between them. A wheel only zooms with ⌘ or
+ * Ctrl held, the same rule as the rail map: a plain one belongs to the page
+ * scrolling past.
  */
 function useZoom(
   globeRef: RefObject<Globe | null>,
   surfaceRef: RefObject<HTMLDivElement | null>,
 ) {
   const zoomRef = useRef(MIN_ZOOM);
-  const [zoom, setZoom] = useState(MIN_ZOOM);
+  const [limit, setLimit] = useState<ZoomLimit>('min');
 
   const zoomTo = useCallback(
     (next: number) => {
       zoomRef.current = clampZoom(next);
       globeRef.current?.update({ scale: zoomRef.current });
-      setZoom(zoomRef.current);
+      setLimit(limitOf(zoomRef.current));
     },
     [globeRef],
   );
+
+  const zoomBy = (factor: number) => zoomTo(zoomRef.current * factor);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -421,7 +434,7 @@ function useZoom(
     return () => surface.removeEventListener('wheel', onWheel);
   }, [surfaceRef, zoomTo]);
 
-  return { zoomRef, zoom, zoomTo };
+  return { zoomRef, limit, zoomTo, zoomBy };
 }
 
 /**
@@ -836,11 +849,11 @@ function GlobeTargets({
  * never starts a drag that turns it.
  */
 function ZoomControls({
-  zoom,
-  onZoom,
+  limit,
+  onZoomBy,
 }: {
-  zoom: number;
-  onZoom: (next: number) => void;
+  limit: ZoomLimit;
+  onZoomBy: (factor: number) => void;
 }) {
   const className = 'bg-background size-8 cursor-pointer p-0 text-base';
 
@@ -851,19 +864,19 @@ function ZoomControls({
     >
       <Button
         aria-label="Zoom in"
-        disabled={zoom >= MAX_ZOOM}
+        disabled={limit === 'max'}
         focusableWhenDisabled
         className={className}
-        onClick={() => onZoom(zoom * ZOOM_STEP)}
+        onClick={() => onZoomBy(ZOOM_STEP)}
       >
         <span aria-hidden>+</span>
       </Button>
       <Button
         aria-label="Zoom out"
-        disabled={zoom <= MIN_ZOOM}
+        disabled={limit === 'min'}
         focusableWhenDisabled
         className={className}
-        onClick={() => onZoom(zoom / ZOOM_STEP)}
+        onClick={() => onZoomBy(1 / ZOOM_STEP)}
       >
         <span aria-hidden>−</span>
       </Button>
@@ -883,7 +896,7 @@ export default function FlightGlobe({
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
   const thetaRef = useRef(THETA);
-  const { zoomRef, zoom, zoomTo } = useZoom(globeRef, surfaceRef);
+  const { zoomRef, limit, zoomTo, zoomBy } = useZoom(globeRef, surfaceRef);
   const { dragRef, onPointerDown } = useDragToTurn(
     phiRef,
     thetaRef,
@@ -948,7 +961,7 @@ export default function FlightGlobe({
         ref={surfaceRef}
         className={cn(
           'relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing',
-          zoom > MIN_ZOOM && 'touch-none overflow-hidden',
+          limit !== 'min' && 'touch-none overflow-hidden',
         )}
         onPointerDown={onPointerDown}
         onPointerUp={clearOnEmptyTap}
@@ -963,7 +976,7 @@ export default function FlightGlobe({
           onSelect={select}
           onTurnTo={turnTo}
         />
-        {built && <ZoomControls zoom={zoom} onZoom={zoomTo} />}
+        {built && <ZoomControls limit={limit} onZoomBy={zoomBy} />}
       </div>
       {/*
         The caption is the only readout of what is selected, so it is polite
