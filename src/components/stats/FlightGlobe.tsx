@@ -263,6 +263,9 @@ const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
 const clampZoom = (zoom: number) =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 
+const clampTheta = (theta: number) =>
+  Math.min(MAX_THETA, Math.max(MIN_THETA, theta));
+
 /**
  * The context cobe opened on this canvas, if it managed to. A canvas hands
  * back the context it already has and null for the other kind, so asking for
@@ -460,10 +463,7 @@ function useDragToTurn(
       if (Math.hypot(dx, dy) > DRAG_THRESHOLD) drag.moved = true;
       const radPerPx = DRAG_SENSITIVITY / zoomRef.current;
       phiRef.current = drag.phi + dx * radPerPx;
-      thetaRef.current = Math.min(
-        MAX_THETA,
-        Math.max(MIN_THETA, drag.theta + dy * radPerPx),
-      );
+      thetaRef.current = clampTheta(drag.theta + dy * radPerPx);
       globeRef.current?.update({
         phi: phiRef.current,
         theta: thetaRef.current,
@@ -879,9 +879,17 @@ export default function FlightGlobe({
     selection,
   });
 
+  /**
+   * Tilted as well as turned: zoomed in, the box clips the sphere, and a
+   * target facing the camera from too far north would take focus out of sight.
+   */
   const turnTo = (point: GeoPoint) => {
     phiRef.current = phiFacing(point.lon);
-    globeRef.current?.update({ phi: phiRef.current });
+    thetaRef.current = clampTheta(toRad(point.lat));
+    globeRef.current?.update({
+      phi: phiRef.current,
+      theta: thetaRef.current,
+    });
   };
 
   /** A drag that ends over a target is not a tap on it. */
