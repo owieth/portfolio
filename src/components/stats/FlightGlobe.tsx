@@ -99,6 +99,13 @@ const ZOOM_STEP = 1.5;
 /** Zoom per pixel of wheel travel, which is also how a trackpad pinch arrives. */
 const WHEEL_ZOOM_SENSITIVITY = 0.01;
 
+/**
+ * The most wheel travel one event counts for. A mouse wheel notch arrives as
+ * 100px or more, which uncapped zooms 2.7x at once; capped, about 1.3x. A
+ * trackpad pinch sends far smaller steps and never reaches it.
+ */
+const MAX_WHEEL_DELTA = 25;
+
 /** Tilted towards the north, where every airport on the log is. */
 const THETA = 0.6;
 
@@ -403,9 +410,11 @@ function useZoom(
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      zoomTo(
-        zoomRef.current * Math.exp(-event.deltaY * WHEEL_ZOOM_SENSITIVITY),
+      const delta = Math.min(
+        MAX_WHEEL_DELTA,
+        Math.max(-MAX_WHEEL_DELTA, event.deltaY),
       );
+      zoomTo(zoomRef.current * Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY));
     };
     surface.addEventListener('wheel', onWheel, { passive: false });
 
