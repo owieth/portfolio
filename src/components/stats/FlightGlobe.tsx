@@ -60,6 +60,14 @@ const MARKER_SIZE_PER_PX = 0.008;
 const SELECTED_MARKER_SCALE = 1.5;
 
 /**
+ * cobe has one width for every arc, so a selection widens them all. The ones
+ * it leaves out are faded nearly to the globe's colour, which is what lets
+ * the selected routes read as the wider ones.
+ */
+const ARC_WIDTH = 0.5;
+const SELECTED_ARC_WIDTH = ARC_WIDTH * 1.8;
+
+/**
  * cobe bends every arc through one control point at a fixed height, whatever
  * its length. Lower than this and the transatlantic arcs sink into the
  * sphere; higher and the Zurich–Geneva hop becomes a spike.
@@ -90,6 +98,13 @@ const ZOOM_STEP = 1.5;
 
 /** Zoom per pixel of wheel travel, which is also how a trackpad pinch arrives. */
 const WHEEL_ZOOM_SENSITIVITY = 0.01;
+
+/**
+ * The most wheel travel one event counts for. A mouse wheel notch arrives as
+ * 100px or more, which uncapped zooms 2.7x at once; capped, about 1.3x. A
+ * trackpad pinch sends far smaller steps and never reaches it.
+ */
+const MAX_WHEEL_DELTA = 25;
 
 /** Tilted towards the north, where every airport on the log is. */
 const THETA = 0.6;
@@ -212,17 +227,19 @@ const airportIsSelected = (selection: Selection, iata: string) =>
 /**
  * The markers and arcs for one selection. The selected ones keep the accent
  * and the rest fade towards the globe's own colour, since cobe has no
- * per-arc opacity to lower instead.
+ * per-arc opacity to lower instead, and the arcs widen while anything is
+ * selected.
  */
 function paint(
   routes: GlobeRoute[],
   airports: GlobeAirport[],
   selection: Selection | null,
   palette: Palette,
-): { arcs: Arc[]; markers: Marker[] } {
+): { arcs: Arc[]; markers: Marker[]; arcWidth: number } {
   const dimmed = mix(palette.baseColor, ACCENT, DIMMED);
 
   return {
+    arcWidth: selection ? SELECTED_ARC_WIDTH : ARC_WIDTH,
     arcs: routes.map(route => ({
       id: route.key,
       from: [route.from.lat, route.from.lon],
@@ -262,6 +279,15 @@ const schemeOf = (dark: boolean) => PALETTES[dark ? 'dark' : 'light'];
 
 const clampZoom = (zoom: number) =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+
+/** Which end of the range a zoom sits at, if either. */
+type ZoomLimit = 'min' | 'max' | null;
+
+const limitOf = (zoom: number): ZoomLimit => {
+  if (zoom <= MIN_ZOOM) return 'min';
+  if (zoom >= MAX_ZOOM) return 'max';
+  return null;
+};
 
 const clampTheta = (theta: number) =>
   Math.min(MAX_THETA, Math.max(MIN_THETA, theta));
@@ -340,7 +366,7 @@ const Target = ({
     data-airport={airport}
     aria-label={label}
     aria-pressed={pressed}
-    className="focus-visible:outline-foreground absolute z-20 size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
+    className="focus-visible:outline-foreground absolute z-10 size-6 -translate-1/2 cursor-pointer rounded-full outline-offset-2 focus-visible:outline-2"
     style={anchoredTo(anchor)}
     onFocus={onFocus}
     onClick={onClick}
@@ -368,25 +394,29 @@ const spreadOf = (pointers: Pointers) => {
 };
 
 /**
- * The zoom, kept in a ref for the globe and the gestures and mirrored into
- * state for the buttons. A wheel only zooms with ⌘ or Ctrl held, the same rule
- * as the rail map: a plain one belongs to the page scrolling past.
+ * The zoom, kept in a ref for the globe and the gestures. Only which limit it
+ * sits at goes into state, for the buttons and the box, so a pinch or a wheel
+ * re-renders nothing on its way between them. A wheel only zooms with ⌘ or
+ * Ctrl held, the same rule as the rail map: a plain one belongs to the page
+ * scrolling past.
  */
 function useZoom(
   globeRef: RefObject<Globe | null>,
   surfaceRef: RefObject<HTMLDivElement | null>,
 ) {
   const zoomRef = useRef(MIN_ZOOM);
-  const [zoom, setZoom] = useState(MIN_ZOOM);
+  const [limit, setLimit] = useState<ZoomLimit>('min');
 
   const zoomTo = useCallback(
     (next: number) => {
       zoomRef.current = clampZoom(next);
       globeRef.current?.update({ scale: zoomRef.current });
-      setZoom(zoomRef.current);
+      setLimit(limitOf(zoomRef.current));
     },
     [globeRef],
   );
+
+  const zoomBy = (factor: number) => zoomTo(zoomRef.current * factor);
 
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -396,16 +426,18 @@ function useZoom(
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      zoomTo(
-        zoomRef.current * Math.exp(-event.deltaY * WHEEL_ZOOM_SENSITIVITY),
+      const delta = Math.min(
+        MAX_WHEEL_DELTA,
+        Math.max(-MAX_WHEEL_DELTA, event.deltaY),
       );
+      zoomTo(zoomRef.current * Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY));
     };
     surface.addEventListener('wheel', onWheel, { passive: false });
 
     return () => surface.removeEventListener('wheel', onWheel);
   }, [surfaceRef, zoomTo]);
 
-  return { zoomRef, zoom, zoomTo };
+  return { zoomRef, limit, zoomTo, zoomBy };
 }
 
 /**
@@ -618,7 +650,6 @@ function useCobeGlobe({
         mapSamples: 16000,
         markerColor: ACCENT,
         arcColor: ACCENT,
-        arcWidth: 0.5,
         arcHeight: ARC_HEIGHT,
         markerElevation: 0.01,
         ...palette,
@@ -726,6 +757,7 @@ function GlobeTargets({
   routes,
   airports,
   selection,
+  raised,
   built,
   onSelect,
   onTurnTo,
@@ -733,6 +765,8 @@ function GlobeTargets({
   routes: GlobeRoute[];
   airports: GlobeAirport[];
   selection: Selection | null;
+  /** The airport whose card was last pulled to the top of the pile. */
+  raised: string | null;
   built: boolean;
   onSelect: (next: Selection) => void;
   onTurnTo: (point: GeoPoint) => void;
@@ -756,8 +790,8 @@ function GlobeTargets({
     <div className="hidden supports-[anchor-name:--a]:contents">
       {/*
         Least visited first, so the hubs land on top of the pile Europe
-        makes. Under the targets, so every dot stays tappable through the
-        cards above it.
+        makes. Over the targets, so a tap on a card is a tap on that card;
+        a dot hidden under one is reached by zooming in, or by the keyboard.
       */}
       {[...airports].reverse().map(airport => {
         const selected =
@@ -768,6 +802,7 @@ function GlobeTargets({
             iata={airport.iata}
             city={airport.city}
             selected={selected}
+            raised={raised === airport.iata}
             dimmed={selection !== null && !selected}
             onClick={() => onSelect(airportSelection(airport))}
           />
@@ -810,34 +845,38 @@ function GlobeTargets({
 /**
  * The only zoom a mouse without a modifier, or a keyboard, can reach. Each
  * button stays focusable at its limit, so pressing it there does not drop
- * focus to the page.
+ * focus to the page. A press stops here rather than reaching the globe, so it
+ * never starts a drag that turns it.
  */
 function ZoomControls({
-  zoom,
-  onZoom,
+  limit,
+  onZoomBy,
 }: {
-  zoom: number;
-  onZoom: (next: number) => void;
+  limit: ZoomLimit;
+  onZoomBy: (factor: number) => void;
 }) {
   const className = 'bg-background size-8 cursor-pointer p-0 text-base';
 
   return (
-    <div className="absolute right-0 bottom-0 z-30 flex flex-col gap-1">
+    <div
+      className="absolute right-0 bottom-0 z-50 flex flex-col gap-1"
+      onPointerDown={event => event.stopPropagation()}
+    >
       <Button
         aria-label="Zoom in"
-        disabled={zoom >= MAX_ZOOM}
+        disabled={limit === 'max'}
         focusableWhenDisabled
         className={className}
-        onClick={() => onZoom(zoom * ZOOM_STEP)}
+        onClick={() => onZoomBy(ZOOM_STEP)}
       >
         <span aria-hidden>+</span>
       </Button>
       <Button
         aria-label="Zoom out"
-        disabled={zoom <= MIN_ZOOM}
+        disabled={limit === 'min'}
         focusableWhenDisabled
         className={className}
-        onClick={() => onZoom(zoom / ZOOM_STEP)}
+        onClick={() => onZoomBy(1 / ZOOM_STEP)}
       >
         <span aria-hidden>−</span>
       </Button>
@@ -857,7 +896,7 @@ export default function FlightGlobe({
   const globeRef = useRef<Globe | null>(null);
   const phiRef = useRef(INITIAL_PHI);
   const thetaRef = useRef(THETA);
-  const { zoomRef, zoom, zoomTo } = useZoom(globeRef, surfaceRef);
+  const { zoomRef, limit, zoomTo, zoomBy } = useZoom(globeRef, surfaceRef);
   const { dragRef, onPointerDown } = useDragToTurn(
     phiRef,
     thetaRef,
@@ -867,6 +906,7 @@ export default function FlightGlobe({
   );
 
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [raised, setRaised] = useState<string | null>(null);
   const built = useCobeGlobe({
     containerRef,
     globeRef,
@@ -895,6 +935,7 @@ export default function FlightGlobe({
   /** A drag that ends over a target is not a tap on it. */
   const select = (next: Selection) => {
     if (dragRef.current?.moved) return;
+    if (next.kind === 'airport') setRaised(next.iata);
     setSelection(current => toggle(current, next));
   };
 
@@ -928,7 +969,7 @@ export default function FlightGlobe({
         ref={surfaceRef}
         className={cn(
           'relative isolate mx-auto aspect-square w-full max-w-xl cursor-grab touch-pan-y select-none active:cursor-grabbing',
-          zoom > MIN_ZOOM && 'touch-none overflow-hidden',
+          limit !== 'min' && 'touch-none overflow-hidden',
         )}
         onPointerDown={onPointerDown}
         onPointerUp={clearOnEmptyTap}
@@ -938,11 +979,12 @@ export default function FlightGlobe({
           routes={routes}
           airports={airports}
           selection={selection}
+          raised={raised}
           built={built}
           onSelect={select}
           onTurnTo={turnTo}
         />
-        {built && <ZoomControls zoom={zoom} onZoom={zoomTo} />}
+        {built && <ZoomControls limit={limit} onZoomBy={zoomBy} />}
       </div>
       {/*
         The caption is the only readout of what is selected, so it is polite
