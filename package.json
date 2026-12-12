@@ -57,7 +57,7 @@
     "eslint-config-next": "16.4.6",
     "node-stream-zip": "1.16.0",
     "postcss": "8.5.28",
-    "postgres": "4.1.1",
+    "postgres": "4.2.0",
     "prettier": "3.9.8",
     "prettier-plugin-tailwindcss": "0.8.1",
     "react-doctor": "0.9.14",
