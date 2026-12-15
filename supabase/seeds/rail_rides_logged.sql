@@ -482,5 +482,11 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('74e701c8-9b75-58af-a947-0bc43aef6e63', 'fernverkehr:IR36', '2026-12-12', '8503000', '8500010'),
   ('c2455e3d-10a8-5451-aeae-b8a38bbbac1f', 'fernverkehr:IC6', '2026-12-12', '8500010', '8507000'),
   ('06c745fd-aee2-5ad5-8ed3-13539067b9ad', 'fernverkehr:IR15', '2026-12-12', '8507000', '8505000'),
-  ('fec7739e-c5e8-5514-b8cf-46dc23a2b29a', 's-bahn-luzern:S1', '2026-12-14', '8505000', '8502202')
+  ('fec7739e-c5e8-5514-b8cf-46dc23a2b29a', 's-bahn-luzern:S1', '2026-12-14', '8505000', '8502202'),
+  ('dae1ee4e-ff64-5599-b567-224c2f7eb7e1', 'fernverkehr:IR75', '2026-12-15', '8505000', '8503000'),
+  ('52fbeb74-3724-59d5-883b-56c3d108db11', 'fernverkehr:IC81', '2026-12-15', '8503000', '8507000'),
+  ('0a83f269-3103-53b7-b3ce-ce99d593a74a', 's-bahn-bern:S9', '2026-12-15', '8507000', '8508055'),
+  ('a80c0ba3-e58d-5ebe-b110-1745b602de57', 's-bahn-bern:S31', '2026-12-15', '8504410', '8504300'),
+  ('f67943ef-0293-505b-9f61-5901b38b1418', 'fernverkehr:IC5', '2026-12-15', '8504300', '8500218'),
+  ('661664cc-13a3-56c0-8516-7e24490769e0', 'fernverkehr:IR27', '2026-12-15', '8500218', '8505000')
 on conflict (id) do nothing;
