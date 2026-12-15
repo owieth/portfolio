@@ -477,5 +477,9 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('213481ec-37aa-5130-ad12-21ff3f3662b2', 'fernverkehr:IR70', '2026-12-09', '8505000', '8502204'),
   ('4ea045a8-5537-5ef6-91d8-dc4a220f6123', 'fernverkehr:IR70', '2026-12-09', '8502204', '8505000'),
   ('5196cfe4-d91c-56b4-85ee-5f7ce8339dff', 'fernverkehr:IR15', '2026-12-11', '8505000', '8507000'),
-  ('a63229c3-1b79-5507-8c5e-50d90e376887', 'fernverkehr:IR15', '2026-12-11', '8507000', '8505000')
+  ('a63229c3-1b79-5507-8c5e-50d90e376887', 'fernverkehr:IR15', '2026-12-11', '8507000', '8505000'),
+  ('7996fe88-a25c-5a11-a1b3-5c775d356547', 'fernverkehr:IR75', '2026-12-12', '8505000', '8503000'),
+  ('74e701c8-9b75-58af-a947-0bc43aef6e63', 'fernverkehr:IR36', '2026-12-12', '8503000', '8500010'),
+  ('c2455e3d-10a8-5451-aeae-b8a38bbbac1f', 'fernverkehr:IC6', '2026-12-12', '8500010', '8507000'),
+  ('06c745fd-aee2-5ad5-8ed3-13539067b9ad', 'fernverkehr:IR15', '2026-12-12', '8507000', '8505000')
 on conflict (id) do nothing;
