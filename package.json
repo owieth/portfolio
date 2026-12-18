@@ -60,7 +60,7 @@
     "postgres": "4.2.0",
     "prettier": "3.9.8",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "react-doctor": "0.9.14",
+    "react-doctor": "0.9.23",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "8.2.6",
