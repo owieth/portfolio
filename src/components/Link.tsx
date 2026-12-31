@@ -3,6 +3,7 @@
 import IconLink from '@/icons/Link';
 import { track } from '@/lib/analytics/track';
 import { handledMarker, linkFields } from '@/lib/analytics/links';
+import { usePrefetchOnIntent } from '@/lib/usePrefetchOnIntent';
 import Link from 'next/link';
 import type { MouseEvent, ReactNode } from 'react';
 
@@ -25,6 +26,7 @@ const CustomLink = ({
   nav?: boolean;
 }) => {
   const isExternal = link.startsWith('http');
+  const prefetchProps = usePrefetchOnIntent(link);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     const anchor = event.currentTarget;
@@ -69,6 +71,7 @@ const CustomLink = ({
       target={isExternal ? '_blank' : '_self'}
       rel={isExternal ? 'noopener noreferrer' : undefined}
       onClick={handleClick}
+      {...prefetchProps}
       {...handledMarker}
     >
       {children}
