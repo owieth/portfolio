@@ -207,24 +207,10 @@ describe('assignRegions', () => {
     expect(unassigned).toEqual([]);
   });
 
-  it('counts routes per region, busiest first', async () => {
+  it('counts the regions, operators’ own included', async () => {
     const { regions } = await assignRegions(feedDir, ROUTES, log, rules);
 
-    expect(regions).toEqual([
-      { region: 'rer-vaud', name: 'RER Vaud', routes: 1 },
-      { region: 's-bahn-bern', name: 'S-Bahn Bern', routes: 1 },
-      { region: 's-bahn-zuerich', name: 'S-Bahn Zürich', routes: 1 },
-      {
-        region: 'schweizerische-bundesbahnen-sbb',
-        name: 'Schweizerische Bundesbahnen SBB',
-        routes: 1,
-      },
-      {
-        region: 'verkehrsbetriebe-zuerich',
-        name: 'Verkehrsbetriebe Zürich',
-        routes: 1,
-      },
-    ]);
+    expect(regions).toBe(5);
   });
 
   it('says so when a rule names a station the feed spells differently', async () => {
