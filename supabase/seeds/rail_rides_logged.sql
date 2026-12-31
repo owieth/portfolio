@@ -26,6 +26,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('db1e2229-bc51-580e-ad91-72fdc5f62762', 'brienz-rothorn-bahn-ag:CC-7', '2011-07-16', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('35d54cfd-df7f-563e-88b3-7d535988c863', 's-bahn-bern:RE12', '2012-05-21', '8507000', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
   ('0fffad87-c0de-5dc8-889f-faf370e8c035', 'montreux-oberland-bernois:R30', '2012-05-21', '8507290', '8507271'), -- placeholder date, spring 2012 or so, the day is not known
+  ('d402a8b1-4357-5c0d-8770-4a8334870b9b', 'montreux-oberland-bernois:R30', '2012-05-25', '8507271', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
+  ('fd66f243-3fba-5a10-97ac-6d82d189c91b', 's-bahn-bern:RE12', '2012-05-25', '8507290', '8507000'), -- placeholder date, spring 2012 or so, the day is not known
   ('55c1666b-8640-57fc-86c1-dd9fd1e6db3a', 'fernverkehr:IC1', '2012-06-11', '8507000', '8504100'),
   ('1f98d8bf-4c8f-55bf-b5d6-be4d5f2df8cf', 'rer-fribourg:S30', '2012-06-11', '8504100', '8504130'),
   ('78b12977-c130-5ffb-9ed7-295e722e9e7b', 'rer-fribourg:S30', '2012-06-15', '8504130', '8504100'),
