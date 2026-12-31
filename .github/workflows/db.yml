@@ -17,6 +17,7 @@ on:
       - rail/src/trips/**
       - rail/src/diff/csv.ts
       - rail/src/emit/csv.ts
+      - rail/src/emit/rows.ts
       - rail/src/merge/key.ts
       - rail/src/dbseed/**
       - rail/src/dbseed.ts
@@ -32,6 +33,7 @@ on:
       - rail/src/trips/**
       - rail/src/diff/csv.ts
       - rail/src/emit/csv.ts
+      - rail/src/emit/rows.ts
       - rail/src/merge/key.ts
       - rail/src/dbseed/**
       - rail/src/dbseed.ts

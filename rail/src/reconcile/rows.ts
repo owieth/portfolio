@@ -11,34 +11,15 @@
 
 import type { CsvRow } from '../diff/csv.ts';
 import { LIST_SEPARATOR } from '../emit/csv.ts';
+import { LINE_COLUMNS, STOP_COLUMNS } from '../emit/rows.ts';
+import type { LineRecord, StopRow } from '../emit/rows.ts';
 
-export interface FeedLine {
-  id: string;
-  display_name: string;
+/** The records the emit step writes, whose text columns the files do not narrow. */
+export type FeedLine = Omit<LineRecord, 'category' | 'stops'> & {
   category: string;
-  network_region: string;
-  operators: string[];
-  terminal_a: string;
-  terminal_b: string;
-  true_terminal_a: string;
-  true_terminal_b: string;
-  route_ids: string[];
-  seasonal: boolean | null;
-  trips_per_week: number | null;
-  has_geometry: boolean;
-}
+};
 
-export interface FeedStop {
-  line_id: string;
-  sequence: number;
-  stop_name: string;
-  sloid: string | null;
-  didok: string | null;
-  lat: number | null;
-  lon: number | null;
-  via: string;
-  junction: string | null;
-}
+export type FeedStop = Omit<StopRow, 'via'> & { via: string };
 
 /** The two columns the migration adds for the reconcile, and nothing else writes. */
 export interface Tracked {
@@ -61,30 +42,11 @@ export interface State {
 }
 
 /** Every column the feed owns, which is every column a reconcile may write. */
-export const LINE_FIELDS = [
-  'display_name',
-  'category',
-  'network_region',
-  'operators',
-  'terminal_a',
-  'terminal_b',
-  'true_terminal_a',
-  'true_terminal_b',
-  'route_ids',
-  'seasonal',
-  'trips_per_week',
-  'has_geometry',
-] as const satisfies readonly (keyof FeedLine)[];
+export const LINE_FIELDS = LINE_COLUMNS.filter(column => column !== 'id');
 
-export const STOP_FIELDS = [
-  'stop_name',
-  'sloid',
-  'didok',
-  'lat',
-  'lon',
-  'via',
-  'junction',
-] as const satisfies readonly (keyof FeedStop)[];
+export const STOP_FIELDS = STOP_COLUMNS.filter(
+  column => column !== 'line_id' && column !== 'sequence',
+);
 
 const BOOLEAN = /^(true|false)$/;
 const INTEGER = /^-?\d+$/;
