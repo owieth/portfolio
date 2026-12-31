@@ -76,11 +76,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   JFK: {
     src: '/flights/cities/jfk.webp',
-    creator: 'King of Hearts',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    creator: 'Jakub Hałun',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_November_2014_panorama_2.jpg',
+      'https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_promenade,_New_York_City,_20231005_0944_2166.jpg',
   },
   VIE: {
     src: '/flights/cities/vie.webp',
