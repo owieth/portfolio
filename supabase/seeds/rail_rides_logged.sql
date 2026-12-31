@@ -45,6 +45,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('19541e8b-3628-5d27-a885-bcdd13b7bc6a', 'fernverkehr:IC:8503000-8503424', '2016-09-15', '8503000', '8503424'), -- placeholder date, 2016 or so, the day is not known
   ('0724f287-8fa8-505d-a9db-f6dc6049bc15', 's-bahn-bern:RE5', '2017-03-04', '8507000', '8500207'), -- placeholder date, the day is not known
   ('2aa7ca93-35da-5b67-8f6c-6376bc446d39', 's-bahn-bern:RE5', '2017-03-04', '8500207', '8507000'), -- placeholder date, the day is not known
+  ('586112dd-a2da-504c-8a52-8018329b75ef', 's-bahn-bern:S6', '2017-05-13', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('1f735e83-3a9f-5f1e-b111-1e292eb412c3', 's-bahn-bern:S35', '2017-07-15', '8504414', '8504400'), -- placeholder date, summer 2017, the day is not known
   ('b63c63bd-4a71-5fd3-9f4a-19f6560fcdd6', 's-bahn-bern:S35', '2017-07-15', '8504400', '8504414'), -- placeholder date, summer 2017, the day is not known
   ('3ce0ad7b-3787-58a9-8652-dc6b78459a82', 's-bahn-aargau:S14', '2017-08-05', '8502113', '8502165'), -- placeholder date, the day is not known
@@ -64,6 +65,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('833c0813-bc0c-57b7-b38d-4101b6fe6c76', 'fernverkehr:IC2', '2018-04-14', '8503000', '8505300'), -- placeholder date, the day is not known
   ('ac71bf16-c07f-5b86-9f17-19ffed8e6d36', 'fernverkehr:IC2', '2018-04-14', '8505300', '8503000'), -- placeholder date, the day is not known
   ('cf8991b6-85bd-5a0a-8dee-a823ab710e35', 'fernverkehr:IC1', '2018-04-14', '8503000', '8507000'), -- placeholder date, the day is not known
+  ('e08748f2-e95e-55de-856e-46f392a394aa', 's-bahn-bern:S6', '2018-05-12', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('a21bfbd3-76b0-540f-bdc6-918871dfb38f', 'fernverkehr:IC61', '2018-05-15', '8507000', '8500010'), -- placeholder date, the day is not known
   ('1bcc2631-63c2-550a-a98c-61a466e28e9b', 's-bahn-basel:S6', '2018-05-15', '8500010', '8516764'), -- placeholder date, the day is not known
   ('73eb2f1f-f96b-5bef-acc7-38a2487bc93b', 's-bahn-basel:S6', '2018-05-15', '8516764', '8500010'), -- placeholder date, the day is not known
@@ -117,6 +119,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('69e263ce-d064-5fba-8e87-c8b2c81c1074', 'fernverkehr:IR35', '2018-11-12', '8502119', '8507000'),
   ('ffe9c422-9cac-529e-89ee-5d466d4b1f66', 's-bahn-bern:RE5', '2019-03-02', '8507000', '8500207'), -- placeholder date, the day is not known
   ('7e4f8fb2-1c78-5db0-a6c6-df9ef076d496', 's-bahn-bern:RE5', '2019-03-02', '8500207', '8507000'), -- placeholder date, the day is not known
+  ('91f85d9b-071d-50aa-a4be-408744ced3a6', 's-bahn-bern:S6', '2019-05-11', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('aa5f304a-7e97-5c44-8eb1-6cffa102c939', 'arc-jurassien:S37', '2019-06-15', '8504300', '8504470'), -- placeholder date, neither the year nor the day is known
   ('5ff5459a-643f-58d7-90bc-4116e4119d5c', 's-bahn-aargau:S14', '2019-08-03', '8502113', '8502165'), -- placeholder date, the day is not known
   ('078e08fc-dc50-5485-a116-9ade40875075', 'fernverkehr:IC8', '2019-09-14', '8507000', '8501609'),
@@ -137,6 +140,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('01f692ca-5a01-568a-96b0-fbe141c50425', 'fernverkehr:IC3', '2020-07-06', '8509002', '8503000'),
   ('b68a7611-f296-5388-84e7-9c32ad4de31d', 'fernverkehr:IC1', '2020-07-06', '8503000', '8507000'),
   ('380c0d14-9715-57ed-8526-32ca402a54fc', 's-bahn-bern:S9', '2020-07-06', '8507000', '8508055'),
+  ('4d9e2d87-134d-59a5-93d0-c4cbe47cfb4e', 's-bahn-bern:S6', '2020-09-12', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('d784d246-98a2-5232-825e-914de5a714aa', 's-bahn-bern:S8', '2020-10-03', '8507000', '8508059'), -- placeholder date, the day is not known
   ('ae1532e9-b29f-55ab-875b-acdf316f97f5', 's-bahn-bern:S8', '2020-10-03', '8508059', '8507000'), -- placeholder date, the day is not known
   ('dfbeb0c7-8553-5070-bc45-8736a474ac20', 'fernverkehr:IC1', '2020-10-07', '8507000', '8503000'),
