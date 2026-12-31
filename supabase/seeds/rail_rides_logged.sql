@@ -9,6 +9,7 @@
 -- them entered in Studio.
 
 insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) values
+  ('95c70a90-ec5c-5e2e-ac2c-63d2ee8571ac', 'harderbahn:FUN-2361', '2007-07-21', '8507368', '8507369'), -- placeholder date, 2000s, the day is not known
   ('e545c9cc-a0ab-5cef-b867-3d3a899c815e', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('758d5a1d-88c0-5dc8-bcf3-7dffa3c816b6', 'fernverkehr:IC1', '2010-06-14', '8507000', '8503000'),
   ('bbcd0422-f74f-56f1-92c6-6e8bb0cc0d6a', 'fernverkehr:IC3', '2010-06-14', '8503000', '8509000'),
