@@ -202,12 +202,8 @@ export interface WebOptions {
 }
 
 export interface EmittedWeb {
-  features: number;
-  points: number;
-  /** Bytes as written, and as a browser would download them gzipped. */
+  /** Bytes as written, before a browser's gzip. */
   bytes: number;
-  gzipped: number;
-  fingerprint: string;
 }
 
 interface Drawn {
@@ -252,15 +248,13 @@ export async function emitWebGeometry(
   const contents = toGeoJson(web);
   const bytes = Buffer.byteLength(contents, 'utf8');
   const gzipped = gzipSync(contents).length;
-  const points = pointsIn(web);
-  const fingerprint = fingerprintOf(contents);
 
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, LINES_GEOJSON), contents, 'utf8');
 
   log(
-    `wrote the map's ${LINES_GEOJSON}: ${count(web.features.length)} line shapes simplified at ${WEB_TOLERANCE_M} m from ${count(pointsIn(full))} to ${count(points)} points, ${megabytes(bytes)} or ${megabytes(gzipped)} gzipped — fingerprint ${fingerprint}`,
+    `wrote the map's ${LINES_GEOJSON}: ${count(web.features.length)} line shapes simplified at ${WEB_TOLERANCE_M} m from ${count(pointsIn(full))} to ${count(pointsIn(web))} points, ${megabytes(bytes)} or ${megabytes(gzipped)} gzipped — fingerprint ${fingerprintOf(contents)}`,
   );
 
-  return { features: web.features.length, points, bytes, gzipped, fingerprint };
+  return { bytes };
 }
