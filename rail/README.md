@@ -1050,7 +1050,9 @@ dry-run before applying it.
    first, because the Overpass cache never expires. Then run
    `pnpm build:data`. Expect a download, a few minutes of Overpass retries, and
    a log that ends with the line count. A failed check stops the build before
-   it writes the artifacts, so the committed files stay as they were.
+   it writes the artifacts, so the committed files stay as they were. A spot
+   check fails when one of its lines has a new number, like the Rigi's `CC-81`
+   becoming `CC-R81`: change `src/spotcheck.ts` and build again.
 4. **Read the diff.** Run `pnpm diff:data`. It compares the `lines.csv` and
    `line_stops.csv` the build just wrote with the ones at `HEAD`. The Markdown
    it prints is what to read. `git diff` is not: every `route_id` carries the
@@ -1082,17 +1084,28 @@ dry-run before applying it.
    with no OSM match, and the names to check. An unrecognised `route_desc` or a
    doubted station in the feed checks means a step needs a code change before
    the snapshot is worth committing.
-6. **Commit the snapshot.** Run `pnpm seed:data`, then commit the five
-   artifacts and `supabase/seeds/rail.sql` alone, as
+6. **Move the rides.** Rides point at line ids, and the reconcile never touches
+   a ride. Run `pnpm seed:data`, then `pnpm test rail`: `renumbered.test.ts`
+   lists every logged ride on a line that is gone. Find the line's new id in the
+   diff, or the same train's other line by comparing their stops. Add the pair to
+   `src/rides/renumbered.ts`, change `line_id` in the seeds and keep the ride's
+   own id, and write a migration that does the same to the live rows, like
+   `20261231130000_move_rides_to_renumbered_lines.sql`. If the line has a
+   crossing in `src/lib/stats/rail/abroad.ts`, change its id there too.
+7. **Commit the snapshot.** Commit the five artifacts, `supabase/seeds/rail.sql`,
+   the spot check and the moved rides together, as
    `chore(rail): commit the 2027 snapshot`, and paste the output of
    `pnpm diff:data` into the pull request. `--base` repeats the diff against
    any other commit afterwards, for example `pnpm diff:data --base HEAD~1`.
-7. **Reconcile.** Run `pnpm reconcile:data`, which is a dry run. Its inserts,
+8. **Reconcile.** Run `pnpm reconcile:data`, which is a dry run. Its inserts,
    updates and flagged-missing lines should match the diff's added, changed
    and removed lines, with every renumbered pair on both sides. Read its
    skipped fields too: each is a hand edit the feed now disagrees with. Once
    they match, run `pnpm reconcile:data --apply`. Neither `pnpm build:data`
    nor `pnpm diff:data` writes to Supabase.
+9. **Push the migration, then merge.** The migration needs the new lines, so it
+   comes after the reconcile; before it, the foreign key refuses it. Merging
+   last deploys the new map with the new rows already there.
 
 The `Rail data` workflow in `.github/workflows/rail.yml` runs the same build
 from a fresh checkout, on demand only. Run it before the December refresh, and
