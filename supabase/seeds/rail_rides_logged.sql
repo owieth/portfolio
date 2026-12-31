@@ -295,6 +295,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('221a0f68-2ef2-525a-8aef-62a93ef2501d', 'fernverkehr:IC1', '2025-11-29', '8507000', '8506000'),
   ('d58bd4c6-32f2-5b90-a16e-c1ef2ebc0dd7', 'fernverkehr:IC1', '2025-11-30', '8506000', '8507000'),
   ('d48cfea1-0517-55c3-b220-064f97e4878f', 'fernverkehr:IC1', '2025-12-12', '8507000', '8506000'),
+  ('890f714f-b459-5c3e-be5e-e7677bf01240', 's-bahn-zuerich:S29', '2025-12-14', '8506000', '8506139'),
+  ('3d154666-b4b0-52da-b51a-bb7cb8b2bb19', 's-bahn-zuerich:S29', '2025-12-14', '8506139', '8506000'),
   ('bcbc8a62-c0a1-5307-9267-5f3fe399ea73', 'fernverkehr:IC1', '2025-12-14', '8506000', '8507000'),
   ('96ef5846-3996-5d97-a65e-8707744d9ce6', 'fernverkehr:PE-GPX', '2026-01-24', '8507271', '8501394'),
   ('b43dc392-7164-5f71-8560-15ce417756f6', 'fernverkehr:PE-30', '2026-01-24', '8501394', '8507271'),
