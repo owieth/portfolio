@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { simplifyPart, simplifyParts } from './simplify.ts';
+import { simplifyPart } from './simplify.ts';
 
 /** About 11 m of latitude, and about 7.6 m of longitude at 47° north. */
 const STEP = 0.0001;
@@ -130,37 +130,6 @@ describe('simplifyPart', () => {
       [8.12, 47.1 + 10 * STEP],
       [8.14, 47.1 - 10 * STEP],
       [8.15, 47.1],
-    ]);
-  });
-});
-
-describe('simplifyParts', () => {
-  it('simplifies every part on its own, keeping each one’s ends', () => {
-    expect(
-      simplifyParts(
-        [
-          [
-            [8.1, 47.1],
-            [8.15, 47.1],
-            [8.2, 47.1],
-          ],
-          [
-            [8.2, 47.1],
-            [8.2, 47.15],
-            [8.2, 47.2],
-          ],
-        ],
-        30,
-      ),
-    ).toEqual([
-      [
-        [8.1, 47.1],
-        [8.2, 47.1],
-      ],
-      [
-        [8.2, 47.1],
-        [8.2, 47.2],
-      ],
     ]);
   });
 });

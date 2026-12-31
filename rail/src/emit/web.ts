@@ -20,7 +20,7 @@ import { compare } from '../merge/key.ts';
 import type { Attribution } from '../overpass/attribution.ts';
 import { roundParts } from './geojson.ts';
 import type { FeatureProperties, LineCollection } from './geojson.ts';
-import { simplifyParts } from './simplify.ts';
+import { simplifyPart } from './simplify.ts';
 
 export type WebProperties = {
   id: string;
@@ -46,7 +46,7 @@ export function toWebFeature(
   toleranceM: number,
 ): WebFeature {
   const coordinates = roundParts(
-    simplifyParts(feature.geometry.coordinates, toleranceM),
+    feature.geometry.coordinates.map(part => simplifyPart(part, toleranceM)),
   );
 
   return {
