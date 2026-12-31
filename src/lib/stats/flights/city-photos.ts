@@ -140,10 +140,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BCN: {
     src: '/flights/cities/bcn.webp',
-    creator: 'Bernard Gagnon',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Park_G%C3%BCell_01.jpg',
+    creator: 'kallerna',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:Sagrada_Familia_Barcelona_2.jpg',
   },
   KRK: {
     src: '/flights/cities/krk.webp',
