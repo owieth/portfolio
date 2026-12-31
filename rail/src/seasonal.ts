@@ -22,21 +22,18 @@
  */
 
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 import type { DateRange } from './calendar/week.ts';
-import { assertColumns, missingStoreTables, openGtfs } from './db.ts';
-import type { Gtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
 import { compare } from './merge/key.ts';
-import { RAIL_DIR } from './paths.ts';
 import type { ManualLine } from './seed.ts';
 import {
   FREQUENCY_WINDOWS,
   INVALID_FREQUENCIES,
   REQUIRED_COLUMNS,
-  STORE_TABLES,
   lineRoutes,
   lineService,
 } from './seasonal/queries.ts';
@@ -124,10 +121,6 @@ function sample(ids: readonly string[]): string {
   return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
-}
-
 /** Both ends included: the 2026 feed year, 14 December to 12 December, is 364 days. */
 export function daysIn(range: DateRange): number {
   return (Date.parse(range.last) - Date.parse(range.first)) / DAY_MS + 1;
@@ -136,16 +129,6 @@ export function daysIn(range: DateRange): number {
 /** Seven-day blocks from the first day, the last one possibly short: 52 for 2026. */
 export function weeksIn(range: DateRange): number {
   return Math.ceil(daysIn(range) / 7);
-}
-
-async function assertStore(db: Gtfs, store: string): Promise<void> {
-  const missing = await missingStoreTables(db, STORE_TABLES);
-
-  if (missing.length > 0) {
-    throw new Error(
-      `${here(store)} has no ${missing.join(' or ')} table; the calendar step writes it and has to run first`,
-    );
-  }
 }
 
 function fingerprintOf(lines: readonly SeasonalFeedLine[]): string {
@@ -179,10 +162,7 @@ async function readLineService(
   });
 
   try {
-    await Promise.all([
-      assertColumns(db, REQUIRED_COLUMNS),
-      assertStore(db, store),
-    ]);
+    await assertColumns(db, REQUIRED_COLUMNS);
 
     await db.run(
       lineRoutes(

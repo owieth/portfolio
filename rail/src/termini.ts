@@ -24,23 +24,17 @@
  */
 
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
-import { assertColumns, missingStoreTables, openGtfs } from './db.ts';
-import type { Gtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
-import { RAIL_DIR } from './paths.ts';
 import { keyTable } from './patterns/queries.ts';
 import { lineRoutes } from './seasonal/queries.ts';
 import type { Station } from './stations.ts';
-import {
-  REQUIRED_COLUMNS,
-  STORE_TABLES,
-  TRUE_ENDS,
-} from './termini/queries.ts';
+import { REQUIRED_COLUMNS, TRUE_ENDS } from './termini/queries.ts';
 import type { TrueEndRow } from './termini/queries.ts';
 
 /** How many lines the log names. */
@@ -86,22 +80,8 @@ function plural(value: number, noun: string): string {
   return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
-}
-
 function same(a: Terminus, b: Terminus): boolean {
   return a.didok === b.didok && a.name === b.name;
-}
-
-async function assertStore(db: Gtfs, store: string): Promise<void> {
-  const missing = await missingStoreTables(db, STORE_TABLES);
-
-  if (missing.length > 0) {
-    throw new Error(
-      `${here(store)} has no ${missing.join(' or ')} table; the ingest and calendar steps write them and have to run first`,
-    );
-  }
 }
 
 async function readTrueEnds(
@@ -113,10 +93,7 @@ async function readTrueEnds(
   const db = await openGtfs(gtfsPath(feedDir), ['trips', 'stops'], { store });
 
   try {
-    await Promise.all([
-      assertColumns(db, REQUIRED_COLUMNS),
-      assertStore(db, store),
-    ]);
+    await assertColumns(db, REQUIRED_COLUMNS);
 
     await db.run(
       lineRoutes(

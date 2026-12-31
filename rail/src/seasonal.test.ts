@@ -302,24 +302,6 @@ describe('flagSeasonal', () => {
     );
   });
 
-  it('refuses a store the calendar step has not written', async () => {
-    const feedDir = await writeFeed();
-
-    await expect(
-      flagSeasonal(
-        feedDir,
-        {
-          lines: LINES,
-          window: { first: '2025-12-14', last: '2026-12-12' },
-          referenceWeek: { first: '2026-09-07', last: '2026-09-13' },
-        },
-        log,
-      ),
-    ).rejects.toThrow(
-      'has no service_days table; the calendar step writes it and has to run first',
-    );
-  });
-
   it('comes out the same on a second run', async () => {
     const feedDir = await writeFeed();
     const calendar = await expandCalendar(feedDir, log);
