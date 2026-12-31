@@ -11,7 +11,7 @@
  */
 
 import { count } from '../log.ts';
-import { table } from '../markdown.ts';
+import { code, table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import { compare } from '../merge/key.ts';
 import type { Plan, Skipped, TablePlan, Target } from './plan.ts';
@@ -20,10 +20,6 @@ import type { FeedLine } from './rows.ts';
 
 export interface RenderOptions {
   applied: boolean;
-}
-
-function code(value: string): string {
-  return `\`${value}\``;
 }
 
 function value(cell: unknown): string {

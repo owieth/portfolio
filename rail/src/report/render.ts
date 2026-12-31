@@ -20,7 +20,7 @@
 
 import type { Tally as RouteTally } from '../allowlist.ts';
 import { plural } from '../log.ts';
-import { table } from '../markdown.ts';
+import { code, table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import type { UnmatchedReason, Unmatched } from '../match.ts';
 import type { Suspect } from '../merge.ts';
@@ -70,10 +70,6 @@ const REASONS: readonly { reason: UnmatchedReason; says: string }[] = [
     says: 'its relations went to lines with a stronger claim',
   },
 ];
-
-function code(value: string): string {
-  return `\`${value}\``;
-}
 
 function percent(share: number): string {
   return `${Math.round(share * 100)}%`;

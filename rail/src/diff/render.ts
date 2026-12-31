@@ -11,7 +11,7 @@
  */
 
 import { count } from '../log.ts';
-import { table } from '../markdown.ts';
+import { code, table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import type {
   Comparison,
@@ -29,10 +29,6 @@ export interface DiffSides {
 
 function signed(value: number): string {
   return value > 0 ? `+${count(value)}` : value < 0 ? `−${count(-value)}` : '0';
-}
-
-function code(value: string): string {
-  return `\`${value}\``;
 }
 
 function terminals(line: DiffLine): string {
