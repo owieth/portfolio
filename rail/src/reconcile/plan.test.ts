@@ -75,9 +75,6 @@ describe('planReconcile', () => {
         label: 'fernverkehr:IR35',
         name: 'Mine',
         set: { route_ids: ['91-35-j27-1'] },
-        changes: [
-          { field: 'route_ids', from: ['91-35-j26-1'], to: ['91-35-j27-1'] },
-        ],
       },
     ]);
     expect(plan.lines.skipped.map(skip => skip.field)).toEqual([
