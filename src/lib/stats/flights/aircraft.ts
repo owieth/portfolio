@@ -31,6 +31,7 @@ export const AIRCRAFT = {
     icao: 'B77W',
   },
   E190: { name: 'Embraer E190', manufacturer: 'Embraer', icao: 'E190' },
+  'E195-E2': { name: 'Embraer E195-E2', manufacturer: 'Embraer', icao: 'E295' },
 } as const satisfies Record<string, Aircraft>;
 
 export type AircraftKey = keyof typeof AIRCRAFT;
