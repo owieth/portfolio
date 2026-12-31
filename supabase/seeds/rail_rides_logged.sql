@@ -19,6 +19,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('a00ebf05-850e-5d5f-afee-c3cd5f44f98a', 'ferrovie-autolinee-regionali-ticinesi:RE73', '2010-06-16', '8505470', '8505593'),
   ('8f0f2667-2b3f-5512-9c19-b295ef6ab4ab', 's-bahn-bern:RE1', '2010-06-16', '8501950', '8501609'),
   ('0c761b05-11bc-5cea-bdc9-7a215dc0d229', 'fernverkehr:IC8', '2010-06-16', '8501609', '8507000'),
+  ('35d54cfd-df7f-563e-88b3-7d535988c863', 's-bahn-bern:RE12', '2012-05-21', '8507000', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
+  ('0fffad87-c0de-5dc8-889f-faf370e8c035', 'montreux-oberland-bernois:R30', '2012-05-21', '8507290', '8507271'), -- placeholder date, spring 2012 or so, the day is not known
   ('55c1666b-8640-57fc-86c1-dd9fd1e6db3a', 'fernverkehr:IC1', '2012-06-11', '8507000', '8504100'),
   ('1f98d8bf-4c8f-55bf-b5d6-be4d5f2df8cf', 'rer-fribourg:S30', '2012-06-11', '8504100', '8504130'),
   ('78b12977-c130-5ffb-9ed7-295e722e9e7b', 'rer-fribourg:S30', '2012-06-15', '8504130', '8504100'),
