@@ -18,8 +18,8 @@ import type { RailRideCoverage, RailStop } from '@/lib/stats/rail/types';
 
 /**
  * The part of a line's geometry a ride went over, for the map. Pure, like the
- * rest of this folder, and run on the server: `/stats` slices once per render
- * rather than every browser once per visit.
+ * rest of this folder, and run on the server: `/stats/stretches.geojson` slices
+ * once per render rather than every browser once per visit.
  *
  * The geometry is `public/rail/lines.geojson`, a `MultiLineString` per line.
  * Its parts are not one ordered run. A junction where three ways meet ends

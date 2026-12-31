@@ -12,16 +12,15 @@ import type { FeatureCollection, MultiLineString, Position } from 'geojson';
  *
  * Read off the disk rather than imported: an import would put a megabyte of
  * coordinates into the server bundle, and the file is already on disk. The
- * hourly revalidation of /stats reads it again in a function, which is why
- * `next.config.js` traces it into the /stats route.
+ * hourly revalidation of `/stats/stretches.geojson` reads it again in a
+ * function, which is why `next.config.js` traces it into that route.
  */
 export const LINES_PATH = join(process.cwd(), 'public', 'rail', 'lines.geojson');
 
 /**
  * Line id to the parts of its `MultiLineString`. A result, never an exception,
  * even at runtime: a missing file is not a failed read. It only means no
- * stretches, and the rest of the rail section renders as it would without
- * them.
+ * stretches, and the map draws the rest as it would without them.
  */
 export async function loadRailGeometry(): Promise<Map<string, Position[][]>> {
   try {

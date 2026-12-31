@@ -35,8 +35,9 @@ import { prefersReducedMotion } from '@/lib/wo-haere/motion';
  *
  * What was ridden comes two ways. A line ridden end to end is its own feature
  * in that file, picked out by id. A stretch between two stops was cut out of
- * the same file on the server by `rideStretches`, and arrives as a prop: only
- * the track ridden, one feature per stretch ridden, however often.
+ * the same file on the server by `rideStretches`, and is fetched from
+ * `/stats/stretches.geojson`: only the track ridden, one feature per stretch
+ * ridden, however often.
  */
 
 const LINES_SOURCE_ID = 'rail-lines';

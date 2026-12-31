@@ -22,8 +22,8 @@ const nextConfig = {
   experimental: {
     useTypeScriptCli: true,
   },
-  // `loadRailGeometry` reads the rail web geometry off the disk, and /stats
-  // revalidates hourly in a function that would otherwise ship without it.
+  // `loadRailGeometry` reads the rail web geometry off the disk, and the ridden
+  // track revalidates hourly in a function that would otherwise ship without it.
   // The wo-haere share card reads its Geist TTFs off the disk per request for
   // the same reason, since the bundled `ImageResponse` has no bold weights.
   outputFileTracingIncludes: {
