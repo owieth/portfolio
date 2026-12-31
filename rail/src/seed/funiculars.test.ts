@@ -77,9 +77,7 @@ describe('parseFunicularSeed', () => {
 });
 
 describe('loadFunicularSeed', () => {
-  it('reads the committed seed file', async () => {
-    const seed = await loadFunicularSeed();
-
-    expect(seed.map(line => line.name)).toContain('Gelmerbahn');
+  it('reads the committed seed file, empty while the feed has them all', async () => {
+    expect(await loadFunicularSeed()).toEqual([]);
   });
 });

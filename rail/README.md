@@ -164,15 +164,14 @@ seeded id the feed already has stops the build. A seeded stop that a feed line
 of the same category now serves is logged, so the entry comes out at the next
 December refresh rather than riding along as a second copy.
 
-The 2026 file has one entry. The recon found every privately run funicular it
-searched for in the feed, so the rest were found by cross-checking the
-service-point register's `CABLE_RAILWAY` points against the feed's 53 funicular
-routes. The only operator that came back unmatched and open to the public was
-KWO Seilbahnen's **Gelmerbahn**, Handegg to Gelmersee. Its stations are in the
-register, but the feed has no route between them. The other unmatched points are
-Zurich Airport's airside Skymetro and a handful of placeholder entries, and
-neither is a line to ride. Linth-Limmern, a power-station funicular, has no
-stop in the register at all.
+The file is empty for 2027. In 2026 it had one entry. The recon found every
+privately run funicular it searched for in the feed, so the rest were found by
+cross-checking the service-point register's `CABLE_RAILWAY` points against the
+feed's 53 funicular routes. The only operator that came back unmatched and open
+to the public was KWO Seilbahnen's **Gelmerbahn**, Handegg to Gelmersee, and the
+2027 feed has its route. The other unmatched points are Zurich Airport's airside
+Skymetro and a handful of placeholder entries, and neither is a line to ride.
+Linth-Limmern, a power-station funicular, has no stop in the register at all.
 
 Like every other line, a seeded one goes into `rail_lines` when the tables are
 seeded. From then on it is edited in Postgres, and the file is a record of why it
@@ -442,7 +441,7 @@ draws it and never mixes two. The rules live in `src/match/rules.ts`.
    fragment of a word, so `RB` is not the `RBS`.
 3. **`endpoints`**: the relation ends at the line's two terminals, whatever its
    tags say. This is how funiculars mapped by name only are found, like the
-   Sunnegga and the hand-seeded Gelmerbahn.
+   Sunnegga and the Gelmerbahn.
 
 Tags only nominate a relation. The feed has an `S1` in five regions and OSM has
 a relation for each, so every nomination is checked against the line's

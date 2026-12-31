@@ -2,11 +2,11 @@
  * Step ten: add the lines the feed does not have.
  *
  * `data/funiculars.json` holds the funiculars that are rideable and absent from
- * the feed — for 2026, the Gelmerbahn. They join the line set here, after every
- * step that reads the feed, and every line leaves this step marked with where it
- * came from: `feed` or `manual`. A hand-written line has no `route_id`s, no
- * patterns and no timetable behind it, and nothing downstream may mistake it for
- * one that does.
+ * the feed: the Gelmerbahn in 2026, none in 2027. They join the line set here,
+ * after every step that reads the feed, and every line leaves this step marked
+ * with where it came from: `feed` or `manual`. A hand-written line has no
+ * `route_id`s, no patterns and no timetable behind it, and nothing downstream
+ * may mistake it for one that does.
  *
  * The feed gains lines. A seeded stop that a feed line of the same category now
  * serves is reported, so the entry is removed at the next December refresh
