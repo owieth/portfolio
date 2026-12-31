@@ -66,7 +66,7 @@ function pattern(
 }
 
 function station(didok: string, name: string): Station {
-  return { didok, sloid: null, name, lat: null, lon: null, stops: 0 };
+  return { didok, sloid: null, name, lat: null, lon: null };
 }
 
 const STATIONS: Station[] = [

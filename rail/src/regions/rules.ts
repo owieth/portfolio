@@ -72,8 +72,6 @@ export interface Match {
   rule: Rule;
   /** One-based, so it reads the same as the rule's position in the file. */
   position: number;
-  /** The anchor station that satisfied `serves`, or `null` for a rule without one. */
-  via: StationRef | null;
 }
 
 /** Lowercase ASCII words joined by single hyphens — what goes into a line id. */
@@ -271,11 +269,7 @@ export async function loadRules(path: string = RULES_FILE): Promise<Rules> {
   return parseRules(json, path);
 }
 
-/**
- * The first rule whose every predicate holds, or `null`. `via` is the first
- * anchor in the rule's own order that the route serves, so the explanation the
- * log prints is the same on every run.
- */
+/** The first rule whose every predicate holds, or `null`. */
 export function assign(
   route: RouteFacts,
   rules: readonly Rule[],
@@ -302,15 +296,14 @@ export function assign(
       continue;
     }
 
-    if (rule.serves === undefined) {
-      return { rule, position: index + 1, via: null };
+    if (
+      rule.serves !== undefined &&
+      !rule.serves.some(station => route.stations.has(station.didok))
+    ) {
+      continue;
     }
 
-    const via = rule.serves.find(station => route.stations.has(station.didok));
-
-    if (via !== undefined) {
-      return { rule, position: index + 1, via };
-    }
+    return { rule, position: index + 1 };
   }
 
   return null;

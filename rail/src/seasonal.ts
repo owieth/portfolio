@@ -94,13 +94,8 @@ export interface Seasonal {
   lines: SeasonalLine[];
   /** Ids of the seasonal feed lines. */
   seasonal: string[];
-  /** Ids of feed lines with no trip in the reference week. */
-  idle: string[];
-  /** Template trips in `frequencies.txt` on a line, counted by their departures. */
-  frequencyTrips: number;
   /** One hash over every feed line's numbers, to compare two runs by. */
   fingerprint: string;
-  elapsedMs: number;
 }
 
 type Log = (message: string) => void;
@@ -281,12 +276,5 @@ export async function flagSeasonal(
     );
   }
 
-  return {
-    lines: flagged,
-    seasonal,
-    idle,
-    frequencyTrips,
-    fingerprint,
-    elapsedMs,
-  };
+  return { lines: flagged, seasonal, fingerprint };
 }

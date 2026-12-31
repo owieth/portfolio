@@ -54,19 +54,13 @@ export interface Unassigned {
   region: string;
 }
 
-export interface Tally {
-  region: string;
-  name: string;
-  routes: number;
-}
-
 export interface Regions {
   /** In the allowlist's order, which is `route_id` order. */
   routes: RegionedRoute[];
   /** For the report: the routes no rule placed. Short is the goal, empty the ideal. */
   unassigned: Unassigned[];
-  /** Routes per region, busiest first. */
-  regions: Tally[];
+  /** How many regions the routes are in, operators' own included. */
+  regions: number;
 }
 
 type Log = (message: string) => void;
@@ -97,26 +91,6 @@ function stationsByRoute(rows: ServedRow[]): Map<string, Set<string>> {
   }
 
   return served;
-}
-
-/**
- * Sorted by route count and then by slug, never by insertion order: the log is
- * read against the previous run's log, and rows swapping places would be noise.
- */
-function tallies(routes: RegionedRoute[], names: Map<string, string>): Tally[] {
-  const counts = new Map<string, number>();
-
-  for (const route of routes) {
-    counts.set(route.region, (counts.get(route.region) ?? 0) + 1);
-  }
-
-  return [...counts.entries()]
-    .map(([region, routes]) => ({
-      region,
-      name: names.get(region) ?? region,
-      routes,
-    }))
-    .sort((a, b) => b.routes - a.routes || a.region.localeCompare(b.region));
 }
 
 /**
@@ -164,7 +138,7 @@ export async function assignRegions(
   log: Log,
   rulesPath: string = RULES_FILE,
 ): Promise<Regions> {
-  const { regions: regionNames, rules } = await loadRules(rulesPath);
+  const { rules } = await loadRules(rulesPath);
 
   // After the rules rather than alongside them: a malformed rule file should fail
   // before there is a database open for it to leak.
@@ -200,7 +174,6 @@ export async function assignRegions(
     }
 
     const stations = stationsByRoute(served);
-    const names = new Map(Object.entries(regionNames));
     const matched = new Set<number>();
     const regioned: RegionedRoute[] = [];
     const unassigned: Unassigned[] = [];
@@ -237,7 +210,6 @@ export async function assignRegions(
       }
 
       const region = operatorSlug(operator);
-      names.set(region, operator);
 
       if (match !== null) {
         regioned.push({ ...route, operator, region, source: 'operator' });
@@ -286,7 +258,11 @@ export async function assignRegions(
       );
     }
 
-    return { routes: regioned, unassigned, regions: tallies(regioned, names) };
+    return {
+      routes: regioned,
+      unassigned,
+      regions: new Set(regioned.map(route => route.region)).size,
+    };
   } finally {
     db.close();
   }

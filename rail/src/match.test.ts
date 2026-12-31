@@ -32,7 +32,6 @@ function station(lat: number, index: number): Station {
     name: `${lat === BERN_LAT ? 'Bern' : 'Basel'} ${index}`,
     lat,
     lon: 7 + index * 0.02,
-    stops: 1,
   };
 }
 

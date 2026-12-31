@@ -37,11 +37,9 @@ export interface Station {
   /** `null` only if the feed gave no usable coordinate, which it then reports. */
   lat: number | null;
   lon: number | null;
-  /** Rows in `stops.txt` that collapsed into this station. */
-  stops: number;
 }
 
-export interface Tally {
+interface Tally {
   /** UIC country code, or `(none)` when the Didok number was not seven digits. */
   country: string;
   stations: number;
@@ -59,14 +57,8 @@ export interface Misplaced {
 export interface Stations {
   /** Swiss only, ordered by Didok number. */
   stations: Station[];
-  /** Dropped, counted per country code, busiest first. */
-  foreign: Tally[];
   /** Swiss by country code and not where the box says Switzerland is. */
   misplaced: Misplaced[];
-  /** Foreign stations the box contains anyway. Expected, and worth watching. */
-  foreignInBbox: number;
-  /** Rows read from `stops.txt`, station and platform alike. */
-  feedStops: number;
 }
 
 type Log = (message: string) => void;
@@ -163,7 +155,6 @@ export async function resolveStations(
         name: row.name,
         lat: row.lat,
         lon: row.lon,
-        stops: row.stops,
       });
     }
 
@@ -208,7 +199,7 @@ export async function resolveStations(
       );
     }
 
-    return { stations, foreign: excluded, misplaced, foreignInBbox, feedStops };
+    return { stations, misplaced };
   } finally {
     db.close();
   }

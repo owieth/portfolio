@@ -207,8 +207,8 @@ knows, so this is the closest the allowlist can get — a later step with
 `ZUG` is one SNCF route of six trips. The recon read the code as literally
 "train", a category carrying no category; it is also the name of a Swiss city,
 and the feed settles neither reading. It rides on rails either way, so it is
-included and flagged in the log rather than decided by the filter, and its name
-leaves the category out and works from operator and terminals alone.
+included rather than decided by the filter, and its name leaves the category out
+and works from operator and terminals alone.
 
 Both lists live in `src/allowlist/categories.ts`, transcribed from `RECON.md` §1
 and **verified against the feed before they are used**, not assumed. A
@@ -419,9 +419,8 @@ to make none. There is no expiry, because OSM changes every minute and two
 builds over one feed should not disagree for reasons the diff cannot show. To
 take new geometry, delete the directory.
 
-The geometry is © OpenStreetMap contributors under the ODbL. The step writes
-that next to the responses, as `attribution.json`, with the OSM timestamp of
-each answer, and hands the same object on to the step that writes
+The geometry is © OpenStreetMap contributors under the ODbL. The step hands that,
+with the OSM timestamp of each answer, on to the step that writes
 `lines.geojson`.
 
 ## Matching relations to lines
@@ -773,8 +772,8 @@ annual rather than whenever.
 **OpenStreetMap.** Geometry derived from OSM is licensed under
 [ODbL 1.0](https://www.openstreetmap.org/copyright). Anything rendered from
 `lines.geojson` must carry "© OpenStreetMap contributors", and derived geometry
-is share-alike. The attribution ships **next to** the geometry output rather
-than only here, so a consumer of the file cannot lose it.
+is share-alike. The attribution ships **in** the geometry output rather than
+only here, so a consumer of the file cannot lose it.
 
 ## Running it
 
@@ -851,8 +850,7 @@ they come from OSM and not from any one feed:
 ```
 data/raw/overpass/
 ├── <key>.json        one raw response, <key> the first 16 hex of the query's sha256
-├── <key>.meta.json   the query, endpoint, OSM timestamp, size, sha256 and fetch time — written last
-└── attribution.json  © OpenStreetMap contributors, ODbL 1.0, and the OSM timestamp of each response
+└── <key>.meta.json   the query, endpoint, OSM timestamp, size, sha256 and fetch time — written last
 ```
 
 A response is used only when its record is there, names the same query, and

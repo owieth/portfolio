@@ -92,7 +92,6 @@ describe('resolveStations', () => {
         name: 'Zürich HB',
         lat: 47.3781762,
         lon: 8.54021154,
-        stops: 3,
       },
     ]);
   });
@@ -111,19 +110,16 @@ describe('resolveStations', () => {
       '8588888',
       '8599999',
     ]);
-    expect(stations[0]).toMatchObject({ didok: '8500258', stops: 0 });
   });
 
   it('keeps only the Swiss stops of a line that runs abroad', async () => {
-    const { stations, foreign } = await resolveStations(directory, log);
+    logged.length = 0;
+    const { stations } = await resolveStations(directory, log);
 
     expect(stations.map(station => station.name)).not.toContain(
       'Karlsruhe Hbf',
     );
-    expect(foreign).toEqual([
-      { country: '12', stations: 1 },
-      { country: '80', stations: 1 },
-    ]);
+    expect(logged).toContain('excluded 2 foreign stations — 12 1, 80 1');
   });
 
   /**
@@ -169,15 +165,21 @@ describe('resolveStations', () => {
   });
 
   it('counts the foreign stations the box contains without calling them Swiss', async () => {
-    const { foreignInBbox } = await resolveStations(directory, log);
+    logged.length = 0;
+    await resolveStations(directory, log);
 
-    expect(foreignInBbox).toBe(1);
+    expect(
+      logged.find(line => line.includes('inside the Swiss bounding box')),
+    ).toMatch(/^1 of them are /);
   });
 
   it('counts every feed row it collapsed, stations and platforms alike', async () => {
-    const { feedStops } = await resolveStations(directory, log);
+    logged.length = 0;
+    await resolveStations(directory, log);
 
-    expect(feedStops).toBe(STOPS.trimEnd().split('\n').length - 1);
+    expect(logged[0]).toContain(
+      `collapsed from ${STOPS.trimEnd().split('\n').length - 1} stops in the feed`,
+    );
   });
 
   it('names each disagreement in the log so the report in #483 has them', async () => {

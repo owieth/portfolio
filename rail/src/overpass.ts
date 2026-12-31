@@ -18,13 +18,13 @@
  * the map for a year. Such a response is discarded and retried like a 504.
  */
 
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { mkdir, readFile, rm, stat } from 'node:fs/promises';
+import { relative } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
 import { downloadArchive } from './fetch/archive.ts';
-import { ATTRIBUTION_FILE, OSM_ATTRIBUTION } from './overpass/attribution.ts';
+import { OSM_ATTRIBUTION } from './overpass/attribution.ts';
 import type { Attribution } from './overpass/attribution.ts';
 import {
   OVERPASS_DIR,
@@ -347,12 +347,6 @@ export async function fetchOsmRelations(
       ]),
     ),
   };
-
-  // Next to the responses it licenses, so a copy of the directory carries it.
-  await writeFile(
-    join(resolved.dir, ATTRIBUTION_FILE),
-    `${JSON.stringify(attribution, null, 2)}\n`,
-  );
 
   const relations = loaded
     .flatMap(parsed => parsed.relations)

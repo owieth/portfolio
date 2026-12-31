@@ -19,15 +19,6 @@ import type { Category } from './allowlist/categories.ts';
 import { ROUTES } from './allowlist/queries.ts';
 import type { RouteRow } from './allowlist/queries.ts';
 
-/**
- * `route_desc` `ZUG` is one route, six trips, on SNCF. The recon read it as
- * literally "train" — a category carrying no category — but Zug is also a Swiss
- * city, and the feed settles neither reading. It rides on rails either way, so
- * it is included and called out here rather than decided by the filter. #475
- * has to name it whichever it turns out to be.
- */
-const UNSPECIFIED_CATEGORY: Category = 'ZUG';
-
 export interface AllowedRoute {
   routeId: string;
   agencyId: string | null;
@@ -124,7 +115,7 @@ export async function allowRoutes(
     const rows = await db.query<RouteRow>(ROUTES);
 
     const routes: AllowedRoute[] = [];
-    const categories = new Map<Category, number>();
+    const categories = new Set<Category>();
     const excluded = new Map<string, Tally>();
     const unknown = new Map<string, Tally>();
 
@@ -147,11 +138,7 @@ export async function allowRoutes(
         shortName: row.route_short_name,
         category: verdict.category,
       });
-
-      categories.set(
-        verdict.category,
-        (categories.get(verdict.category) ?? 0) + 1,
-      );
+      categories.add(verdict.category);
     }
 
     if (routes.length === 0) {
@@ -171,14 +158,6 @@ export async function allowRoutes(
     for (const tally of tallies(unknown)) {
       log(
         `unrecognised route_type ${tally.routeType} ${tally.routeDesc || '(blank)'} — ${count(tally.routes)} routes dropped, ${tally.reason}; rerun pnpm recon:data and update allowlist/categories.ts`,
-      );
-    }
-
-    const unspecified = categories.get(UNSPECIFIED_CATEGORY) ?? 0;
-
-    if (unspecified > 0) {
-      log(
-        `category ${UNSPECIFIED_CATEGORY} on ${count(unspecified)} ${unspecified === 1 ? 'route' : 'routes'} — the code names no category, so #475 has to work from the terminals`,
       );
     }
 

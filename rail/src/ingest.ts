@@ -56,14 +56,6 @@ export interface Ingest {
   trips: number;
   /** True when the stored table already answered for the CSV and was left alone. */
   skipped: boolean;
-  elapsedMs: number;
-  /**
-   * Resident set size at its highest during the load. DuckDB's buffer pool is
-   * native allocation inside this process — outside the V8 heap, inside RSS — so
-   * this is the whole of what the step costs, and `heapUsed` would report almost
-   * none of it.
-   */
-  peakRssBytes: number;
 }
 
 type Log = (message: string) => void;
@@ -87,6 +79,10 @@ function here(path: string): string {
 }
 
 /**
+ * Resident set size at its highest. DuckDB's buffer pool is native allocation
+ * inside this process — outside the V8 heap, inside RSS — so this is the whole
+ * of what the step costs, and `heapUsed` would report almost none of it.
+ *
  * Sampled rather than read once at the end, because the peak is the sort, and by
  * the time the query returns DuckDB has already given the memory back. Unref'd so
  * a sampler can never be the reason the process stays alive.
@@ -201,8 +197,6 @@ export async function ingestStopTimes(
         rows: ledger.rows,
         trips: ledger.trips,
         skipped: true,
-        elapsedMs: 0,
-        peakRssBytes: process.memoryUsage.rss(),
       };
     }
 
@@ -240,7 +234,7 @@ export async function ingestStopTimes(
       `${count(rows)} stop times over ${count(trips)} trips into ${here(store)} — ${seconds(elapsedMs)}, peak ${size(peakRssBytes)}`,
     );
 
-    return { rows, trips, skipped: false, elapsedMs, peakRssBytes };
+    return { rows, trips, skipped: false };
   } finally {
     db.close();
   }

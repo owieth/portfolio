@@ -42,7 +42,7 @@ export interface SequencedFeedLine extends FeedLine {
 export type SequencedLine = SequencedFeedLine | ManualLine;
 
 /** A line with patterns that run its stops in an order the sequence does not. */
-export interface Conflict {
+interface Conflict {
   id: string;
   hashes: string[];
 }
@@ -52,11 +52,6 @@ export interface Sequenced {
   lines: SequencedLine[];
   /** Feed lines with at least one branch block. */
   branched: string[];
-  /** Feed lines with at least one detour. */
-  detoured: string[];
-  conflicts: Conflict[];
-  /** Feed lines with a pattern that visits one station twice. */
-  loops: string[];
   /** One hash over every feed line's sequence and patterns, to compare two runs by. */
   fingerprint: string;
 }
@@ -160,7 +155,7 @@ export function sequenceLines(input: SequenceInput, log: Log): Sequenced {
   const byRoute = patternsByRoute(patterns);
   const positions = positionsOf(stations);
   const branched: string[] = [];
-  const detoured: string[] = [];
+  let detoured = 0;
   const conflicts: Conflict[] = [];
   const loops: string[] = [];
   const feed: SequencedFeedLine[] = [];
@@ -188,7 +183,7 @@ export function sequenceLines(input: SequenceInput, log: Log): Sequenced {
     }
 
     if (sequence.stops.some(stop => stop.via === 'detour')) {
-      detoured.push(line.id);
+      detoured += 1;
     }
 
     if (sequence.conflicts.length > 0) {
@@ -213,7 +208,7 @@ export function sequenceLines(input: SequenceInput, log: Log): Sequenced {
   );
 
   log(
-    `${plural(feed.length, 'feed line')} put in order, ${count(branched.length)} with a branch and ${count(detoured.length)} with a detour, fingerprint ${fingerprint}`,
+    `${plural(feed.length, 'feed line')} put in order, ${count(branched.length)} with a branch and ${count(detoured)} with a detour, fingerprint ${fingerprint}`,
   );
 
   if (branched.length > 0) {
@@ -234,12 +229,5 @@ export function sequenceLines(input: SequenceInput, log: Log): Sequenced {
     );
   }
 
-  return {
-    lines: sequenced,
-    branched,
-    detoured,
-    conflicts,
-    loops,
-    fingerprint,
-  };
+  return { lines: sequenced, branched, fingerprint };
 }
