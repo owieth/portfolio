@@ -1,7 +1,7 @@
 import type { Aircraft } from '@/lib/stats/flights/types';
 
 /**
- * The seven types in the log, keyed on **the string already stored in
+ * The nine types in the log, keyed on **the string already stored in
  * `flights.aircraft`**. Keying on what is in the column rather than on the
  * ICAO designator is what makes this registry a pure addition: no migration,
  * no backfill, nothing to keep in step.
@@ -15,7 +15,7 @@ import type { Aircraft } from '@/lib/stats/flights/types';
  *
  * Hand-written because there is nothing to generate from: no free,
  * well-licensed, machine-readable Doc 8643 dump exists, and `aircraft-types`,
- * `icao8643` and `doc8643` are not published packages. At seven rows that is
+ * `icao8643` and `doc8643` are not published packages. At nine rows that is
  * not a workaround, it is the whole solution.
  */
 export const AIRCRAFT = {
