@@ -124,11 +124,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   ARN: {
     src: '/flights/cities/arn.webp',
-    creator: 'Julian Herzog',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+    creator: 'ArildV',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Skeppsbrokajen_Gamla_Stan_from_Skeppsholmen_Stockholm_2016_01.jpg',
+      'https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_February_2026_06.jpg',
   },
   CPH: {
     src: '/flights/cities/cph.webp',
