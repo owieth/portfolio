@@ -191,10 +191,10 @@ have included and the exclusion below would never have caught.
 - **Included** — `IC`, `EC`, `ICE`, `RJX`, `TGV`, `IR`, `PE`, `S`, `SN`, `R`,
   `RE`, `RB`, `NJ`, `CC` and `ZUG` — all within `route_type` 100 to 116 — plus
   funiculars (`FUN`, 1400). 676 of the feed's 5,170 routes.
-- **Excluded** — `EXT` special-event trains (117), `TER` (106), buses (`B`,
-  `EV`, `EXB`, `BN`, `BP`, `RUB`, `CAR` — 2xx and 7xx), trams (`T`, 900), metro
-  (`M`, 401), boats (`BAT`, `FAE`, 1000), aerial lifts and gondolas (`PB`, `GB`,
-  `SL`, 1300), lifts (`ASC`, 1303) and taxis (`TX`, 1500).
+- **Excluded** — `EXT` and `AG` special-event trains (117), `TER` (106), buses
+  (`B`, `EV`, `EXB`, `BN`, `BP`, `RUB`, `CAR` — 2xx and 7xx), trams (`T`, 900),
+  metro (`M`, 401), boats (`BAT`, `FAE`, 1000), aerial lifts and gondolas (`PB`,
+  `GB`, `SL`, 1300), lifts (`ASC`, 1303) and taxis (`TX`, 1500).
 
 The foreign categories were the open question the recon left to #468, and the
 cut runs between `TER` and the rest. `TER` is 190 routes of SNCF's French
