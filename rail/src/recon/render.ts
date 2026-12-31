@@ -12,6 +12,7 @@
  * December diff shows feed changes rather than run timestamps.
  */
 
+import { count, plural } from '../log.ts';
 import { table } from '../markdown.ts';
 import type {
   AgencyRow,
@@ -59,10 +60,6 @@ const GEOMETRY_DATASET = {
   layer: 'ch.bav.schienennetz',
   url: 'https://data.geo.admin.ch/browser/index.html#/collections/ch.bav.schienennetz',
 };
-
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
-}
 
 function sum(values: number[]): number {
   return values.reduce((total, value) => total + value, 0);
@@ -293,7 +290,7 @@ function sectionSamples(findings: Findings): string {
   const sections = [
     '## 2. Routes whose short name is only a category',
     '',
-    `${plural(categoryOnly, 'route')} of ${candidates.toLocaleString('en-US')} in the` +
+    `${plural(categoryOnly, 'route')} of ${count(candidates)} in the` +
       ` candidate set — ${share}% — have a \`route_short_name\` that is nothing but the` +
       ' category. The twenty busiest, with every field that might carry a number' +
       ' instead:',
@@ -386,14 +383,14 @@ function sectionLineNumber(findings: Findings): string {
     '',
     '**`route_short_name`, and there is no second candidate.**',
     '',
-    `- \`route_long_name\` is set on ${longNames.toLocaleString('en-US')} of` +
-      ` ${routes.toLocaleString('en-US')} routes. It is not a fallback; it is not populated.`,
+    `- \`route_long_name\` is set on ${count(longNames)} of` +
+      ` ${count(routes)} routes. It is not a fallback; it is not populated.`,
     `- \`trip_short_name\` averages ${weighted.toFixed(0)} distinct values per route. It is` +
       ' the train number, exactly as the issue suspected — one per departure, useless' +
       ' as an identity.',
-    `- \`route_short_name\` is populated on every route, but on ${categoryOnly.toLocaleString('en-US')}` +
+    `- \`route_short_name\` is populated on every route, but on ${count(categoryOnly)}` +
       ' of them it holds the category and nothing else.' +
-      ` ${clean.toLocaleString('en-US')} of ${agencies.length.toLocaleString('en-US')} operators` +
+      ` ${count(clean)} of ${count(agencies.length)} operators` +
       ' number all of their routes; the rest number none or some.',
     '',
     'So the per-operator answer is not "a different field" but "the same field, or' +

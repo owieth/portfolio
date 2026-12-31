@@ -27,6 +27,7 @@ import { createHash } from 'node:crypto';
 
 import { lineNumber } from './allowlist/categories.ts';
 import type { Category } from './allowlist/categories.ts';
+import { count, plural } from './log.ts';
 import type { Log } from './log.ts';
 import {
   compactNumber,
@@ -94,14 +95,6 @@ interface Member {
 interface Group {
   key: LineKey;
   members: Member[];
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 function sorted(values: Iterable<string>): string[] {

@@ -10,6 +10,7 @@
  * them. An empty section is left out.
  */
 
+import { count } from '../log.ts';
 import { table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import { compare } from '../merge/key.ts';
@@ -19,10 +20,6 @@ import type { FeedLine } from './rows.ts';
 
 export interface RenderOptions {
   applied: boolean;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 function code(value: string): string {

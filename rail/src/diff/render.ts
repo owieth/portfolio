@@ -10,6 +10,7 @@
  * section is left out, and a diff with nothing in it says so in one line.
  */
 
+import { count } from '../log.ts';
 import { table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import type {
@@ -24,10 +25,6 @@ import { isUnchanged } from './compare.ts';
 export interface DiffSides {
   /** The git ref the committed files were read at, `HEAD` unless asked otherwise. */
   base: string;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 function signed(value: number): string {

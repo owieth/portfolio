@@ -20,6 +20,7 @@
 
 import { createHash } from 'node:crypto';
 
+import { count, plural } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Line } from './merge.ts';
@@ -88,14 +89,6 @@ export interface NamingInput {
 interface Choice {
   candidate: Candidate;
   fallback: RegionedRoute | null;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 /**

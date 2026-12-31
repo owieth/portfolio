@@ -22,6 +22,7 @@ import { join, relative } from 'node:path';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import {
@@ -69,10 +70,6 @@ export interface Patterns {
   patterns: Pattern[];
   /** One hash over every stored row, to compare two runs by. */
   fingerprint: string;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 function seconds(ms: number): string {

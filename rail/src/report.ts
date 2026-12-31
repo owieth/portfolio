@@ -12,6 +12,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { FeedRecord } from './fetch/record.ts';
+import { plural } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import { renderReport } from './report/render.ts';
@@ -22,10 +23,6 @@ export const REPORT_MD = 'REPORT.md';
 export interface ReportOptions {
   /** Where the file goes. The top of `rail/` unless a test says otherwise. */
   dir?: string;
-}
-
-function plural(value: number, noun: string): string {
-  return `${value.toLocaleString('en-US')} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 /** The part of the feed's provenance the report names itself by. */

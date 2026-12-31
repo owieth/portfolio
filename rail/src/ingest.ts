@@ -44,6 +44,7 @@ import type {
   TotalsRow,
 } from './ingest/queries.ts';
 import type { IngestOptions } from './ingest/options.ts';
+import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
@@ -57,10 +58,6 @@ export interface Ingest {
   trips: number;
   /** True when the stored table already answered for the CSV and was left alone. */
   skipped: boolean;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 function size(bytes: number): string {

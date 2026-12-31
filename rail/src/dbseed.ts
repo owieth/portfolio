@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { renderSeed } from './dbseed/sql.ts';
 import { parseCsv } from './diff/csv.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
@@ -59,7 +60,7 @@ export async function writeSeed(
   await writeFile(out, seeded.sql, 'utf8');
 
   log(
-    `wrote ${seeded.lines.toLocaleString('en-US')} lines and ${seeded.stops.toLocaleString('en-US')} line stops to ${out}`,
+    `wrote ${count(seeded.lines)} lines and ${count(seeded.stops)} line stops to ${out}`,
   );
 
   return seeded;

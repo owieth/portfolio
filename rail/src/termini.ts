@@ -29,6 +29,7 @@ import { join } from 'node:path';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count, plural } from './log.ts';
 import type { Log } from './log.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
@@ -70,14 +71,6 @@ export interface Termini {
 }
 
 type FeedLine = Extract<MatchedLine, { source: 'feed' }>;
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
 
 function same(a: Terminus, b: Terminus): boolean {
   return a.didok === b.didok && a.name === b.name;

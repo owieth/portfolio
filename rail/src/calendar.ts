@@ -38,6 +38,7 @@ import { referenceWeek } from './calendar/week.ts';
 import type { DateRange } from './calendar/week.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
@@ -48,10 +49,6 @@ export interface Calendar {
   referenceWeek: DateRange;
   /** Rows in `store.service_days`. */
   serviceDays: number;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 function seconds(ms: number): string {

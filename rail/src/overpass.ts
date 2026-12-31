@@ -24,6 +24,7 @@ import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
 import { downloadArchive } from './fetch/archive.ts';
+import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { OSM_ATTRIBUTION } from './overpass/attribution.ts';
 import type { Attribution } from './overpass/attribution.ts';
@@ -126,10 +127,6 @@ function here(path: string): string {
 
 function megabytes(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
 }
 
 /**

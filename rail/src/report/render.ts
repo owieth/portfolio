@@ -19,6 +19,7 @@
  */
 
 import type { Tally as RouteTally } from '../allowlist.ts';
+import { plural } from '../log.ts';
 import { table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import type { UnmatchedReason, Unmatched } from '../match.ts';
@@ -69,14 +70,6 @@ const REASONS: readonly { reason: UnmatchedReason; says: string }[] = [
     says: 'its relations went to lines with a stronger claim',
   },
 ];
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
 
 function code(value: string): string {
   return `\`${value}\``;

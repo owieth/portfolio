@@ -36,6 +36,7 @@
 import { createHash } from 'node:crypto';
 
 import type { LatLon } from '../../src/lib/geo/ch.ts';
+import { count, plural } from './log.ts';
 import type { Log } from './log.ts';
 import { metres, metresToLines } from './match/geo.ts';
 import { linemerge } from './match/linemerge.ts';
@@ -206,14 +207,6 @@ interface Claim {
 interface Holder {
   id: string;
   ref: string | null;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 function sample(ids: readonly string[]): string {

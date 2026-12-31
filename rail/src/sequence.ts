@@ -22,6 +22,7 @@
 
 import { createHash } from 'node:crypto';
 
+import { count, plural } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Pattern } from './patterns.ts';
@@ -62,14 +63,6 @@ export interface SequenceInput {
   patterns: readonly Pattern[];
   /** For their coordinates, which place a detour the patterns leave ambiguous. */
   stations: readonly Station[];
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 function sample(ids: readonly string[]): string {
