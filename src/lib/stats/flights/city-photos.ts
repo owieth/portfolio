@@ -93,10 +93,10 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   RHO: {
     src: '/flights/cities/rho.webp',
     creator: 'Ввласенко',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Pier_at_Lindos._Rhodes,_Greece.jpg',
+      'https://commons.wikimedia.org/wiki/File:Boat_trip_to_Stegna._Rhodes,_Greece.jpg',
   },
   AMS: {
     src: '/flights/cities/ams.webp',
