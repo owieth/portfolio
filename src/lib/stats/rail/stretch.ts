@@ -610,7 +610,8 @@ const skip = (ridden: Ridden, reason: string) =>
  * warning naming the leg. The rides still count towards the line's share.
  *
  * A Didok number listed twice on a line places the first stop to list it, the
- * same one `toCoverage` walks from.
+ * same one `toCoverage` walks from. A station the line no longer calls at is
+ * placed after another line's, and only the line's own geometry can reach it.
  */
 export function rideStretches(
   coverage: RailRideCoverage[],
@@ -725,8 +726,10 @@ export function rideStretches(
       crossingTo(line.id, ridden.toDidok);
     const fromDidok = swissStop(line.id, ridden.fromDidok);
     const toDidok = swissStop(line.id, ridden.toDidok);
-    const from = positions.get(`${line.id} ${fromDidok}`);
-    const to = positions.get(`${line.id} ${toDidok}`);
+    const positionOf = (didok: string) =>
+      positions.get(`${line.id} ${didok}`) ?? stations.get(didok);
+    const from = positionOf(fromDidok);
+    const to = positionOf(toDidok);
 
     if (!from || !to) {
       const unplaced = [!from && fromDidok, !to && toDidok]

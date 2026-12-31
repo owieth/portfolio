@@ -203,6 +203,10 @@ const skip = (ride: RailRide, reason: string) =>
  * ride between two stops no train connects, which only a block that shares no
  * stop with its line can cause.
  *
+ * A stop that is not on the line but is on another one is a station the line
+ * has since stopped calling at. That ride was real, so it is kept and counted,
+ * and covers no stops: the line's new sequence cannot say where it ran.
+ *
  * A ride to a station abroad (see `./abroad`) covers the Swiss stops up to
  * the border it crossed.
  *
@@ -223,6 +227,7 @@ export function toCoverage(
     else stopsByLine.set(stop.lineId, [stop]);
   }
 
+  const stations = new Set(stops.map(({ didok }) => didok));
   const graphs = new Map<string, LineGraph>();
   const graphOf = (lineId: string): LineGraph => {
     const cached = graphs.get(lineId);
@@ -263,13 +268,18 @@ export function toCoverage(
 
     if (from === undefined || to === undefined) {
       const unknown = [
-        from === undefined && String(ride.fromDidok),
-        to === undefined && String(ride.toDidok),
-      ]
-        .filter(Boolean)
-        .join(', ');
+        ...(from === undefined ? [ride.fromDidok] : []),
+        ...(to === undefined ? [ride.toDidok] : []),
+      ];
+      const reason = `${unknown.join(', ')} is not on ${line.id}`;
 
-      skip(ride, `${unknown} is not on ${line.id}`);
+      if (unknown.every((didok) => didok !== null && stations.has(didok))) {
+        warnOf(ride, 'counting no stops for', reason);
+        coverage.push({ ride, line, sequences: [] });
+      } else {
+        skip(ride, reason);
+      }
+
       continue;
     }
 
@@ -456,18 +466,23 @@ export function lineRidership(
  * totals skipped is not in the log either.
  *
  * A Didok number listed twice on a line names the first stop to list it, the
- * same one `toCoverage` walks from.
+ * same one `toCoverage` walks from. A station the line no longer calls at is
+ * named after the first line that does.
  */
 export function rideLog(
   coverage: RailRideCoverage[],
   stops: RailStop[],
 ): RailRideLogEntry[] {
   const names = new Map<string, string>();
+  const stations = new Map<string, string>();
 
   for (const { lineId, didok, stopName } of stops) {
+    if (didok === null) continue;
+
     const key = `${lineId} ${didok}`;
 
-    if (didok !== null && !names.has(key)) names.set(key, stopName);
+    if (!names.has(key)) names.set(key, stopName);
+    if (!stations.has(didok)) stations.set(didok, stopName);
   }
 
   const nameOf = (lineId: string, didok: string | null) =>
@@ -475,6 +490,7 @@ export function rideLog(
       ? null
       : (names.get(`${lineId} ${didok}`) ??
         crossingTo(lineId, didok)?.station.name ??
+        stations.get(didok) ??
         didok);
 
   return coverage.map(({ ride, line }) => ({

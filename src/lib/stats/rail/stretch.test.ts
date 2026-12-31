@@ -395,6 +395,33 @@ describe('rideStretches', () => {
     );
   });
 
+  it('draws to a station the line no longer calls at, off its own track', () => {
+    const [stretch] = rideStretches(
+      [covered('8500001', '8500098')],
+      [...S1_STOPS, stop('test:S2', 1, '8500098', at(7.03))],
+      GEOMETRY,
+    );
+
+    expect(stretch?.properties.id).toBe(S1.id);
+    expect(stretch?.geometry.coordinates.flat()).toContainEqual([7.03, 47]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('skips a station the line no longer calls at when its track misses it', () => {
+    const elsewhere = stop('test:S2', 1, '8500098', at(7.5));
+
+    expect(
+      rideStretches(
+        [covered('8500001', '8500098')],
+        [...S1_STOPS, elsewhere],
+        GEOMETRY,
+      ),
+    ).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/the to stop is \d+ m off the line$/),
+    );
+  });
+
   it('skips a ride on a line with no geometry, with a warning', () => {
     expect(
       rideStretches([covered('8500001', '8500002')], S1_STOPS, new Map()),

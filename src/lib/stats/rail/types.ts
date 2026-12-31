@@ -84,7 +84,10 @@ export interface RailRide {
 export interface RailRideCoverage {
   ride: RailRide;
   line: RailLine;
-  /** Ascending and distinct, whichever way the ride ran. */
+  /**
+   * Ascending and distinct, whichever way the ride ran. Empty when the line no
+   * longer calls at a station the ride used.
+   */
   sequences: number[];
 }
 
@@ -106,7 +109,7 @@ export interface RailLineProgress {
   covered: number;
   /** `covered / stops`, from 0 to 1. A line with no stops is 0. */
   share: number;
-  /** Any ride at all, even one that covered a single stop. */
+  /** Any ride at all, even one that covered no stop the line still has. */
   touched: boolean;
   /** Every stop covered. Never true of a line with no stops. */
   complete: boolean;
