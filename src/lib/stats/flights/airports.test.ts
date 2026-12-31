@@ -16,17 +16,17 @@ describe('AIRPORTS', () => {
     }
   });
 
-  it('holds the fifteen airports the log flies between', () => {
-    expect(ENTRIES).toHaveLength(15);
+  it('holds the sixteen airports the log flies between', () => {
+    expect(ENTRIES).toHaveLength(16);
   });
 
-  it('spans thirteen countries, not fifteen', () => {
+  it('spans fourteen countries, not sixteen', () => {
     // The gap is the whole reason `flightTotals` counts distinct countries
     // rather than airports: ZRH and GVA are both Switzerland, BOS and JFK are
     // both the United States.
     const countries = new Set(ENTRIES.map(([, entry]) => entry.country));
 
-    expect(countries.size).toBe(13);
+    expect(countries.size).toBe(14);
   });
 
   it('gives every entry a well-formed alpha-2 country code', () => {
@@ -44,10 +44,10 @@ describe('AIRPORTS', () => {
     }
   });
 
-  it('spans the same thirteen countries by code as by name', () => {
+  it('spans the same fourteen countries by code as by name', () => {
     const codes = new Set(ENTRIES.map(([, entry]) => entry.countryCode));
 
-    expect(codes.size).toBe(13);
+    expect(codes.size).toBe(14);
   });
 
   it('puts EuroAirport in France', () => {

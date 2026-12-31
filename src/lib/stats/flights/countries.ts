@@ -31,6 +31,7 @@ export const COUNTRIES = {
   DE: { code: 'DE', name: 'Germany' },
   SE: { code: 'SE', name: 'Sweden' },
   DK: { code: 'DK', name: 'Denmark' },
+  PL: { code: 'PL', name: 'Poland' },
 } as const satisfies Record<string, Country>;
 
 export type CountryCode = keyof typeof COUNTRIES;

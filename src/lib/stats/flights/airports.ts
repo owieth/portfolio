@@ -164,6 +164,15 @@ export const AIRPORTS = {
     lat: 55.6179,
     lon: 12.656,
   },
+  KRK: {
+    iata: 'KRK',
+    name: 'Krakow John Paul II',
+    city: 'Krakow',
+    country: 'Poland',
+    countryCode: 'PL',
+    lat: 50.0777,
+    lon: 19.7848,
+  },
 } as const satisfies Record<string, Airport>;
 
 export type AirportCode = keyof typeof AIRPORTS;
