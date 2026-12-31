@@ -15,12 +15,12 @@
  * operator's slug, the same as `byOperator` files the feed's funiculars under.
  */
 
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { isInChBbox } from '../../../src/lib/geo/ch.ts';
 import { CATEGORIES } from '../allowlist/categories.ts';
 import type { Category } from '../allowlist/categories.ts';
+import { isNonEmptyString, isRecord, loadJson } from '../json.ts';
 import { DATA_DIR } from '../paths.ts';
 import { SWISS_COUNTRY } from '../stations/switzerland.ts';
 
@@ -61,14 +61,6 @@ const STOP_KEYS = new Set(['didok', 'name', 'lat', 'lon']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Za-z0-9._:-]+$/;
 
 const DIDOK = new RegExp(`^${SWISS_COUNTRY}\\d{5}$`);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '';
-}
 
 function isCategory(value: unknown): value is Category {
   return typeof value === 'string' && Object.hasOwn(CATEGORIES, value);
@@ -194,18 +186,8 @@ export function parseFunicularSeed(json: unknown, source: string): SeedLine[] {
   return json.funiculars as SeedLine[];
 }
 
-export async function loadFunicularSeed(
+export function loadFunicularSeed(
   path: string = FUNICULARS_FILE,
 ): Promise<SeedLine[]> {
-  const text = await readFile(path, 'utf8');
-
-  let json: unknown;
-
-  try {
-    json = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`${path} is not valid JSON`, { cause: error });
-  }
-
-  return parseFunicularSeed(json, path);
+  return loadJson(path, parseFunicularSeed);
 }

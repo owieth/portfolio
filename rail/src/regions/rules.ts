@@ -21,11 +21,11 @@
  * routes no rule placed stays a list of routes someone should look at.
  */
 
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CATEGORIES } from '../allowlist/categories.ts';
 import type { Category } from '../allowlist/categories.ts';
+import { isNonEmptyString, isRecord, loadJson } from '../json.ts';
 import { DATA_DIR } from '../paths.ts';
 
 export const RULES_FILE = join(DATA_DIR, 'regions.json');
@@ -86,14 +86,6 @@ const RULE_KEYS = new Set([
   'serves',
   'note',
 ]);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '';
-}
 
 function nonEmptyList(
   rule: Record<string, unknown>,
@@ -255,18 +247,8 @@ export function parseRules(json: unknown, source: string): Rules {
   return json as unknown as Rules;
 }
 
-export async function loadRules(path: string = RULES_FILE): Promise<Rules> {
-  const text = await readFile(path, 'utf8');
-
-  let json: unknown;
-
-  try {
-    json = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`${path} is not valid JSON`, { cause: error });
-  }
-
-  return parseRules(json, path);
+export function loadRules(path: string = RULES_FILE): Promise<Rules> {
+  return loadJson(path, parseRules);
 }
 
 /** The first rule whose every predicate holds, or `null`. */
