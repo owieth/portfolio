@@ -28,7 +28,6 @@ import {
 } from '@/lib/stats/flights/stats';
 import type { FlightLeg } from '@/lib/stats/flights/types';
 import { formatShare, formatTermini } from '@/lib/stats/rail/format';
-import { loadRailGeometry } from '@/lib/stats/rail/geometry';
 import { toLogTable } from '@/lib/stats/rail/log';
 import { mapLines } from '@/lib/stats/rail/map';
 import { loadRail } from '@/lib/stats/rail/query';
@@ -42,9 +41,8 @@ import {
   stationsVisited,
   toCoverage,
 } from '@/lib/stats/rail/stats';
-import { rideStretches, wholeLineIds } from '@/lib/stats/rail/stretch';
+import { wholeLineIds } from '@/lib/stats/rail/stretch';
 import type { RailLine, RailRide, RailStop } from '@/lib/stats/rail/types';
-import type { Position } from 'geojson';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -122,17 +120,14 @@ const Rail = ({
   lines,
   stops,
   rides,
-  geometry,
 }: {
   lines: RailLine[];
   stops: RailStop[];
   rides: RailRide[];
-  geometry: ReadonlyMap<string, Position[][]>;
 }) => {
   const coverage = toCoverage(lines, stops, rides);
   const progress = lineProgress(lines, stops, coverage);
   const stations = stationsVisited(stops, coverage);
-  const stretches = rideStretches(coverage, stops, geometry);
   const wholeIds = wholeLineIds(coverage);
   const categories = categoryProgress(progress);
   const totals = railTotals(progress, stations);
@@ -159,7 +154,6 @@ const Rail = ({
           lines={mapLines(progress)}
           stations={stations}
           wholeIds={wholeIds}
-          stretches={stretches}
         />
         <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
           <Stat
@@ -428,11 +422,7 @@ const Flights = ({ legs }: { legs: FlightLeg[] }) => {
 };
 
 export default async function StatsPage() {
-  const [{ flights }, rail, railGeometry] = await Promise.all([
-    loadFlights(),
-    loadRail(),
-    loadRailGeometry(),
-  ]);
+  const [{ flights }, rail] = await Promise.all([loadFlights(), loadRail()]);
   const legs = toLegs(flights);
 
   return (
@@ -462,7 +452,6 @@ export default async function StatsPage() {
         <Rail
           {...currentNetwork(rail.lines, rail.stops, rail.rides)}
           rides={rail.rides}
-          geometry={railGeometry}
         />
       ) : (
         <Section title="Rail">
