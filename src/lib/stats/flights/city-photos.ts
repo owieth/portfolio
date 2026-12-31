@@ -116,11 +116,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BER: {
     src: '/flights/cities/ber.webp',
-    creator: 'Thomas Wolf, www.foto-tw.de',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    creator: 'Anastasiya Lvova',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_morgens.jpg',
+      'https://commons.wikimedia.org/wiki/File:Rotes_Rathaus_und_Berliner_Fernsehturm.jpg',
   },
   ARN: {
     src: '/flights/cities/arn.webp',
