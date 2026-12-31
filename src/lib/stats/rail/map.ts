@@ -36,11 +36,12 @@ function detailOf({ touched, covered, stops }: RailLineProgress) {
 /**
  * The lines there is something to draw for, in the order a reader would look
  * one up. A line with no geometry is left out, since there is nothing on the
- * map to tap or to highlight; the page's tables still count it.
+ * map to tap or to highlight; the page's tables still count it. So is a line
+ * gone from the timetable, whose feature left `lines.geojson` with it.
  */
 export function mapLines(progress: RailLineProgress[]): RailMapLine[] {
   return progress
-    .filter(({ line }) => line.hasGeometry)
+    .filter(({ line }) => line.hasGeometry && line.missingSince === null)
     .map(entry => ({
       id: entry.line.id,
       name: `${entry.line.displayName} · ${formatTermini(entry.line)}`,

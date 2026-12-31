@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   categoryProgress,
+  currentNetwork,
   lineProgress,
   lineRidership,
   railTotals,
@@ -119,6 +120,52 @@ afterEach(() => {
   warn.mockRestore();
 });
 
+describe('currentNetwork', () => {
+  const GONE = { ...line('test:S9', 'S'), missingSince: '2026-12-31' };
+  const goneStop = (sequence: number, didok: string, missingSince: string) => ({
+    ...stop(GONE.id, sequence, didok),
+    missingSince,
+  });
+  const GONE_STOPS = [
+    goneStop(1, '8500001', '2026-12-31'),
+    goneStop(2, '8500002', '2026-12-31'),
+  ];
+
+  it('leaves out a gone line nobody rode, and its stops', () => {
+    expect(
+      currentNetwork([...LINES, GONE], [...STOPS, ...GONE_STOPS], []),
+    ).toEqual({ lines: LINES, stops: STOPS });
+  });
+
+  it('keeps a gone line that was ridden, with the stops it had', () => {
+    const rides = [ride(GONE.id, '8500001', '8500002')];
+    const network = currentNetwork([GONE], GONE_STOPS, rides);
+
+    expect(network).toEqual({ lines: [GONE], stops: GONE_STOPS });
+    expect(
+      toCoverage(network.lines, network.stops, rides).map(
+        ({ sequences }) => sequences,
+      ),
+    ).toEqual([[1, 2]]);
+  });
+
+  it('leaves out the stops a line that still runs has lost', () => {
+    const lost = { ...stop(IR1.id, 4, '8500021'), missingSince: '2026-12-31' };
+
+    expect(
+      currentNetwork(LINES, [...STOPS, lost], [ride(IR1.id)]).stops,
+    ).toEqual(STOPS);
+  });
+
+  it('leaves out the stops a gone line had lost before it went', () => {
+    const lost = goneStop(3, '8500003', '2025-12-20');
+
+    expect(
+      currentNetwork([GONE], [...GONE_STOPS, lost], [ride(GONE.id)]).stops,
+    ).toEqual(GONE_STOPS);
+  });
+});
+
 describe('toCoverage', () => {
   it('covers every stop of a whole-line ride, branches and all', () => {
     expect(sequencesOf([ride(S1.id)])).toEqual([
@@ -184,12 +231,25 @@ describe('toCoverage', () => {
     );
   });
 
-  it('skips a ride from a stop that is not on its line, with a warning', () => {
-    const offLine = ride(S1.id, '8500001', '8500020');
+  it('skips a ride from a stop no line has, with a warning', () => {
+    const offLine = ride(S1.id, '8500001', '8500099');
 
     expect(sequencesOf([offLine])).toEqual([]);
     expect(warn).toHaveBeenCalledWith(
-      `[stats/rail] skipping ride ${offLine.id} on 2026-09-24: 8500020 is not on test:S1`,
+      `[stats/rail] skipping ride ${offLine.id} on 2026-09-24: 8500099 is not on test:S1`,
+    );
+  });
+
+  it('keeps a ride to a station only other lines call at, covering nothing', () => {
+    const offLine = ride(S1.id, '8500001', '8500020');
+
+    expect(sequencesOf([offLine])).toEqual([[]]);
+    expect(progressFor([offLine], S1.id)).toMatchObject({
+      covered: 0,
+      touched: true,
+    });
+    expect(warn).toHaveBeenCalledWith(
+      `[stats/rail] counting no stops for ride ${offLine.id} on 2026-09-24: 8500020 is not on test:S1`,
     );
   });
 
@@ -361,7 +421,7 @@ describe('lineProgress', () => {
   });
 
   it('leaves out what a skipped ride would have covered', () => {
-    expect(progressFor([ride(S1.id, '8500001', '8500020')], S1.id)).toMatchObject(
+    expect(progressFor([ride(S1.id, '8500001', '8500099')], S1.id)).toMatchObject(
       { covered: 0, touched: false },
     );
   });
@@ -561,6 +621,12 @@ describe('rideLog', () => {
     const [entry] = rideLog(toCoverage(LINES, renamed, rides), renamed);
 
     expect(entry.from).toBe('On the IR1');
+  });
+
+  it('names a station the line no longer calls at after another line', () => {
+    const [entry] = logOf([ride(S1.id, '8500001', '8500020')]);
+
+    expect(entry).toMatchObject({ from: 'Stop 8500001', to: 'Stop 8500020' });
   });
 
   it('leaves out a skipped ride', () => {

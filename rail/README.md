@@ -914,6 +914,11 @@ its id, a stop by its line and its sequence number. It is a dry run unless
   reconcile first found it gone, and stays. Rides may already reference it. If
   it comes back, the date is cleared.
 
+`/stats` leaves out a flagged line nobody rode, and the flagged stops of a line
+that still runs. A flagged line with rides keeps counting, with the stops it had.
+A ride to a station its line no longer calls at counts as a ride and covers no
+stops.
+
 Nothing it runs removes a row, and a test reads its sources to keep it that way.
 
 `edited_fields` is kept by a trigger, not by whoever edits. Any update to a row,
