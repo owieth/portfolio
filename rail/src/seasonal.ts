@@ -21,14 +21,13 @@
  * store that the calendar step wrote beside `gtfs.zip`.
  */
 
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import type { DateRange } from './calendar/week.ts';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count, plural, sample, seconds } from './log.ts';
+import { count, hashRows, plural, sample, seconds } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { ManualLine } from './seed.ts';
@@ -108,10 +107,8 @@ export function weeksIn(range: DateRange): number {
 }
 
 function fingerprintOf(lines: readonly SeasonalFeedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.serviceDays,
@@ -119,11 +116,8 @@ function fingerprintOf(lines: readonly SeasonalFeedLine[]): string {
         line.seasonal ? 's' : 'y',
         line.tripsPerWeek,
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 async function readLineService(

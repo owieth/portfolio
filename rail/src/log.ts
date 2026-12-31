@@ -1,5 +1,6 @@
 /** What the steps share to say what they did. */
 
+import { createHash } from 'node:crypto';
 import { relative } from 'node:path';
 
 import { RAIL_DIR } from './paths.ts';
@@ -32,4 +33,15 @@ export function here(path: string): string {
 
 export function sample(names: readonly string[]): string {
   return `${names.slice(0, SHOWN).join(', ')}${names.length > SHOWN ? ', …' : ''}`;
+}
+
+/** One short hash over all rows, to compare two runs by one line of their logs. */
+export function hashRows(rows: readonly string[]): string {
+  const hash = createHash('sha256');
+
+  for (const row of rows) {
+    hash.update(`${row}\n`);
+  }
+
+  return hash.digest('hex').slice(0, 16);
 }

@@ -18,9 +18,7 @@
  * opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
-import { count, plural } from './log.ts';
+import { count, hashRows, plural } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Line } from './merge.ts';
@@ -173,16 +171,11 @@ function fallbacksOf(chosen: ReadonlyMap<string, Choice>): Fallback[] {
  * merge step's fingerprint.
  */
 function fingerprintOf(lines: readonly NamedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [line.id, line.name, line.nameSource, line.review.join(',')].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 export function nameLines(input: NamingInput, log: Log): Named {

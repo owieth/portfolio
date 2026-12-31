@@ -33,10 +33,8 @@
  * and opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
 import type { LatLon } from '../../src/lib/geo/ch.ts';
-import { count, plural, sample } from './log.ts';
+import { count, hashRows, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import { metres, metresToLines } from './match/geo.ts';
 import { linemerge } from './match/linemerge.ts';
@@ -681,10 +679,8 @@ function geometryOf(
 }
 
 function fingerprintOf(lines: readonly MatchedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       line.match === null
         ? `${line.id}|-`
         : [
@@ -694,11 +690,8 @@ function fingerprintOf(lines: readonly MatchedLine[]): string {
             line.match.relations.join(' '),
             line.geometry.coordinates.map(part => part.length).join(' '),
           ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 export function matchLines(input: MatchInput, log: Log): Matched {

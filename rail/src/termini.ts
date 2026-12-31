@@ -23,13 +23,12 @@
  * store that the ingest and calendar steps wrote beside `gtfs.zip`.
  */
 
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count, plural, sample } from './log.ts';
+import { count, hashRows, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
@@ -134,20 +133,15 @@ export function busiestEnd(rows: readonly TrueEndRow[]): TrueEndRow | null {
 }
 
 function fingerprintOf(lines: readonly TerminiLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [line.id, ...line.termini, ...line.trueTermini]
         .map(end =>
           typeof end === 'string' ? end : `${end.didok ?? ''}:${end.name}`,
         )
         .join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 function describe(line: TerminiLine): string {

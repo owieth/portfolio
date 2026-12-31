@@ -23,11 +23,9 @@
  * Pure: it takes what the regions and patterns steps returned, and opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
 import { lineNumber } from './allowlist/categories.ts';
 import type { Category } from './allowlist/categories.ts';
-import { count, plural } from './log.ts';
+import { count, hashRows, plural } from './log.ts';
 import type { Log } from './log.ts';
 import {
   compactNumber,
@@ -199,10 +197,8 @@ function suspectOf(id: string, members: readonly Member[]): Suspect | null {
  * patterns step's fingerprint.
  */
 function fingerprintOf(lines: readonly Line[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.category,
@@ -213,11 +209,8 @@ function fingerprintOf(lines: readonly Line[]): string {
         line.routeIds.join(','),
         line.stations.join(','),
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 function describePart(part: SuspectPart): string {

@@ -16,9 +16,7 @@
  * Pure: it takes the named lines and the parsed seed, and opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
-import { plural } from './log.ts';
+import { hashRows, plural } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { NamedLine } from './naming.ts';
@@ -79,10 +77,8 @@ function toLine(seed: SeedLine): ManualLine {
 }
 
 function fingerprintOf(lines: readonly ManualLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.category,
@@ -92,11 +88,8 @@ function fingerprintOf(lines: readonly ManualLine[]): string {
           .map(stop => `${stop.didok ?? ''}@${stop.lat},${stop.lon}`)
           .join(' '),
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 export function seedLines(

@@ -20,9 +20,7 @@
  * nothing.
  */
 
-import { createHash } from 'node:crypto';
-
-import { count, plural, sample } from './log.ts';
+import { count, hashRows, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Pattern } from './patterns.ts';
@@ -91,10 +89,8 @@ function assertComplete(
  * each log — the same arrangement as the merge and naming fingerprints.
  */
 function fingerprintOf(lines: readonly SequencedFeedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.sequence
@@ -107,11 +103,8 @@ function fingerprintOf(lines: readonly SequencedFeedLine[]): string {
           )
           .join(' '),
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 function positionsOf(stations: readonly Station[]): Map<string, Position> {
