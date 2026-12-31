@@ -133,6 +133,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('91f85d9b-071d-50aa-a4be-408744ced3a6', 's-bahn-bern:S6', '2019-05-11', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('aa5f304a-7e97-5c44-8eb1-6cffa102c939', 'arc-jurassien:S37', '2019-06-15', '8504300', '8504470'), -- placeholder date, neither the year nor the day is known
   ('e2ffca14-70bd-513f-9f47-f2dab470a9f5', 's-bahn-zuerich:S9', '2019-07-20', '8503000', '8518924'), -- placeholder date, neither the year nor the day is known
+  ('8406e438-0ae1-57e2-bcd8-ffdb264b2349', 's-bahn-zuerich:S9', '2019-07-20', '8518924', '8503000'), -- placeholder date, neither the year nor the day is known
   ('5ff5459a-643f-58d7-90bc-4116e4119d5c', 's-bahn-aargau:S14', '2019-08-03', '8502113', '8502165'), -- placeholder date, the day is not known
   ('078e08fc-dc50-5485-a116-9ade40875075', 'fernverkehr:IC8', '2019-09-14', '8507000', '8501609'),
   ('0bcb2d60-ea84-516b-86c6-f0fed9f3d5ec', 'matterhorn-gotthard-bahn-fo:R43', '2019-09-14', '8515296', '8501672'),
