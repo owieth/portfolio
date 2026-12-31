@@ -2,6 +2,7 @@
 
 import { track } from '@/lib/analytics/track';
 import { handledMarker, linkFields } from '@/lib/analytics/links';
+import { usePrefetchOnIntent } from '@/lib/usePrefetchOnIntent';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type MouseEvent, type ReactNode } from 'react';
@@ -22,6 +23,7 @@ const NavItem = ({
   children: ReactNode;
 }) => {
   const pathname = usePathname();
+  const prefetchProps = usePrefetchOnIntent(href);
   // A prefix match so /projects/wo-haere keeps Projects highlighted; '/' would
   // otherwise prefix-match everything, so it stays exact.
   const isActive = href === '/' ? pathname === href : pathname.startsWith(href);
@@ -74,6 +76,7 @@ const NavItem = ({
         href={href}
         className={styles.link({ isActive })}
         onClick={handleClick}
+        {...prefetchProps}
         {...handledMarker}
       >
         {children}
