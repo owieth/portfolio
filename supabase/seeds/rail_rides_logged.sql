@@ -73,6 +73,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('66a5d510-dd33-529a-bbe0-69688ea452f4', 's-bahn-bern:RE7', '2018-05-15', '8508208', '8507000'), -- placeholder date, the day is not known
   ('da03477f-1309-54e4-9d30-4b2f861511c0', 'fernverkehr:IR65', '2018-06-01', '8507000', '8504300'),
   ('256ab333-446e-56e2-9078-58aa0dc94843', 'arc-jurassien:R13', '2018-06-01', '8504300', '8504205'),
+  ('459821e4-c474-5d63-baf4-476427939e29', 'arc-jurassien:S37', '2018-06-16', '8504300', '8504470'), -- placeholder date, neither the year nor the day is known
   ('9692ee4d-cd95-5024-a9e4-765a8d66da12', 's-bahn-bern:RE1', '2018-07-07', '8507000', '8501609'), -- placeholder date, the day is not known
   ('4154a388-0fe1-526e-90df-b4602c82d384', 'fernverkehr:IC1', '2018-07-14', '8507000', '8503000'), -- placeholder date, the day is not known
   ('ba0f471a-b034-557f-93ab-aadfc797b8e5', 'fernverkehr:IC2', '2018-07-14', '8503000', '8505300'), -- placeholder date, the day is not known
@@ -116,6 +117,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('69e263ce-d064-5fba-8e87-c8b2c81c1074', 'fernverkehr:IR35', '2018-11-12', '8502119', '8507000'),
   ('ffe9c422-9cac-529e-89ee-5d466d4b1f66', 's-bahn-bern:RE5', '2019-03-02', '8507000', '8500207'), -- placeholder date, the day is not known
   ('7e4f8fb2-1c78-5db0-a6c6-df9ef076d496', 's-bahn-bern:RE5', '2019-03-02', '8500207', '8507000'), -- placeholder date, the day is not known
+  ('aa5f304a-7e97-5c44-8eb1-6cffa102c939', 'arc-jurassien:S37', '2019-06-15', '8504300', '8504470'), -- placeholder date, neither the year nor the day is known
   ('5ff5459a-643f-58d7-90bc-4116e4119d5c', 's-bahn-aargau:S14', '2019-08-03', '8502113', '8502165'), -- placeholder date, the day is not known
   ('078e08fc-dc50-5485-a116-9ade40875075', 'fernverkehr:IC8', '2019-09-14', '8507000', '8501609'),
   ('0bcb2d60-ea84-516b-86c6-f0fed9f3d5ec', 'matterhorn-gotthard-bahn-fo:R43', '2019-09-14', '8515296', '8501672'),
