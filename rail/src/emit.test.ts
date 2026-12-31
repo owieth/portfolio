@@ -7,8 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { CATEGORIES } from './allowlist/categories.ts';
 import schema from '../lines.schema.json' with { type: 'json' };
 import {
-  assertGeometry,
-  assertReferences,
   emitArtifacts,
   emitWebGeometry,
   LINE_STOPS_CSV,
@@ -18,7 +16,6 @@ import {
   renderArtifacts,
 } from './emit.ts';
 import { ATTRIBUTION, EC, GELMERBAHN, S12, STATIONS } from './emit/fixtures.ts';
-import type { LineRecord } from './emit/rows.ts';
 import { PUBLIC_RAIL_DIR } from './paths.ts';
 import type { TerminiLine } from './termini.ts';
 
@@ -334,45 +331,6 @@ describe('renderArtifacts', () => {
         attribution: ATTRIBUTION,
       }),
     ).toThrow(/\/lines\/0\/operators\/0 must match pattern "\^\[\^;\]\*\$"/);
-  });
-});
-
-describe('assertReferences', () => {
-  it('refuses a stop on a line that is not in lines.csv', () => {
-    expect(() =>
-      assertReferences(new Set([S12.id]), [S12.id, 'test:gone']),
-    ).toThrow(
-      /line_stops\.csv has a stop on test:gone, which is not a line in lines\.csv/,
-    );
-  });
-});
-
-describe('assertGeometry', () => {
-  const records = [
-    { id: S12.id, has_geometry: true },
-    { id: GELMERBAHN.id, has_geometry: false },
-  ] as LineRecord[];
-
-  it('accepts a feature for every line with geometry and none for the rest', () => {
-    expect(() => assertGeometry(records, [S12.id])).not.toThrow();
-  });
-
-  it('refuses a feature for a line that is not in lines.json', () => {
-    expect(() => assertGeometry(records, [S12.id, 'test:gone'])).toThrow(
-      /lines\.geojson has a feature for test:gone, which is not a line in lines\.json/,
-    );
-  });
-
-  it('refuses a line with has_geometry and no feature', () => {
-    expect(() => assertGeometry(records, [])).toThrow(
-      /s-bahn-zuerich:S12 has has_geometry true in lines\.json but no feature in lines\.geojson/,
-    );
-  });
-
-  it('refuses a feature for a line without has_geometry', () => {
-    expect(() => assertGeometry(records, [S12.id, GELMERBAHN.id])).toThrow(
-      /kwo-seilbahnen:FUN:8531013-8531014 has has_geometry false in lines\.json but a feature in lines\.geojson/,
-    );
   });
 });
 

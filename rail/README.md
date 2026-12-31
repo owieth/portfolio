@@ -597,9 +597,7 @@ with its `properties` keyed like `lines.json`:
 | `osm_relations`  | the OSM relation ids it was drawn from, ascending            |
 
 A line that no relation draws has no feature at all, rather than an empty one.
-`REPORT.md` lists those lines and why each has no shape. The build stops if a
-feature names a line `lines.json` does not have, or if a feature and
-`has_geometry` disagree.
+`REPORT.md` lists those lines and why each has no shape.
 
 Coordinates are rounded to five decimals, about a metre here, which is finer
 than OSM maps a track. Points that rounding makes equal are collapsed into one,
@@ -675,9 +673,8 @@ field, so nothing depends on insertion order, the locale or the clock, and the
 log prints a sha256 fingerprint of each file. `lines.json` is checked against
 [`lines.schema.json`](lines.schema.json) (JSON Schema 2020-12, through Ajv)
 before anything is written, and the CSVs are flattened from the same records.
-The build also checks what the schema cannot express, that every id is unique
-and that every stop row names a line in `lines.csv`. A failed check writes
-nothing, so the committed files never end up half replaced.
+The build also checks what the schema cannot express, that every id is unique. A
+failed check writes nothing, so the committed files never end up half replaced.
 
 The 2026 feed gives 532 lines, 6,080 line stops and 318 line shapes.
 

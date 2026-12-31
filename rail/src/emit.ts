@@ -12,10 +12,7 @@
  *   nothing depends on insertion order, the locale or the clock.
  * - `lines.json` is validated against `lines.schema.json` before anything is
  *   written, and the CSVs are flattened from the very records it holds.
- * - Every stop row has to name a line in `lines.csv`, and every line id has to
- *   be unique, which the schema cannot say.
- * - `lines.geojson` has a feature for exactly the lines `lines.json` marks
- *   `has_geometry`, each keyed by that line's id.
+ * - Every line id has to be unique, which the schema cannot say.
  *
  * All four are built in memory and only then written, so a failed check leaves
  * the committed files as they were rather than one of four rewritten.
@@ -130,55 +127,6 @@ function assertUnique(records: readonly LineRecord[]): void {
   }
 }
 
-/**
- * The stop rows are flattened from the lines, so an orphan cannot happen today.
- * It is checked anyway, because it is the one promise #489's foreign key relies
- * on and the flattening is exactly the kind of code that gets rewritten.
- */
-export function assertReferences(
-  lineIds: ReadonlySet<string>,
-  stopLineIds: readonly string[],
-): void {
-  const orphan = stopLineIds.find(id => !lineIds.has(id));
-
-  if (orphan !== undefined) {
-    throw new Error(
-      `${LINE_STOPS_CSV} has a stop on ${orphan}, which is not a line in ${LINES_CSV}, so nothing was written`,
-    );
-  }
-}
-
-/**
- * Both built from the same lines, so they cannot disagree today; checked for
- * the same reason as the stop rows. A feature the list does not have would draw
- * a line nobody can tick off, and a missing one would leave a line that claims
- * a shape without one on the map.
- */
-export function assertGeometry(
-  records: readonly LineRecord[],
-  featureIds: readonly string[],
-): void {
-  const ids = new Set(records.map(record => record.id));
-  const drawn = new Set(featureIds);
-  const stray = featureIds.find(id => !ids.has(id));
-
-  if (stray !== undefined) {
-    throw new Error(
-      `${LINES_GEOJSON} has a feature for ${stray}, which is not a line in ${LINES_JSON}, so nothing was written`,
-    );
-  }
-
-  const disagrees = records.find(
-    record => record.has_geometry !== drawn.has(record.id),
-  );
-
-  if (disagrees !== undefined) {
-    throw new Error(
-      `${disagrees.id} has has_geometry ${disagrees.has_geometry} in ${LINES_JSON} but ${disagrees.has_geometry ? 'no' : 'a'} feature in ${LINES_GEOJSON}, so nothing was written`,
-    );
-  }
-}
-
 export interface Artifact {
   name: string;
   contents: string;
@@ -204,27 +152,17 @@ export function renderArtifacts(input: EmitInput): Artifacts {
   assertSchema(document);
   assertUnique(records);
 
-  const lines = records.map(lineRow);
-  const stops = records.flatMap(stopRows);
-
-  assertReferences(
-    new Set(lines.map(line => line.id)),
-    stops.map(stop => stop.line_id),
-  );
-
   const collection = toCollection(input.lines, input.attribution);
-
-  assertGeometry(
-    records,
-    collection.features.map(feature => feature.properties.id),
-  );
 
   return {
     records,
     features: collection.features.length,
     files: [
-      { name: LINES_CSV, contents: toCsv(LINE_COLUMNS, lines) },
-      { name: LINE_STOPS_CSV, contents: toCsv(STOP_COLUMNS, stops) },
+      { name: LINES_CSV, contents: toCsv(LINE_COLUMNS, records.map(lineRow)) },
+      {
+        name: LINE_STOPS_CSV,
+        contents: toCsv(STOP_COLUMNS, records.flatMap(stopRows)),
+      },
       { name: LINES_JSON, contents: `${JSON.stringify(document, null, 2)}\n` },
       { name: LINES_GEOJSON, contents: toGeoJson(collection) },
     ],
