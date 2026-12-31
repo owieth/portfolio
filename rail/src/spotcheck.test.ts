@@ -73,15 +73,21 @@ const KNOWN: LineRecord[] = [
   }),
   line('tilo:S10', 'S10', 'S', ['Airolo', 'Chiasso']),
   line('s-bahn-st-gallen:S10', 'S10', 'S', ['Romanshorn', 'Wil SG']),
-  line('rigi-bahnen-ag:CC-81', 'CC 81', 'CC', ['Arth-Goldau RB', 'Rigi Kulm'], {
-    ...RIGI_OPERATOR,
-    stops: [ARTH_GOLDAU_RB, RIGI_KULM],
-  }),
-  line('rigi-bahnen-ag:CC-82', 'CC 82', 'CC', ['Rigi Kulm', 'Vitznau'], {
+  line(
+    'rigi-bahnen-ag:CC-R81',
+    'CC R81',
+    'CC',
+    ['Arth-Goldau RB', 'Rigi Kulm'],
+    {
+      ...RIGI_OPERATOR,
+      stops: [ARTH_GOLDAU_RB, RIGI_KULM],
+    },
+  ),
+  line('rigi-bahnen-ag:CC-R82', 'CC R82', 'CC', ['Rigi Kulm', 'Vitznau'], {
     ...RIGI_OPERATOR,
     stops: [RIGI_KULM, VITZNAU],
   }),
-  line('rigi-bahnen-ag:CC-88', 'CC 88', 'CC', ['Rigi Kulm', 'Vitznau'], {
+  line('rigi-bahnen-ag:CC-R88', 'CC R88', 'CC', ['Rigi Kulm', 'Vitznau'], {
     ...RIGI_OPERATOR,
     stops: [RIGI_KULM, VITZNAU],
   }),
@@ -180,12 +186,12 @@ describe('spotCheck', () => {
   });
 
   it('fails when the two Rigi lines fuse', () => {
-    const fused = changed('rigi-bahnen-ag:CC-81', {
+    const fused = changed('rigi-bahnen-ag:CC-R81', {
       stops: [ARTH_GOLDAU_RB, RIGI_KULM, VITZNAU],
     });
 
     expect(spotCheck(fused)).toEqual([
-      'Rigi rack railways: expected two lines, not one, and no other Rigi Bahnen line than rigi-bahnen-ag:CC-88, but rigi-bahnen-ag:CC-81 stops at both Vitznau and Arth-Goldau RB',
+      'Rigi rack railways: expected two lines, not one, and no other Rigi Bahnen line than rigi-bahnen-ag:CC-R88, but rigi-bahnen-ag:CC-R81 stops at both Vitznau and Arth-Goldau RB',
     ]);
   });
 
@@ -202,7 +208,7 @@ describe('spotCheck', () => {
     ];
 
     expect(spotCheck(extra)).toEqual([
-      'Rigi rack railways: expected two lines, not one, and no other Rigi Bahnen line than rigi-bahnen-ag:CC-88, but there is also rigi-bahnen-ag:CC-89',
+      'Rigi rack railways: expected two lines, not one, and no other Rigi Bahnen line than rigi-bahnen-ag:CC-R88, but there is also rigi-bahnen-ag:CC-89',
     ]);
   });
 

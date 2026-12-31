@@ -104,6 +104,7 @@ describe('readTrains', () => {
       ),
     );
     const names = new Map(STOPS.map(stop => [stop.didok, stop.stop_name]));
+    const calls = new Set(STOPS.map(stop => `${stop.line_id} ${stop.didok}`));
     const labels = new Map(
       [...NETWORK.values()].flat().map(line => [line.id, line.name]),
     );
@@ -111,7 +112,10 @@ describe('readTrains', () => {
       ...seed.matchAll(
         /^ {2}\('[^']+', '([^']+)', '[^']+', '(\d+)', '(\d+)'\)/gm,
       ),
-    ].filter(([, , from, to]) => names.has(from) && names.has(to));
+    ].filter(([, line, from, to]) =>
+      // Not a station abroad, nor one the line has stopped calling at since.
+      [from, to].every(didok => calls.has(`${line} ${didok}`)),
+    );
 
     expect(logged.length).toBeGreaterThan(470);
 
