@@ -52,11 +52,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   LHR: {
     src: '/flights/cities/lhr.webp',
-    creator: 'Diego Delso',
+    creator: 'Mike Peel, www.mikepeel.net',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Puente_de_la_Torre,_Londres,_Inglaterra,_2014-08-11,_DD_092.JPG',
+      'https://commons.wikimedia.org/wiki/File:At_London_2025_569_-_Westminster_Bridge_with_Palace_of_Westminster.jpg',
   },
   OSL: {
     src: '/flights/cities/osl.webp',
