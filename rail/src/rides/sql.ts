@@ -14,8 +14,15 @@
 
 import { createHash } from 'node:crypto';
 
-import type { Ride } from './plan.ts';
 import { currentLine } from './renumbered.ts';
+
+/** A row of `public.rail_rides`, less the id and the timestamp it defaults. */
+export interface Ride {
+  lineId: string;
+  riddenOn: string;
+  fromDidok: string;
+  toDidok: string;
+}
 
 /**
  * A v5-style UUID over a row's own identity. Not a real namespaced UUID — the

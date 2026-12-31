@@ -28,9 +28,10 @@ import { RAIL_DIR, RAW_DIR } from './paths.ts';
 import { classify } from './rides/commute.ts';
 import { parseIcs } from './rides/ics.ts';
 import { planRides } from './rides/plan.ts';
-import type { OfficeDay, Ride } from './rides/plan.ts';
+import type { OfficeDay } from './rides/plan.ts';
 import { currentLine } from './rides/renumbered.ts';
 import { renderRides } from './rides/sql.ts';
+import type { Ride } from './rides/sql.ts';
 
 /** Where `supabase/config.toml`'s `[db.seed]` looks for it. */
 export const RIDES_SQL = fileURLToPath(

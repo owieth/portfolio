@@ -24,18 +24,11 @@ import {
   spread,
 } from './commute.ts';
 import type { Leg, RouteKey } from './commute.ts';
+import type { Ride } from './sql.ts';
 
 export interface OfficeDay {
   date: string;
   destination: Destination;
-}
-
-/** A row of `public.rail_rides`, less the id and the timestamp it defaults. */
-export interface Ride {
-  lineId: string;
-  riddenOn: string;
-  fromDidok: string;
-  toDidok: string;
 }
 
 interface Slot {

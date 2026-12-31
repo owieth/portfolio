@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Ride } from './plan.ts';
 import { renderRides, rideId } from './sql.ts';
+import type { Ride } from './sql.ts';
 
 const RIDES: Ride[] = [
   {
