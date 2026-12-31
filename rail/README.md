@@ -702,10 +702,10 @@ A failure names the line and what was expected of it, `IC1: expected
 fernverkehr:IC1 from Genève-Aéroport to St. Gallen, but …`, and fails the build
 before anything is written.
 
-The Rigi check allows one line more than two: `CC 88`, the winter service from
+The Rigi check allows one line more than two: `CC R88`, the winter service from
 Vitznau to Rigi Kaltbad-First over the Vitznau line's own track, which the feed
 numbers separately. Any other Rigi Bahnen line fails it. The expectations are
-the 2026 feed's facts, not rules: when a December feed changes one for real, the
+the 2027 feed's facts, not rules: when a December feed changes one for real, the
 case is edited after reading the diff.
 
 ## Data sources
