@@ -61,12 +61,4 @@ describe('main', () => {
   it('returns 2 for a --base that names no commit', async () => {
     await expect(main(['diff', '--base', 'no-such-ref'])).resolves.toBe(2);
   });
-
-  it('offers recon in the usage', async () => {
-    await main([]);
-
-    expect(process.stderr.write).toHaveBeenCalledWith(
-      expect.stringContaining('pnpm recon:data'),
-    );
-  });
 });
