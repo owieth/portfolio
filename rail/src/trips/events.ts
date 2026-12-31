@@ -1,10 +1,8 @@
 /**
  * The events of the Trips calendar, as the plan reads them.
  *
- * Separate from `parseIcs`, which is narrow on purpose: it reads an export of
- * the whole personal calendar and never touches a description. This feed holds
- * trips and nothing else, so the notes are read too, because that is where a
- * day with several trains lists them.
+ * The feed holds trips and nothing else, so the notes are read too, because
+ * that is where a day with several trains lists them.
  */
 
 import { eventBlocks, property, unescape } from '../rides/ics.ts';
