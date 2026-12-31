@@ -138,10 +138,6 @@ export interface Matched {
   lines: MatchedLine[];
   /** Ordered by id. */
   unmatched: Unmatched[];
-  /** How many lines each rule matched. */
-  byRule: Record<Rule, number>;
-  /** Relations no line took, disused ones aside. */
-  unused: number;
   /** One hash over every line's match and geometry, to compare two runs by. */
   fingerprint: string;
 }
@@ -803,5 +799,5 @@ export function matchLines(input: MatchInput, log: Log): Matched {
     }
   }
 
-  return { lines, unmatched, byRule, unused, fingerprint };
+  return { lines, unmatched, fingerprint };
 }
