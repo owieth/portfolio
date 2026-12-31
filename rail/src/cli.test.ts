@@ -34,6 +34,7 @@ describe('main', () => {
     ['--base without a ref', ['diff', '--base']],
     ['--apply with a value', ['reconcile', '--apply=no']],
     ['--dir without a path', ['reconcile', '--dir']],
+    ['trips without a calendar link', ['trips']],
   ];
 
   it.each(REJECTED)('returns 1 for %s', async (_label, argv) => {

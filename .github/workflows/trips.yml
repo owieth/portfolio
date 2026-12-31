@@ -1,0 +1,58 @@
+name: Trips
+
+# Logs the rides and flights in the Trips calendar, every Monday. The schedule
+# does nothing until the repository variable `TRIPS_SCHEDULE` is `on`, so the
+# first runs are dry ones started by hand: Actions → Trips → Run workflow.
+#
+# This log is public, like the repository. It lists what will be on /stats, and
+# gives an event it cannot read by date and reason only. Such an event fails the
+# run after the rest is written, because a failed run is what sends an email.
+#
+# GitHub turns a schedule off after 60 days without activity in a public
+# repository.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Write to the database, instead of only listing the plan
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trips
+
+jobs:
+  trips:
+    if: github.event_name == 'workflow_dispatch' || vars.TRIPS_SCHEDULE == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: List the plan
+        if: github.event_name == 'workflow_dispatch' && !inputs.apply
+        env:
+          TRIPS_CALENDAR_URL: ${{ secrets.TRIPS_CALENDAR_URL }}
+        run: pnpm --silent trips:data
+
+      - name: Log the trips
+        if: github.event_name == 'schedule' || inputs.apply
+        env:
+          TRIPS_CALENDAR_URL: ${{ secrets.TRIPS_CALENDAR_URL }}
+          TRIPS_DATABASE_URL: ${{ secrets.TRIPS_DATABASE_URL }}
+        run: pnpm --silent trips:data --apply

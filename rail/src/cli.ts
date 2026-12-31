@@ -23,6 +23,8 @@
  *   pnpm rides:data
  *   pnpm reconcile:data
  *   pnpm reconcile:data --apply
+ *   pnpm trips:data
+ *   pnpm trips:data --apply
  *
  * Exit codes: 0 done, 1 the command line was wrong, 2 a step failed.
  */
@@ -60,6 +62,8 @@ import { sequenceLines } from './sequence.ts';
 import { assertSpotChecks } from './spotcheck.ts';
 import { resolveStations } from './stations.ts';
 import { findTermini } from './termini.ts';
+import { logTrips } from './trips.ts';
+import { parseTripsOptions } from './trips/options.ts';
 
 const COMMANDS = [
   'build',
@@ -68,6 +72,7 @@ const COMMANDS = [
   'seed',
   'rides',
   'reconcile',
+  'trips',
 ] as const;
 
 type Command = (typeof COMMANDS)[number];
@@ -78,6 +83,7 @@ const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdat
        pnpm seed:data
        pnpm rides:data
        pnpm reconcile:data [--apply] [--dir <path>]
+       pnpm trips:data [--apply]
 
   build      regenerate lines.csv, line_stops.csv, lines.json, lines.geojson and REPORT.md,
              and the map's public/rail/lines.geojson
@@ -86,12 +92,13 @@ const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdat
   seed       write supabase/seeds/rail.sql from the committed lines.csv and line_stops.csv
   rides      write supabase/seeds/rail_rides.sql from the calendar export in data/raw/
   reconcile  plan, or with --apply write, the CSVs into Supabase without undoing hand edits
+  trips      plan, or with --apply write, the rides and flights in the Trips calendar
 
   --year    timetable year to build; defaults to the one in force today
   --source  where to get the feed; the geops mirror is opt-in, never automatic
   --force   re-read stop_times.txt even when the feed's store already answers for it
   --base    the commit diff reads the committed files at; defaults to HEAD
-  --apply   write the reconcile's plan; without it the reconcile writes nothing
+  --apply   write the reconcile's or the trips' plan; without it neither writes anything
   --dir     where the reconcile reads the CSVs from; defaults to rail/`;
 
 /**
@@ -329,6 +336,29 @@ async function reconcile(values: Record<string, FlagValue>): Promise<number> {
 }
 
 /**
+ * A skipped event is a failure even when the rest was written: a failed run is
+ * what makes GitHub send the email.
+ */
+async function trips(values: Record<string, FlagValue>): Promise<number> {
+  const options = parseTripsOptions(values);
+
+  if (!options.ok) {
+    log(options.error);
+    process.stderr.write(`${USAGE}\n`);
+    return 1;
+  }
+
+  try {
+    const { refused } = await logTrips(options.value, log);
+
+    return refused.length > 0 ? 2 : 0;
+  } catch (error) {
+    logFailure(error);
+    return 2;
+  }
+}
+
+/**
  * Returns the exit code instead of calling `process.exit`, so a test can assert
  * on it without catching a thrown exit.
  */
@@ -369,6 +399,10 @@ export async function main(argv: string[]): Promise<number> {
 
   if (command === 'reconcile') {
     return reconcile(values);
+  }
+
+  if (command === 'trips') {
+    return trips(values);
   }
 
   return command === 'build' ? build(values) : profile(values);

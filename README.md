@@ -37,6 +37,8 @@ unset for local work:
 | `SUPABASE_URL`             | Server-only. Unset, the Supabase layer is a no-op and the client is never constructed.           |
 | `SUPABASE_PUBLISHABLE_KEY` | Server-only, with `SUPABASE_URL`.                                                                |
 | `DATABASE_URL`             | Only for `pnpm reconcile:data`. It is the database password; never set it on Vercel.             |
+| `TRIPS_CALENDAR_URL`       | Only for `pnpm trips:data`. The Trips calendar's link; never commit it.                          |
+| `TRIPS_DATABASE_URL`       | Only for `pnpm trips:data --apply`. The `trips_writer` role's connection string.                 |
 | `SUPABASE_ACCESS_TOKEN`    | Only for `pnpm supabase`. A token of the account that owns the project; never set it on Vercel.  |
 
 ## Local data
@@ -86,8 +88,8 @@ real play stays well below that. Keep the rule active.
 | `pnpm coords:wo-haere`   | Verifies every curated destination against swisstopo.                      |
 | `pnpm simulate:wo-haere` | Reproduces the throw calibration table.                                    |
 
-The six `*:data` scripts (`build`, `diff`, `recon`, `seed`, `rides` and
-`reconcile`) run the rail pipeline; [`rail/README.md`](rail/README.md) documents
+The seven `*:data` scripts (`build`, `diff`, `recon`, `seed`, `rides`,
+`reconcile` and `trips`) run the rail pipeline; [`rail/README.md`](rail/README.md) documents
 each one.
 
 To check formatting, run `pnpm exec prettier --check <paths>`. Do not run

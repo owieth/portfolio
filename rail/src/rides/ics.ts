@@ -24,7 +24,7 @@ export interface CalendarEvent {
   recurs: boolean;
 }
 
-interface Property {
+export interface Property {
   params: string;
   value: string;
 }
@@ -41,7 +41,7 @@ function unfold(text: string): string {
 }
 
 /** `\n`, `\,` and `\;` are escapes in a property value; a literal backslash is `\\`. */
-function unescape(value: string): string {
+export function unescape(value: string): string {
   return value.replaceAll(/\\([\\,;nN])/g, (_, char: string) =>
     char === 'n' || char === 'N' ? '\n' : char,
   );
@@ -52,10 +52,18 @@ function unescape(value: string): string {
  * it, so `DTSTART;TZID=Europe/Zurich` and a bare `DTSTART` both answer to
  * `DTSTART`.
  */
-function property(event: string, name: string): Property | undefined {
+export function property(event: string, name: string): Property | undefined {
   const match = new RegExp(`^${name}(;[^:\\n]*)?:(.*)$`, 'm').exec(event);
 
   return match ? { params: match[1] ?? '', value: match[2] } : undefined;
+}
+
+/** The text of each `VEVENT`, unfolded. */
+export function eventBlocks(text: string): string[] {
+  return unfold(text)
+    .split('BEGIN:VEVENT')
+    .slice(1)
+    .map(block => block.slice(0, block.indexOf('END:VEVENT')));
 }
 
 export interface ParseIcsResult {
@@ -69,8 +77,7 @@ export function parseIcs(text: string): ParseIcsResult {
   const skipped = { allDay: 0, cancelled: 0 };
   const events: CalendarEvent[] = [];
 
-  for (const block of unfold(text).split('BEGIN:VEVENT').slice(1)) {
-    const event = block.slice(0, block.indexOf('END:VEVENT'));
+  for (const event of eventBlocks(text)) {
     const start = property(event, 'DTSTART');
 
     if (!start) continue;

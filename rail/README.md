@@ -977,9 +977,51 @@ event is edited.
 Every row carries an id derived from its own values and the insert ends
 `on conflict (id) do nothing`, so the file is safe to run twice: without that a
 second `supabase db push --include-seed` would double a log whose whole purpose
-is counting. Rides added later belong in `supabase/seeds/rail_rides_logged.sql`,
-not in a rerun: written by hand, one row per train actually taken, with ids
-from the same formula.
+is counting. Later rides up to the end of 2026 are in
+`supabase/seeds/rail_rides_logged.sql`, not in a rerun: written by hand, one row
+per train actually taken, with ids from the same formula. From 2027 on they come
+from the Trips calendar.
+
+### Trips from the calendar
+
+From 1 January 2027 rides and flights are logged from an iCloud calendar named
+Trips, which holds nothing else. It is shared by its Public Calendar link, so the
+job can read trips and never the rest of the calendar. `pnpm trips:data` prints
+the plan and `--apply` writes it; the `Trips` workflow applies it every Monday.
+
+| Trip                | Title                                                     |
+| ------------------- | --------------------------------------------------------- |
+| A train             | `IR75 Luzern – Zürich HB`                                 |
+| There and back      | `IR70 Luzern ↔ Zug`                                       |
+| Several trains      | `IR70 Luzern – Zürich HB, IC5 Zürich HB – Zürich Flughafen` |
+| A day with many     | any title, and one train per line in the notes            |
+| A flight            | `LX326 ZRH – LHR`, with the scheduled times               |
+
+The line has to be named, because two stations alone rarely fit one line only. A
+flight's times are its block time, so each needs its own time zone. Everyday
+names such as Zurich or Basel work, and so do `->` and a hyphen with spaces.
+
+Every run reads the whole calendar from 2027 on and only takes trips that are
+over. A row's id comes from its event, so correcting an event corrects its row,
+and cancelling it removes the row. **Deleting an event does not**: the job no
+longer sees it, so delete the row in Studio too. An event it cannot read is
+skipped and fails the run, and the log gives its date and the reason, never its
+title. A flight to an airport missing from `src/lib/stats/flights/airports.ts`
+waits like that until the airport is added.
+
+The job writes as `trips_writer`, a role that can reach `rail_rides` and
+`flights` only, and in them only rows from 2027 on.
+
+#### Setting it up
+
+1. Create the Trips calendar in iCloud, turn on Public Calendar and copy its
+   link into the Actions secret `TRIPS_CALENDAR_URL`.
+2. Push the migrations, then give the role a password in the SQL editor:
+   `alter role trips_writer with login password '…';`
+3. Put its session pooler string, user `trips_writer.<project ref>`, into the
+   Actions secret `TRIPS_DATABASE_URL`.
+4. Run the workflow by hand. It lists the plan and writes nothing.
+5. Set the repository variable `TRIPS_SCHEDULE` to `on`.
 
 ## Refreshing the data
 

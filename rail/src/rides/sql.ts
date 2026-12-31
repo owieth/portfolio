@@ -17,16 +17,12 @@ import { createHash } from 'node:crypto';
 import type { Ride } from './plan.ts';
 
 /**
- * A v5-style UUID over a ride's own values. Not a real namespaced UUID — the
- * namespace is this string rather than a registered one — but it is stable,
- * collision-resistant enough for 1,436 rows, and reproducible from the data.
+ * A v5-style UUID over a row's own identity. Not a real namespaced UUID — the
+ * namespace is a prefix of the string rather than a registered one — but it is
+ * stable, collision-resistant enough for a few thousand rows, and reproducible.
  */
-function rideId(ride: Ride): string {
-  const digest = createHash('sha1')
-    .update(
-      `rail_rides:${ride.lineId}:${ride.riddenOn}:${ride.fromDidok}:${ride.toDidok}`,
-    )
-    .digest('hex');
+export function stableId(identity: string): string {
+  const digest = createHash('sha1').update(identity).digest('hex');
   const variant = ((parseInt(digest.slice(16, 18), 16) & 0x3f) | 0x80).toString(
     16,
   );
@@ -38,6 +34,12 @@ function rideId(ride: Ride): string {
     `${variant}${digest.slice(18, 20)}`,
     digest.slice(20, 32),
   ].join('-');
+}
+
+function rideId(ride: Ride): string {
+  return stableId(
+    `rail_rides:${ride.lineId}:${ride.riddenOn}:${ride.fromDidok}:${ride.toDidok}`,
+  );
 }
 
 export interface SeedContext {
