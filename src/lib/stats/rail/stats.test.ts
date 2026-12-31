@@ -315,20 +315,20 @@ describe('rideStops', () => {
 });
 
 describe('rides abroad', () => {
-  const EC6 = line('fernverkehr:EC6', 'EC');
-  const EC6_STOPS = [
-    stop(EC6.id, 1, '8500010'),
-    stop(EC6.id, 2, '8507000'),
-    stop(EC6.id, 3, '8501605'),
-    stop(EC6.id, 4, '8501609'),
+  const EC = line('fernverkehr:EC:8500010-8501609', 'EC');
+  const EC_STOPS = [
+    stop(EC.id, 1, '8500010'),
+    stop(EC.id, 2, '8507000'),
+    stop(EC.id, 3, '8501605'),
+    stop(EC.id, 4, '8501609'),
   ];
-  const coverageOf = (rides: RailRide[]) => toCoverage([EC6], EC6_STOPS, rides);
+  const coverageOf = (rides: RailRide[]) => toCoverage([EC], EC_STOPS, rides);
 
   it('covers the Swiss stops up to the border, either way', () => {
     expect(
       coverageOf([
-        ride(EC6.id, '8507000', '8301700'),
-        ride(EC6.id, '8301700', '8507000'),
+        ride(EC.id, '8507000', '8301700'),
+        ride(EC.id, '8301700', '8507000'),
       ]).map(({ sequences }) => sequences),
     ).toEqual([
       [2, 3, 4],
@@ -338,8 +338,8 @@ describe('rides abroad', () => {
   });
 
   it('names the station abroad in the log', () => {
-    const rides = [ride(EC6.id, '8507000', '8301700')];
-    const [entry] = rideLog(coverageOf(rides), EC6_STOPS);
+    const rides = [ride(EC.id, '8507000', '8301700')];
+    const [entry] = rideLog(coverageOf(rides), EC_STOPS);
 
     expect(entry).toMatchObject({
       from: 'Stop 8507000',

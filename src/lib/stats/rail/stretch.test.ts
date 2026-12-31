@@ -673,16 +673,16 @@ describe('rideStretches, abroad', () => {
   };
 
   it('runs on past the border to the station abroad', () => {
-    const EC6 = line('fernverkehr:EC6');
+    const EC = line('fernverkehr:EC:8500010-8501609');
     const [stretch] = rideStretches(
-      [covered('8501605', '8301700', EC6)],
+      [covered('8501605', '8301700', EC)],
       [
-        stop(EC6.id, 1, '8501605', at(7.88, 46.294)),
-        stop(EC6.id, 2, '8501609', at(7.988, 46.319)),
+        stop(EC.id, 1, '8501605', at(7.88, 46.294)),
+        stop(EC.id, 2, '8501609', at(7.988, 46.319)),
       ],
       new Map([
         [
-          EC6.id,
+          EC.id,
           [
             [
               [7.88, 46.294],
@@ -694,7 +694,7 @@ describe('rideStretches, abroad', () => {
       ]),
     );
 
-    expect(stretch?.properties.id).toBe(EC6.id);
+    expect(stretch?.properties.id).toBe(EC.id);
     expect(stretch?.geometry.coordinates.flat()).toContainEqual([7.88, 46.294]);
     expect(stretch?.geometry.coordinates.flat()).toContainEqual([
       9.2045, 45.4864,
@@ -703,7 +703,7 @@ describe('rideStretches, abroad', () => {
   });
 
   it('stops at the edge of the map', () => {
-    const TGV = line('fernverkehr:TGV-612B');
+    const TGV = line('fernverkehr:TGV:8500010-8503000');
     const [stretch] = rideStretches(
       [covered('8500010', '8768600', TGV)],
       [stop(TGV.id, 1, '8500010', at(7.5896, 47.5474))],
@@ -724,6 +724,22 @@ describe('rideStretches, abroad', () => {
       RAIL_MAP_BOX.west,
       4,
     );
+  });
+
+  it('takes the TGV from Basel towards Paris without geometry of its own', () => {
+    const TGV = line('fernverkehr:TGV:8500010-8503000');
+    const [stretch] = rideStretches(
+      [covered('8500010', '8768600', TGV)],
+      [stop(TGV.id, 1, '8500010', at(7.5896, 47.5474))],
+      new Map(),
+    );
+
+    expect(stretch?.geometry.coordinates[0][0][0]).toBeCloseTo(7.59, 2);
+    expect(extent(stretch?.geometry.coordinates ?? []).west).toBeCloseTo(
+      RAIL_MAP_BOX.west,
+      4,
+    );
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('takes a line without geometry abroad on the crossing’s track', () => {

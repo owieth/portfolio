@@ -22,7 +22,7 @@
 --      21  fernverkehr:IC81
 --      18  fernverkehr:IR15
 --      11  fernverkehr:ICE:8500090-8507492
---       4  fernverkehr:EC6
+--       4  fernverkehr:EC:8500010-8501609
 --       4  fernverkehr:IC6
 --       4  s-bahn-aargau:S29
 --       3  fernverkehr:IC61
@@ -723,7 +723,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('c65c32ed-3319-5971-9a75-747258f4e833', 'fernverkehr:ICE:8500090-8507492', '2024-02-21', '8507000', '8500218'),
   ('d6d22da2-5b7d-5a3c-83f8-45d9b5f62b2d', 's-bahn-zuerich:RE12', '2024-02-21', '8500218', '8502115'),
   ('a2edb082-3471-5458-b142-ec82ec46d806', 's-bahn-zuerich:RE12', '2024-02-21', '8502115', '8500218'),
-  ('d52934eb-d022-5a59-b2eb-3e151ac52f0f', 'fernverkehr:EC6', '2024-02-21', '8500218', '8507000'),
+  ('d52934eb-d022-5a59-b2eb-3e151ac52f0f', 'fernverkehr:EC:8500010-8501609', '2024-02-21', '8500218', '8507000'),
   ('c8a07b42-80ca-593e-bf34-51e6c7a266b9', 's-bahn-bern:S9', '2024-02-21', '8507000', '8508055'),
   ('b2a0e3f8-3b25-56f8-9337-7b85e1c60469', 's-bahn-bern:S9', '2024-02-22', '8508055', '8507000'),
   ('36aa0302-667e-5b36-89d9-778dee084171', 'fernverkehr:IC81', '2024-02-22', '8507000', '8503000'),
@@ -1083,7 +1083,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('eeda38df-9ac8-5221-b4a0-3930f57529f4', 'fernverkehr:ICE:8500090-8507492', '2025-02-20', '8507000', '8500218'),
   ('5092706f-b52d-5e6b-a8ff-9b33c8941d2a', 's-bahn-zuerich:RE12', '2025-02-20', '8500218', '8502115'),
   ('69c16bd5-3337-5b95-b2d1-c5027edfcec7', 's-bahn-zuerich:RE12', '2025-02-20', '8502115', '8500218'),
-  ('45e2df1b-7426-5c7e-8bcd-119441c406db', 'fernverkehr:EC6', '2025-02-20', '8500218', '8507000'),
+  ('45e2df1b-7426-5c7e-8bcd-119441c406db', 'fernverkehr:EC:8500010-8501609', '2025-02-20', '8500218', '8507000'),
   ('8d8e7e8a-7b5c-534b-a867-2f274c83733a', 's-bahn-bern:S9', '2025-02-20', '8507000', '8508055'),
   ('532f6912-0afb-5b62-89b3-c6d0fd948475', 's-bahn-bern:S9', '2025-03-06', '8508055', '8507000'),
   ('abfe4053-be38-580f-a9c5-3277559a7dad', 'fernverkehr:IC1', '2025-03-06', '8507000', '8503000'),
@@ -1113,7 +1113,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('e14ad4f6-086c-577a-a456-e2ab265d9705', 'fernverkehr:ICE:8500090-8507492', '2025-04-10', '8507000', '8500218'),
   ('56648aaa-b69e-57dd-a36a-15ffc14ffb5f', 's-bahn-zuerich:RE12', '2025-04-10', '8500218', '8502115'),
   ('17c5ded5-9c01-517d-b8d6-2852c16a094a', 's-bahn-zuerich:RE12', '2025-04-10', '8502115', '8500218'),
-  ('b36a2fbb-dfab-578f-ab1c-7554f8855930', 'fernverkehr:EC6', '2025-04-10', '8500218', '8507000'),
+  ('b36a2fbb-dfab-578f-ab1c-7554f8855930', 'fernverkehr:EC:8500010-8501609', '2025-04-10', '8500218', '8507000'),
   ('14be069c-d552-549d-8547-b4777ed606d1', 's-bahn-bern:S9', '2025-04-10', '8507000', '8508055'),
   ('b5c88c87-2bff-543e-9ebb-5b893f9600d3', 's-bahn-bern:S9', '2025-04-17', '8508055', '8507000'),
   ('09626fb0-c2f1-5d16-85f4-5b7e8b3f8a4d', 'fernverkehr:IC1', '2025-04-17', '8507000', '8503000'),
@@ -1361,7 +1361,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('c577fa92-fc4a-5f2a-88af-15e28a0bf9d6', 'fernverkehr:ICE:8500090-8507492', '2026-05-21', '8507000', '8500218'),
   ('acc45788-899e-53da-9b67-b2eb45047a2d', 's-bahn-zuerich:RE12', '2026-05-21', '8500218', '8502115'),
   ('0f23d220-0f9c-5eee-b2c1-c525a9b843ad', 's-bahn-zuerich:RE12', '2026-05-21', '8502115', '8500218'),
-  ('b8e1b4e1-742c-5c50-8dcd-5c3c52a6722e', 'fernverkehr:EC6', '2026-05-21', '8500218', '8507000'),
+  ('b8e1b4e1-742c-5c50-8dcd-5c3c52a6722e', 'fernverkehr:EC:8500010-8501609', '2026-05-21', '8500218', '8507000'),
   ('fe25da92-8886-5e84-8a9c-600834e3118f', 's-bahn-bern:S9', '2026-05-21', '8507000', '8508055'),
   ('0339efb3-09d0-5bef-94e9-a221972d405a', 's-bahn-bern:S9', '2026-06-11', '8508055', '8507000'),
   ('4434e826-ff08-55a6-a3a1-ea6117c0aa6c', 'fernverkehr:IC6', '2026-06-11', '8507000', '8500218'),
