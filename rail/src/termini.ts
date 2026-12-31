@@ -29,7 +29,7 @@ import { join } from 'node:path';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count, plural } from './log.ts';
+import { count, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
@@ -38,9 +38,6 @@ import { lineRoutes } from './seasonal/queries.ts';
 import type { Station } from './stations.ts';
 import { REQUIRED_COLUMNS, TRUE_ENDS } from './termini/queries.ts';
 import type { TrueEndRow } from './termini/queries.ts';
-
-/** How many lines the log names. */
-const SHOWN = 5;
 
 export interface Terminus {
   /** `null` only for a hand-seeded stop the service-point register does not know. */
@@ -236,9 +233,7 @@ export async function findTermini(
   );
 
   if (international.length > 0) {
-    log(
-      `international lines: ${crossing.slice(0, SHOWN).map(describe).join(', ')}${international.length > SHOWN ? ', …' : ''}`,
-    );
+    log(`international lines: ${sample(crossing.map(describe))}`);
   }
 
   return { lines: found, international, fingerprint };

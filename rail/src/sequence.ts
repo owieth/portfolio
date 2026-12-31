@@ -22,7 +22,7 @@
 
 import { createHash } from 'node:crypto';
 
-import { count, plural } from './log.ts';
+import { count, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Pattern } from './patterns.ts';
@@ -30,9 +30,6 @@ import type { FeedLine, ManualLine, SeededLine } from './seed.ts';
 import { canonicalSequence, poolPatterns } from './sequence/order.ts';
 import type { LinePattern, Position, SequenceStop } from './sequence/order.ts';
 import type { Station } from './stations.ts';
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 export interface SequencedFeedLine extends FeedLine {
   /** Every station of the line once: the trunk in running order, then its branch blocks. */
@@ -63,10 +60,6 @@ export interface SequenceInput {
   patterns: readonly Pattern[];
   /** For their coordinates, which place a detour the patterns leave ambiguous. */
   stations: readonly Station[];
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
 /**

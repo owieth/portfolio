@@ -28,7 +28,7 @@ import type { DateRange } from './calendar/week.ts';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count, plural, seconds } from './log.ts';
+import { count, plural, sample, seconds } from './log.ts';
 import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { ManualLine } from './seed.ts';
@@ -56,9 +56,6 @@ import type { SequencedFeedLine, SequencedLine } from './sequence.ts';
  * like the Sunnegga in 40, is well over it.
  */
 export const SEASONAL_SHARE = 2 / 3;
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 const DAY_MS = 86_400_000;
 
@@ -98,10 +95,6 @@ export interface Seasonal {
   seasonal: string[];
   /** One hash over every feed line's numbers, to compare two runs by. */
   fingerprint: string;
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
 /** Both ends included: the 2026 feed year, 14 December to 12 December, is 364 days. */

@@ -36,7 +36,7 @@
 import { createHash } from 'node:crypto';
 
 import type { LatLon } from '../../src/lib/geo/ch.ts';
-import { count, plural } from './log.ts';
+import { count, plural, sample } from './log.ts';
 import type { Log } from './log.ts';
 import { metres, metresToLines } from './match/geo.ts';
 import { linemerge } from './match/linemerge.ts';
@@ -93,9 +93,6 @@ export const MIN_PRECISION = 0.8;
  * one.
  */
 export const MIN_COVERAGE = 0.5;
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 /** GeoJSON, so the emit step writes it as it is: `[lon, lat]`. */
 export interface Geometry {
@@ -207,10 +204,6 @@ interface Claim {
 interface Holder {
   id: string;
   ref: string | null;
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
 function boxOf(points: readonly LatLon[]): Box {

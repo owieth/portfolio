@@ -6,6 +6,9 @@ import { RAIL_DIR } from './paths.ts';
 
 export type Log = (message: string) => void;
 
+/** How many names a line of the log lists before it trails off. */
+const SHOWN = 5;
+
 export function count(value: number): string {
   return value.toLocaleString('en-US');
 }
@@ -25,4 +28,8 @@ export function seconds(ms: number): string {
 /** A path as seen from `rail/`, which is how the log names a file. */
 export function here(path: string): string {
   return relative(RAIL_DIR, path);
+}
+
+export function sample(names: readonly string[]): string {
+  return `${names.slice(0, SHOWN).join(', ')}${names.length > SHOWN ? ', …' : ''}`;
 }
