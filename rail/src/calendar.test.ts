@@ -150,19 +150,18 @@ describe('expandCalendar', () => {
   });
 
   it('shows a summer-only mountain line running from June to October', async () => {
-    const { routes } = await expandCalendar(await writeFeed(), log);
+    const feedDir = await writeFeed();
+    await expandCalendar(feedDir, log);
+    const summer = await storedDays(feedDir, 'TA+he000');
 
-    expect(routes.find(route => route.routeId === '93-68-j26-1')).toEqual({
-      routeId: '93-68-j26-1',
-      serviceDays: 135,
-      firstDate: '2026-06-13',
-      lastDate: '2026-10-25',
-    });
+    expect(summer).toHaveLength(135);
+    expect(summer[0]).toBe('2026-06-13');
+    expect(summer.at(-1)).toBe('2026-10-25');
   });
 
   it('lets an exception win over the weekday pattern in both directions', async () => {
     const feedDir = await writeFeed();
-    const { routes } = await expandCalendar(feedDir, log);
+    await expandCalendar(feedDir, log);
     const fridays = await storedDays(feedDir, 'TA+00000');
 
     // The 19th and 26th are Fridays taken out; the 27th is a Saturday put in.
@@ -172,57 +171,24 @@ describe('expandCalendar', () => {
       '2026-01-09',
     ]);
     expect(fridays.at(-1)).toBe('2026-12-11');
-    expect(
-      routes.find(route => route.routeId === '92-fri-j26-1'),
-    ).toMatchObject({
-      serviceDays: 52 - 2 + 1,
-      firstDate: '2025-12-27',
-    });
-  });
-
-  it('counts a day two of a route’s services share once', async () => {
-    const { routes } = await expandCalendar(await writeFeed(), log);
-
-    expect(
-      routes.find(route => route.routeId === '91-10-A-j26-1'),
-    ).toMatchObject({
-      serviceDays: 364,
-    });
+    expect(fridays).toHaveLength(52 - 2 + 1);
   });
 
   it('clips patterns and additions to the feed year', async () => {
     const feedDir = await writeFeed();
-    const { routes } = await expandCalendar(feedDir, log);
+    await expandCalendar(feedDir, log);
+    const wide = await storedDays(feedDir, 'TA+wide00');
 
-    expect(routes.find(route => route.routeId === '92-wide-j26-1')).toEqual({
-      routeId: '92-wide-j26-1',
-      serviceDays: 364,
-      firstDate: '2025-12-14',
-      lastDate: '2026-12-12',
-    });
+    expect(wide).toHaveLength(364);
+    expect(wide[0]).toBe('2025-12-14');
+    expect(wide.at(-1)).toBe('2026-12-12');
     expect(await storedDays(feedDir, 'TA+added0')).toEqual(['2026-08-01']);
   });
 
-  it('keeps a route that runs on no day, and reports services nothing defines', async () => {
+  it('reports routes that run on no day, and services nothing defines', async () => {
     const calendar = await expandCalendar(await writeFeed(), log);
 
-    expect(calendar.routes.map(route => route.routeId)).toEqual([
-      '91-10-A-j26-1',
-      '92-added-j26-1',
-      '92-fri-j26-1',
-      '92-lost-j26-1',
-      '92-never-j26-1',
-      '92-wide-j26-1',
-      '93-68-j26-1',
-    ]);
-    expect(
-      calendar.routes.find(route => route.routeId === '92-never-j26-1'),
-    ).toEqual({
-      routeId: '92-never-j26-1',
-      serviceDays: 0,
-      firstDate: null,
-      lastDate: null,
-    });
+    expect(logged).toContain('5 of 7 routes run on at least one day of it');
     expect(calendar.unresolved).toBe(1);
     expect(logged).toContain('2 routes run on no day of the feed year');
     expect(logged).toContain(
@@ -236,7 +202,6 @@ describe('expandCalendar', () => {
     const second = await expandCalendar(feedDir, log);
 
     expect(second.serviceDays).toBe(first.serviceDays);
-    expect(second.routes).toEqual(first.routes);
   });
 
   it('names the file and the column a mirror does not carry', async () => {

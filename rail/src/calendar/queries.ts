@@ -134,35 +134,23 @@ export interface TotalsRow {
   services: number;
 }
 
-/**
- * Per `route_id`, over the union of the services its trips run on — a day two
- * of its services share is one day, not two, which is why this counts distinct
- * days rather than summing per-service counts.
- *
- * Left-joined, so a route whose services never run inside the window still comes
- * out, with zero days, instead of disappearing before anything can report it.
- */
-export const ROUTE_SERVICE = `
-  with route_services as (
-    select distinct route_id, service_id from trips
-  )
+/** Every route with trips, and how many of them run on a day of the feed year. */
+export const ROUTES = `
   select
-    route_services.route_id as route_id,
-    count(distinct service_days.day)::integer as service_days,
-    strftime(min(service_days.day), '%Y-%m-%d') as first_date,
-    strftime(max(service_days.day), '%Y-%m-%d') as last_date
-  from route_services
-  left join ${STORE}.service_days as service_days
-    on service_days.service_id = route_services.service_id
-  group by route_services.route_id
-  order by route_id
+    count(distinct trips.route_id)::integer as routes,
+    count(distinct trips.route_id) filter (
+      where running.service_id is not null
+    )::integer as running
+  from trips
+  left join (
+    select distinct service_id from ${STORE}.service_days
+  ) as running
+    on running.service_id = trips.service_id
 `;
 
-export interface RouteServiceRow {
-  route_id: string;
-  service_days: number;
-  first_date: string | null;
-  last_date: string | null;
+export interface RoutesRow {
+  routes: number;
+  running: number;
 }
 
 /**

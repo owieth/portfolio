@@ -10,7 +10,7 @@
  *
  * So this step writes `service_days` — one row per service per day it runs, in
  * the feed year — into the feed's store, where the later steps join against it,
- * and hands back the per-route summary and the reference week in memory.
+ * and hands back the feed year and the reference week.
  *
  * Takes the feed directory rather than the `gtfsDir` for the reason `ingest.ts`
  * gives: it writes as well as reads, and the store belongs beside `gtfs.zip`.
@@ -22,14 +22,14 @@ import { assertColumns, openGtfs } from './db.ts';
 import type { Gtfs } from './db.ts';
 import {
   REQUIRED_COLUMNS,
-  ROUTE_SERVICE,
+  ROUTES,
   TOTALS,
   UNRESOLVED,
   WINDOW,
   serviceDays,
 } from './calendar/queries.ts';
 import type {
-  RouteServiceRow,
+  RoutesRow,
   TotalsRow,
   UnresolvedRow,
   WindowRow,
@@ -40,22 +40,11 @@ import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
 import { RAIL_DIR } from './paths.ts';
 
-export interface RouteService {
-  routeId: string;
-  /** Distinct days in the feed year that at least one of its trips runs. */
-  serviceDays: number;
-  /** ISO dates; `null` when the route runs on no day of the feed year. */
-  firstDate: string | null;
-  lastDate: string | null;
-}
-
 export interface Calendar {
   /** The feed year, from `feed_info.txt`. */
   window: DateRange;
   /** The week `trips_per_week` is counted over — see `calendar/week.ts`. */
   referenceWeek: DateRange;
-  /** Every route with trips, ordered by `route_id`. */
-  routes: RouteService[];
   /** Rows in `store.service_days`. */
   serviceDays: number;
   /** Services with at least one day. */
@@ -104,15 +93,6 @@ async function feedWindow(db: Gtfs): Promise<DateRange> {
   return { first: row.first, last: row.last };
 }
 
-function toRoute(row: RouteServiceRow): RouteService {
-  return {
-    routeId: row.route_id,
-    serviceDays: row.service_days,
-    firstDate: row.first_date,
-    lastDate: row.last_date,
-  };
-}
-
 export async function expandCalendar(
   feedDir: string,
   log: Log,
@@ -139,13 +119,12 @@ export async function expandCalendar(
     // Sequential: each is a scan of the table or of trips.txt, and DuckDB already
     // parallelises inside a query — two at once would only compete for the pool.
     const [totals] = await db.query<TotalsRow>(TOTALS);
-    const routes = (await db.query<RouteServiceRow>(ROUTE_SERVICE)).map(
-      toRoute,
-    );
+    const [routeTotals] = await db.query<RoutesRow>(ROUTES);
     const [unresolved] = await db.query<UnresolvedRow>(UNRESOLVED);
 
     const elapsedMs = performance.now() - startedAt;
     const { rows, services } = totals ?? { rows: 0, services: 0 };
+    const { routes, running } = routeTotals ?? { routes: 0, running: 0 };
 
     // No service days at all means the calendar did not parse into anything, and
     // an empty table would hand every later step a feed in which nothing runs.
@@ -155,13 +134,13 @@ export async function expandCalendar(
       );
     }
 
-    const idle = routes.filter(route => route.serviceDays === 0).length;
+    const idle = routes - running;
 
     log(
       `${count(rows)} service days over ${count(services)} services into ${here(store)}, for the feed year ${window.first} to ${window.last} — ${seconds(elapsedMs)}`,
     );
     log(
-      `${count(routes.length - idle)} of ${count(routes.length)} routes run on at least one day of it`,
+      `${count(running)} of ${count(routes)} routes run on at least one day of it`,
     );
 
     // A route whose services all fall outside the feed year is legitimate —
@@ -186,7 +165,6 @@ export async function expandCalendar(
     return {
       window,
       referenceWeek: week,
-      routes,
       serviceDays: rows,
       services,
       unresolved: missing,
