@@ -151,14 +151,6 @@ describe('decideCache', () => {
       { archiveBytes: 256091382, gtfsPresent: false },
       'download',
     ],
-    // The mirror's URL is mutable and undated, so only the server knows.
-    [
-      'a geops record',
-      record({ source: 'geops', resource: { ...record().resource, id: null } }),
-      null,
-      COMPLETE,
-      'revalidate',
-    ],
   ];
 
   it.each(CASES)(

@@ -189,25 +189,21 @@ export interface CacheState {
 }
 
 /**
- * The cache decision, kept pure so the interesting part is testable without a
- * filesystem. `revalidate` is only ever returned for geops, whose URL is mutable
- * and carries no version, so the server has to be asked.
+ * The cache decision for the official feed, kept pure so the interesting part is
+ * testable without a filesystem. The geops mirror has none to make: its URL is
+ * mutable and carries no version, so the server has to be asked.
  */
 export function decideCache(
   record: FeedRecord | null,
   expectedResourceId: string | null,
   state: CacheState,
-): 'hit' | 'download' | 'revalidate' {
+): 'hit' | 'download' {
   if (record === null) {
     return 'download';
   }
 
   if (state.archiveBytes !== record.archive.bytes || !state.gtfsPresent) {
     return 'download';
-  }
-
-  if (record.source === 'geops') {
-    return 'revalidate';
   }
 
   // The CKAN resource uuid is immutable per publication — a new zip is always a
