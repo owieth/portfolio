@@ -22,7 +22,6 @@ export const STATIONS: Station[] = [
     name: 'Brugg AG',
     lat: 47.48086045,
     lon: 8.208841,
-    stops: 2,
   },
   {
     didok: '8503424',
@@ -30,7 +29,6 @@ export const STATIONS: Station[] = [
     name: 'Schaffhausen',
     lat: 47.69828386,
     lon: 8.63275598,
-    stops: 1,
   },
   {
     didok: '8506000',
@@ -38,7 +36,6 @@ export const STATIONS: Station[] = [
     name: 'Winterthur',
     lat: 47.50033307,
     lon: 8.7238182,
-    stops: 2,
   },
   {
     didok: '8506206',
@@ -46,7 +43,6 @@ export const STATIONS: Station[] = [
     name: 'Wil SG',
     lat: null,
     lon: null,
-    stops: 1,
   },
   {
     didok: '8531013',
@@ -54,7 +50,6 @@ export const STATIONS: Station[] = [
     name: 'Handegg, Gelmerbahn',
     lat: 46.61,
     lon: 8.3,
-    stops: 0,
   },
 ];
 

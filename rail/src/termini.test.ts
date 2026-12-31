@@ -124,7 +124,6 @@ const STATIONS: Station[] = SWISS.map(didok => ({
   name: NAMES[didok] ?? didok,
   lat: 47,
   lon: 8,
-  stops: 0,
 }));
 
 function sequence(didoks: string[], branch: string[] = []): SequenceStop[] {
