@@ -10,7 +10,8 @@
  * section is left out, and a diff with nothing in it says so in one line.
  */
 
-import { table } from '../markdown.ts';
+import { count } from '../log.ts';
+import { code, table } from '../markdown.ts';
 import type { Cell } from '../markdown.ts';
 import type {
   Comparison,
@@ -26,16 +27,8 @@ export interface DiffSides {
   base: string;
 }
 
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
 function signed(value: number): string {
   return value > 0 ? `+${count(value)}` : value < 0 ? `−${count(-value)}` : '0';
-}
-
-function code(value: string): string {
-  return `\`${value}\``;
 }
 
 function terminals(line: DiffLine): string {

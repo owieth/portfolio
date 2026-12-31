@@ -16,8 +16,8 @@
  * Pure: it takes the named lines and the parsed seed, and opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
+import { hashRows, plural } from './log.ts';
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { NamedLine } from './naming.ts';
 import type { SeedLine, SeedStop } from './seed/funiculars.ts';
@@ -45,12 +45,6 @@ export interface Seeded {
   inFeed: string[];
   /** One hash over every manual line, to compare two runs by. */
   fingerprint: string;
-}
-
-type Log = (message: string) => void;
-
-function plural(value: number, noun: string): string {
-  return `${value.toLocaleString('en-US')} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 function toLine(seed: SeedLine): ManualLine {
@@ -83,10 +77,8 @@ function toLine(seed: SeedLine): ManualLine {
 }
 
 function fingerprintOf(lines: readonly ManualLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.category,
@@ -96,11 +88,8 @@ function fingerprintOf(lines: readonly ManualLine[]): string {
           .map(stop => `${stop.didok ?? ''}@${stop.lat},${stop.lon}`)
           .join(' '),
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 export function seedLines(

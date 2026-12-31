@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { AIRPORTS } from '../../src/lib/stats/flights/airports.ts';
 import { parseCsv } from './diff/csv.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import { connectWriter, writeTrips } from './trips/db.ts';
 import { readTrips } from './trips/events.ts';
@@ -19,8 +20,6 @@ import type { TripsOptions } from './trips/options.ts';
 import { planTrips } from './trips/plan.ts';
 import type { TripPlan } from './trips/plan.ts';
 import { networkOf } from './trips/train.ts';
-
-type Log = (message: string) => void;
 
 const TIMEOUT_MS = 30_000;
 

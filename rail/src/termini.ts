@@ -23,12 +23,13 @@
  * store that the ingest and calendar steps wrote beside `gtfs.zip`.
  */
 
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count, hashRows, plural, sample } from './log.ts';
+import type { Log } from './log.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
 import { keyTable } from './patterns/queries.ts';
@@ -36,9 +37,6 @@ import { lineRoutes } from './seasonal/queries.ts';
 import type { Station } from './stations.ts';
 import { REQUIRED_COLUMNS, TRUE_ENDS } from './termini/queries.ts';
 import type { TrueEndRow } from './termini/queries.ts';
-
-/** How many lines the log names. */
-const SHOWN = 5;
 
 export interface Terminus {
   /** `null` only for a hand-seeded stop the service-point register does not know. */
@@ -68,17 +66,7 @@ export interface Termini {
   fingerprint: string;
 }
 
-type Log = (message: string) => void;
-
 type FeedLine = Extract<MatchedLine, { source: 'feed' }>;
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
 
 function same(a: Terminus, b: Terminus): boolean {
   return a.didok === b.didok && a.name === b.name;
@@ -145,20 +133,15 @@ export function busiestEnd(rows: readonly TrueEndRow[]): TrueEndRow | null {
 }
 
 function fingerprintOf(lines: readonly TerminiLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [line.id, ...line.termini, ...line.trueTermini]
         .map(end =>
           typeof end === 'string' ? end : `${end.didok ?? ''}:${end.name}`,
         )
         .join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 function describe(line: TerminiLine): string {
@@ -244,9 +227,7 @@ export async function findTermini(
   );
 
   if (international.length > 0) {
-    log(
-      `international lines: ${crossing.slice(0, SHOWN).map(describe).join(', ')}${international.length > SHOWN ? ', …' : ''}`,
-    );
+    log(`international lines: ${sample(crossing.map(describe))}`);
   }
 
   return { lines: found, international, fingerprint };

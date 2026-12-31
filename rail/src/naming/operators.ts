@@ -14,9 +14,9 @@
  * feed arrives as a long name in the report rather than a failed build.
  */
 
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { isNonEmptyString, isRecord, loadJson } from '../json.ts';
 import { DATA_DIR } from '../paths.ts';
 
 export const OPERATORS_FILE = join(DATA_DIR, 'operators.json');
@@ -39,14 +39,6 @@ export interface FeedOperator {
 }
 
 const OPERATOR_KEYS = new Set(['id', 'name', 'short', 'note']);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '';
-}
 
 function problems(entry: Record<string, unknown>): string[] {
   const found: string[] = [];
@@ -110,20 +102,10 @@ export function parseOperators(json: unknown, source: string): Operator[] {
   return json.operators as Operator[];
 }
 
-export async function loadOperators(
+export function loadOperators(
   path: string = OPERATORS_FILE,
 ): Promise<Operator[]> {
-  const text = await readFile(path, 'utf8');
-
-  let json: unknown;
-
-  try {
-    json = JSON.parse(text);
-  } catch (error) {
-    throw new Error(`${path} is not valid JSON`, { cause: error });
-  }
-
-  return parseOperators(json, path);
+  return loadJson(path, parseOperators);
 }
 
 /**

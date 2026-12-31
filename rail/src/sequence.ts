@@ -20,17 +20,14 @@
  * nothing.
  */
 
-import { createHash } from 'node:crypto';
-
+import { count, hashRows, plural, sample } from './log.ts';
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Pattern } from './patterns.ts';
 import type { FeedLine, ManualLine, SeededLine } from './seed.ts';
 import { canonicalSequence, poolPatterns } from './sequence/order.ts';
 import type { LinePattern, Position, SequenceStop } from './sequence/order.ts';
 import type { Station } from './stations.ts';
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 export interface SequencedFeedLine extends FeedLine {
   /** Every station of the line once: the trunk in running order, then its branch blocks. */
@@ -63,20 +60,6 @@ export interface SequenceInput {
   stations: readonly Station[];
 }
 
-type Log = (message: string) => void;
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
-}
-
 /**
  * The sequence is built from the same patterns the merge step read the line's
  * stations off, so the two have to hold the same stations. One that does not is
@@ -106,10 +89,8 @@ function assertComplete(
  * each log — the same arrangement as the merge and naming fingerprints.
  */
 function fingerprintOf(lines: readonly SequencedFeedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.sequence
@@ -122,11 +103,8 @@ function fingerprintOf(lines: readonly SequencedFeedLine[]): string {
           )
           .join(' '),
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 function positionsOf(stations: readonly Station[]): Map<string, Position> {

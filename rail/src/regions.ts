@@ -22,6 +22,8 @@ import { lineNumber } from './allowlist/categories.ts';
 import { openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count, plural } from './log.ts';
+import type { Log } from './log.ts';
 import { keyTable } from './patterns/queries.ts';
 import { AGENCIES, SERVED, STATION_NAMES } from './regions/queries.ts';
 import type { AgencyRow, NameRow, ServedRow } from './regions/queries.ts';
@@ -61,16 +63,6 @@ export interface Regions {
   unassigned: Unassigned[];
   /** How many regions the routes are in, operators' own included. */
   regions: number;
-}
-
-type Log = (message: string) => void;
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
 function describeRule(rule: Rule, position: number): string {

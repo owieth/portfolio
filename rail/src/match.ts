@@ -33,9 +33,9 @@
  * and opens nothing.
  */
 
-import { createHash } from 'node:crypto';
-
 import type { LatLon } from '../../src/lib/geo/ch.ts';
+import { count, hashRows, plural, sample } from './log.ts';
+import type { Log } from './log.ts';
 import { metres, metresToLines } from './match/geo.ts';
 import { linemerge } from './match/linemerge.ts';
 import type { Way } from './match/linemerge.ts';
@@ -91,9 +91,6 @@ export const MIN_PRECISION = 0.8;
  * one.
  */
 export const MIN_COVERAGE = 0.5;
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 /** GeoJSON, so the emit step writes it as it is: `[lon, lat]`. */
 export interface Geometry {
@@ -151,8 +148,6 @@ export interface MatchInput {
   operators: readonly Operator[];
 }
 
-type Log = (message: string) => void;
-
 interface Box {
   south: number;
   west: number;
@@ -207,18 +202,6 @@ interface Claim {
 interface Holder {
   id: string;
   ref: string | null;
-}
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
 function boxOf(points: readonly LatLon[]): Box {
@@ -696,10 +679,8 @@ function geometryOf(
 }
 
 function fingerprintOf(lines: readonly MatchedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       line.match === null
         ? `${line.id}|-`
         : [
@@ -709,11 +690,8 @@ function fingerprintOf(lines: readonly MatchedLine[]): string {
             line.match.relations.join(' '),
             line.geometry.coordinates.map(part => part.length).join(' '),
           ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 export function matchLines(input: MatchInput, log: Log): Matched {

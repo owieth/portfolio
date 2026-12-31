@@ -21,13 +21,14 @@
  * store that the calendar step wrote beside `gtfs.zip`.
  */
 
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import type { DateRange } from './calendar/week.ts';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import { count, hashRows, plural, sample, seconds } from './log.ts';
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { ManualLine } from './seed.ts';
 import {
@@ -54,9 +55,6 @@ import type { SequencedFeedLine, SequencedLine } from './sequence.ts';
  * like the Sunnegga in 40, is well over it.
  */
 export const SEASONAL_SHARE = 2 / 3;
-
-/** How many line ids the log names per list. */
-const SHOWN = 5;
 
 const DAY_MS = 86_400_000;
 
@@ -98,24 +96,6 @@ export interface Seasonal {
   fingerprint: string;
 }
 
-type Log = (message: string) => void;
-
-function count(value: number): string {
-  return value.toLocaleString('en-US');
-}
-
-function plural(value: number, noun: string): string {
-  return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
-}
-
-function seconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
-function sample(ids: readonly string[]): string {
-  return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
-}
-
 /** Both ends included: the 2026 feed year, 14 December to 12 December, is 364 days. */
 export function daysIn(range: DateRange): number {
   return (Date.parse(range.last) - Date.parse(range.first)) / DAY_MS + 1;
@@ -127,10 +107,8 @@ export function weeksIn(range: DateRange): number {
 }
 
 function fingerprintOf(lines: readonly SeasonalFeedLine[]): string {
-  const hash = createHash('sha256');
-
-  for (const line of lines) {
-    hash.update(
+  return hashRows(
+    lines.map(line =>
       [
         line.id,
         line.serviceDays,
@@ -138,11 +116,8 @@ function fingerprintOf(lines: readonly SeasonalFeedLine[]): string {
         line.seasonal ? 's' : 'y',
         line.tripsPerWeek,
       ].join('|'),
-    );
-    hash.update('\n');
-  }
-
-  return hash.digest('hex').slice(0, 16);
+    ),
+  );
 }
 
 async function readLineService(

@@ -16,6 +16,10 @@ export function cell(value: Cell): string {
     : value.replaceAll('|', '\\|');
 }
 
+export function code(value: string): string {
+  return `\`${value}\``;
+}
+
 export function table(headers: string[], rows: Cell[][]): string {
   if (rows.length === 0) {
     return '_No rows._';

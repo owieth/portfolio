@@ -22,6 +22,8 @@ import { parseCsv } from './diff/csv.ts';
 import type { DiffOptions } from './diff/options.ts';
 import { renderDiff } from './diff/render.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import { count, plural } from './log.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
 const run = promisify(execFile);
@@ -38,8 +40,6 @@ export interface Diffed {
   comparison: Comparison;
   markdown: string;
 }
-
-type Log = (message: string) => void;
 
 async function git(dir: string, args: string[]): Promise<string> {
   const { stdout } = await run('git', args, {
@@ -84,10 +84,6 @@ async function generated(dir: string, file: string): Promise<string> {
   }
 }
 
-function plural(value: number, noun: string): string {
-  return `${value.toLocaleString('en-US')} ${value === 1 ? noun : `${noun}s`}`;
-}
-
 export async function diffArtifacts(
   { base }: DiffOptions,
   log: Log,
@@ -112,7 +108,7 @@ export async function diffArtifacts(
   log(
     isUnchanged(comparison)
       ? `diffed ${LINES_CSV} and ${LINE_STOPS_CSV} against ${base}: no line or stop changed`
-      : `diffed ${LINES_CSV} and ${LINE_STOPS_CSV} against ${base}: ${plural(comparison.added.length, 'line')} added, ${comparison.removed.length.toLocaleString('en-US')} removed, ${comparison.renumbered.length.toLocaleString('en-US')} likely renumbered, ${comparison.renamed.length.toLocaleString('en-US')} renamed and ${plural(comparison.stopChanges.length, 'line')} with other stations`,
+      : `diffed ${LINES_CSV} and ${LINE_STOPS_CSV} against ${base}: ${plural(comparison.added.length, 'line')} added, ${count(comparison.removed.length)} removed, ${count(comparison.renumbered.length)} likely renumbered, ${count(comparison.renamed.length)} renamed and ${plural(comparison.stopChanges.length, 'line')} with other stations`,
   );
 
   return { comparison, markdown: renderDiff(comparison, { base }) };
