@@ -152,10 +152,47 @@ export function rideStops(
   );
 }
 
-const skip = (ride: RailRide, reason: string) =>
-  console.warn(
-    `[stats/rail] skipping ride ${ride.id} on ${ride.riddenOn}: ${reason}`,
+/**
+ * The network to count, out of every row a December refresh left behind. The
+ * reconcile flags what the new timetable no longer has rather than deleting it,
+ * so a line nobody rode would otherwise stay in the totals for good.
+ *
+ * A line that is gone stays while a ride needs it, with the stops it had when
+ * it went. A line that still runs keeps only the stops it still has: the stops
+ * it lost are the tail of its old sequence, and would join on to its new one.
+ */
+export function currentNetwork(
+  lines: RailLine[],
+  stops: RailStop[],
+  rides: RailRide[],
+): { lines: RailLine[]; stops: RailStop[] } {
+  const ridden = new Set(rides.map(({ lineId }) => lineId));
+  const kept = new Map(
+    lines
+      .filter(({ id, missingSince }) => missingSince === null || ridden.has(id))
+      .map((line) => [line.id, line]),
   );
+
+  return {
+    lines: [...kept.values()],
+    stops: stops.filter(({ lineId, missingSince }) => {
+      const line = kept.get(lineId);
+
+      return (
+        line !== undefined &&
+        (missingSince === null || missingSince === line.missingSince)
+      );
+    }),
+  };
+}
+
+const warnOf = (ride: RailRide, action: string, reason: string) =>
+  console.warn(
+    `[stats/rail] ${action} ride ${ride.id} on ${ride.riddenOn}: ${reason}`,
+  );
+
+const skip = (ride: RailRide, reason: string) =>
+  warnOf(ride, 'skipping', reason);
 
 /**
  * Rides to the stops they covered.

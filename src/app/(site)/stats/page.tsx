@@ -34,6 +34,7 @@ import { mapLines } from '@/lib/stats/rail/map';
 import { loadRail } from '@/lib/stats/rail/query';
 import {
   categoryProgress,
+  currentNetwork,
   lineProgress,
   lineRidership,
   railTotals,
@@ -459,8 +460,7 @@ export default async function StatsPage() {
 
       {rail.lines.length > 0 ? (
         <Rail
-          lines={rail.lines}
-          stops={rail.stops}
+          {...currentNetwork(rail.lines, rail.stops, rail.rides)}
           rides={rail.rides}
           geometry={railGeometry}
         />

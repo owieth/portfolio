@@ -46,6 +46,12 @@ describe('mapLines', () => {
     expect(lines.map(({ id }) => id)).toEqual(['test:S1']);
   });
 
+  it('leaves out a line gone from the timetable', () => {
+    const gone = { ...line('test:S1', 'S1'), missingSince: '2026-12-31' };
+
+    expect(mapLines([progress(gone, 2, 4)])).toEqual([]);
+  });
+
   it('names a line by its number and terminals', () => {
     const [s1] = mapLines([progress(line('test:S1', 'S1'), 0, 4)]);
 

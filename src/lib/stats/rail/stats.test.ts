@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   categoryProgress,
+  currentNetwork,
   lineProgress,
   lineRidership,
   railTotals,
@@ -117,6 +118,52 @@ beforeEach(() => {
 
 afterEach(() => {
   warn.mockRestore();
+});
+
+describe('currentNetwork', () => {
+  const GONE = { ...line('test:S9', 'S'), missingSince: '2026-12-31' };
+  const goneStop = (sequence: number, didok: string, missingSince: string) => ({
+    ...stop(GONE.id, sequence, didok),
+    missingSince,
+  });
+  const GONE_STOPS = [
+    goneStop(1, '8500001', '2026-12-31'),
+    goneStop(2, '8500002', '2026-12-31'),
+  ];
+
+  it('leaves out a gone line nobody rode, and its stops', () => {
+    expect(
+      currentNetwork([...LINES, GONE], [...STOPS, ...GONE_STOPS], []),
+    ).toEqual({ lines: LINES, stops: STOPS });
+  });
+
+  it('keeps a gone line that was ridden, with the stops it had', () => {
+    const rides = [ride(GONE.id, '8500001', '8500002')];
+    const network = currentNetwork([GONE], GONE_STOPS, rides);
+
+    expect(network).toEqual({ lines: [GONE], stops: GONE_STOPS });
+    expect(
+      toCoverage(network.lines, network.stops, rides).map(
+        ({ sequences }) => sequences,
+      ),
+    ).toEqual([[1, 2]]);
+  });
+
+  it('leaves out the stops a line that still runs has lost', () => {
+    const lost = { ...stop(IR1.id, 4, '8500021'), missingSince: '2026-12-31' };
+
+    expect(
+      currentNetwork(LINES, [...STOPS, lost], [ride(IR1.id)]).stops,
+    ).toEqual(STOPS);
+  });
+
+  it('leaves out the stops a gone line had lost before it went', () => {
+    const lost = goneStop(3, '8500003', '2025-12-20');
+
+    expect(
+      currentNetwork([GONE], [...GONE_STOPS, lost], [ride(GONE.id)]).stops,
+    ).toEqual(GONE_STOPS);
+  });
 });
 
 describe('toCoverage', () => {
