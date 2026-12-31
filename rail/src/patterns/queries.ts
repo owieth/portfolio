@@ -24,9 +24,6 @@ export const REQUIRED_COLUMNS = {
   stops: ['stop_id', 'parent_station', 'didok'],
 } as const satisfies Partial<Record<GtfsFile, readonly string[]>>;
 
-/** The store tables this step reads, written by the ingest and calendar steps. */
-export const STORE_TABLES = ['stop_times', 'service_days'] as const;
-
 /**
  * The allowlist and the Swiss stations arrive from earlier steps as values, not
  * as tables, and the decisions behind them — `allowlist/categories.ts` and

@@ -132,14 +132,11 @@ export function poolPatterns(patterns: readonly Pattern[]): PooledPattern[] {
  * first, because the backbone is what every other stop is placed against, and a
  * short-turn that runs more often would leave more of the line to insert.
  */
-export function backbone(pool: readonly PooledPattern[]): PooledPattern | null {
-  return (
-    [...pool].sort(
-      (a, b) =>
-        new Set(b.stations).size - new Set(a.stations).size ||
-        compareRank(a, b),
-    )[0] ?? null
-  );
+export function backbone(pool: readonly PooledPattern[]): PooledPattern {
+  return [...pool].sort(
+    (a, b) =>
+      new Set(b.stations).size - new Set(a.stations).size || compareRank(a, b),
+  )[0];
 }
 
 /** The stations of a pattern with every revisit dropped, and whether there was one. */
@@ -182,8 +179,8 @@ function steps(layout: Layout, stations: readonly string[]): Steps {
   const junction = { along: 0, against: 0 };
 
   for (let index = 1; index < placed.length; index += 1) {
-    const from = placed[index - 1] ?? '';
-    const to = placed[index] ?? '';
+    const from = placed[index - 1];
+    const to = placed[index];
     const a = layout.places.get(from);
     const b = layout.places.get(to);
 
@@ -313,7 +310,7 @@ function hangAfter(
 ): void {
   const segment = layout.segments[at.segment];
 
-  if (segment !== undefined && at.index === segment.stops.length - 1) {
+  if (at.index === segment.stops.length - 1) {
     segment.stops.push(
       ...run.map(didok =>
         stopIn(layout, at.segment, didok, 'extension', before),
@@ -337,7 +334,7 @@ function hangBefore(
 ): void {
   const trunk = layout.segments[0];
 
-  if (trunk !== undefined && at.segment === 0 && at.index === 0) {
+  if (at.segment === 0 && at.index === 0) {
     trunk.stops.unshift(
       ...run.map(didok => stopIn(layout, 0, didok, 'extension', after)),
     );
@@ -413,16 +410,16 @@ function insert(
 ): void {
   const from = before === null ? undefined : layout.places.get(before);
   const to = after === null ? undefined : layout.places.get(after);
-  const segment = to === undefined ? undefined : layout.segments[to.segment];
 
   if (
     before !== null &&
     from !== undefined &&
     to !== undefined &&
-    segment !== undefined &&
     from.segment === to.segment &&
     from.index < to.index
   ) {
+    const segment = layout.segments[to.segment];
+
     segment.stops.splice(
       detourGap(layout, segment, from.index, to.index, run),
       0,
@@ -476,6 +473,7 @@ function place(layout: Layout, stations: readonly string[]): void {
 
 /**
  * The line's one ordered list of stops, with every pattern it was built from.
+ * `pool` has at least one: the sequence step refuses a line without.
  *
  * Patterns are placed busiest first. One that nothing placed yet can turn waits
  * until the rest have been placed, since a stop they add may be what it needs;
@@ -487,11 +485,6 @@ export function canonicalSequence(
   positions: ReadonlyMap<string, Position> = new Map(),
 ): Sequence {
   const spine = backbone(pool);
-
-  if (spine === null) {
-    return { stops: [], patterns: [], conflicts: [], loop: false };
-  }
-
   const visits = firstVisits(spine.stations);
   const reversed =
     compare(visits.stations[0] ?? '', visits.stations.at(-1) ?? '') > 0;
@@ -554,10 +547,7 @@ export function canonicalSequence(
     if (waiting.length === pending.length) {
       const [stuck, ...rest] = waiting;
 
-      if (stuck !== undefined) {
-        apply(stuck.pattern, stuck.stations, fallback(layout, stuck.stations));
-      }
-
+      apply(stuck.pattern, stuck.stations, fallback(layout, stuck.stations));
       pending = rest;
       continue;
     }

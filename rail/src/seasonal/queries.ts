@@ -23,9 +23,6 @@ export const REQUIRED_COLUMNS = {
   frequencies: ['trip_id', 'start_time', 'end_time', 'headway_secs'],
 } as const satisfies Partial<Record<GtfsFile, readonly string[]>>;
 
-/** The store table this step reads, written by the calendar step. */
-export const STORE_TABLES = ['service_days'] as const;
-
 function list(values: readonly string[]): string {
   return `[${values.map(literal).join(', ')}]::varchar[]`;
 }

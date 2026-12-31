@@ -117,19 +117,9 @@ interface ColumnRow {
   column_name: string;
 }
 
-interface TableRow {
-  table_name: string;
-}
-
 function columns(file: GtfsFile): string {
   return `select column_name from (describe ${file})`;
 }
-
-const TABLES = `
-  select table_name
-  from information_schema.tables
-  where table_catalog = '${STORE}'
-`;
 
 /**
  * The geOps mirror re-derives the feed, and a column it does not carry has to
@@ -164,20 +154,6 @@ export async function assertColumns(
       `${sentences.join('; ')}; rerun pnpm recon:data to see what the feed does carry`,
     );
   }
-}
-
-/**
- * The tables of `tables` the attached store does not hold, in the order given.
- * The sentence is left to the step, which knows which earlier step writes them.
- */
-export async function missingStoreTables(
-  db: Gtfs,
-  tables: readonly string[],
-): Promise<string[]> {
-  const present = new Set(
-    (await db.query<TableRow>(TABLES)).map(row => row.table_name),
-  );
-  return tables.filter(table => !present.has(table));
 }
 
 /**

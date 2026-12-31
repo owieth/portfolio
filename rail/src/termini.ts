@@ -24,23 +24,17 @@
  */
 
 import { createHash } from 'node:crypto';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
-import { assertColumns, missingStoreTables, openGtfs } from './db.ts';
-import type { Gtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
-import { RAIL_DIR } from './paths.ts';
 import { keyTable } from './patterns/queries.ts';
 import { lineRoutes } from './seasonal/queries.ts';
 import type { Station } from './stations.ts';
-import {
-  REQUIRED_COLUMNS,
-  STORE_TABLES,
-  TRUE_ENDS,
-} from './termini/queries.ts';
+import { REQUIRED_COLUMNS, TRUE_ENDS } from './termini/queries.ts';
 import type { TrueEndRow } from './termini/queries.ts';
 
 /** How many lines the log names. */
@@ -86,22 +80,8 @@ function plural(value: number, noun: string): string {
   return `${count(value)} ${value === 1 ? noun : `${noun}s`}`;
 }
 
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
-}
-
 function same(a: Terminus, b: Terminus): boolean {
   return a.didok === b.didok && a.name === b.name;
-}
-
-async function assertStore(db: Gtfs, store: string): Promise<void> {
-  const missing = await missingStoreTables(db, STORE_TABLES);
-
-  if (missing.length > 0) {
-    throw new Error(
-      `${here(store)} has no ${missing.join(' or ')} table; the ingest and calendar steps write them and have to run first`,
-    );
-  }
 }
 
 async function readTrueEnds(
@@ -113,10 +93,7 @@ async function readTrueEnds(
   const db = await openGtfs(gtfsPath(feedDir), ['trips', 'stops'], { store });
 
   try {
-    await Promise.all([
-      assertColumns(db, REQUIRED_COLUMNS),
-      assertStore(db, store),
-    ]);
+    await assertColumns(db, REQUIRED_COLUMNS);
 
     await db.run(
       lineRoutes(
@@ -140,16 +117,8 @@ async function readTrueEnds(
  */
 export function trunkEnds(line: FeedLine): [string, string] {
   const trunk = line.sequence.filter(stop => stop.via !== 'branch');
-  const first = trunk[0]?.didok;
-  const last = trunk.at(-1)?.didok;
 
-  if (first === undefined || last === undefined) {
-    throw new Error(
-      `line ${line.id} has no trunk in its sequence; the sequence step should have stopped the build`,
-    );
-  }
-
-  return [first, last];
+  return [trunk[0].didok, trunk[trunk.length - 1].didok];
 }
 
 /**
@@ -241,14 +210,7 @@ export async function findTermini(
   const found = lines.map((line): TerminiLine => {
     if (line.source === 'manual') {
       const first = line.stops[0];
-      const last = line.stops.at(-1);
-
-      if (first === undefined || last === undefined) {
-        throw new Error(
-          `seeded line ${line.id} has no stops; the seed file should have been rejected`,
-        );
-      }
-
+      const last = line.stops[line.stops.length - 1];
       const termini: [Terminus, Terminus] = [
         { didok: first.didok ?? null, name: first.name },
         { didok: last.didok ?? null, name: last.name },

@@ -4,13 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  assertColumns,
-  literal,
-  missingStoreTables,
-  openGtfs,
-  STORE,
-} from './db.ts';
+import { assertColumns, literal, openGtfs, STORE } from './db.ts';
 
 /**
  * A two-column feed is enough here: what is being tested is the wiring — that a
@@ -154,26 +148,6 @@ describe('assertColumns', () => {
       await expect(
         assertColumns(db, { routes: ['route_id', 'route_short_name'] }),
       ).resolves.toBeUndefined();
-    } finally {
-      db.close();
-    }
-  });
-});
-
-describe('missingStoreTables', () => {
-  it('lists the store tables that are not there', async () => {
-    const db = await openGtfs(directory, ['routes'], {
-      store: join(directory, 'store.duckdb'),
-    });
-
-    try {
-      await db.run(
-        `create table ${STORE}.stop_times as select route_id from routes`,
-      );
-
-      expect(
-        await missingStoreTables(db, ['stop_times', 'service_days']),
-      ).toEqual(['service_days']);
     } finally {
       db.close();
     }

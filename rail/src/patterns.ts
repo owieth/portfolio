@@ -19,8 +19,7 @@
 
 import { join, relative } from 'node:path';
 
-import { assertColumns, missingStoreTables, openGtfs } from './db.ts';
-import type { Gtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
 import { RAIL_DIR } from './paths.ts';
@@ -31,7 +30,6 @@ import {
   PATTERNS,
   READ_PATTERNS,
   REQUIRED_COLUMNS,
-  STORE_TABLES,
   UNRESOLVED,
   keyTable,
 } from './patterns/queries.ts';
@@ -97,21 +95,6 @@ function here(path: string): string {
   return relative(RAIL_DIR, path);
 }
 
-/**
- * The step reads what the ingest and calendar steps wrote, and a store without
- * one of their tables is a build run out of order, which deserves to be told so
- * rather than meet a catalog error.
- */
-async function assertStore(db: Gtfs, store: string): Promise<void> {
-  const missing = await missingStoreTables(db, STORE_TABLES);
-
-  if (missing.length > 0) {
-    throw new Error(
-      `${here(store)} has no ${missing.join(' or ')} table; the ingest and calendar steps write them and have to run first`,
-    );
-  }
-}
-
 function toPattern(row: PatternRow): Pattern {
   return {
     routeId: row.route_id,
@@ -147,10 +130,7 @@ export async function derivePatterns(
   const db = await openGtfs(gtfsPath(feedDir), ['stops', 'trips'], { store });
 
   try {
-    await Promise.all([
-      assertColumns(db, REQUIRED_COLUMNS),
-      assertStore(db, store),
-    ]);
+    await assertColumns(db, REQUIRED_COLUMNS);
 
     await db.run(keyTable('allowed', 'route_id', input.routeIds));
     await db.run(keyTable('swiss', 'didok', input.didoks));

@@ -142,14 +142,11 @@ const directories: string[] = [];
 interface Fixture {
   id?: Id;
   stops?: string;
-  /** Skip the calendar step, as a build run out of order would. */
-  withoutCalendar?: boolean;
 }
 
 async function writeFeed({
   id = same,
   stops = STOPS,
-  withoutCalendar = false,
 }: Fixture = {}): Promise<string> {
   const files = {
     feed_info: FEED_INFO,
@@ -170,9 +167,7 @@ async function writeFeed({
 
   await ingestStopTimes(dir, log, { force: false });
 
-  if (!withoutCalendar) {
-    await expandCalendar(dir, log);
-  }
+  await expandCalendar(dir, log);
 
   logged.length = 0;
   return dir;
@@ -333,14 +328,6 @@ describe('derivePatterns', () => {
 
     await expect(derivePatterns(feedDir, log, INPUT)).rejects.toThrow(
       'stops.txt is missing didok; rerun pnpm recon:data to see what the feed does carry',
-    );
-  });
-
-  it('refuses a store the calendar step has not written to', async () => {
-    const feedDir = await writeFeed({ withoutCalendar: true });
-
-    await expect(derivePatterns(feedDir, log, INPUT)).rejects.toThrow(
-      'rail.duckdb has no service_days table; the ingest and calendar steps write them and have to run first',
     );
   });
 

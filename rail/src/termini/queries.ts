@@ -23,9 +23,6 @@ export const REQUIRED_COLUMNS = {
   stops: ['stop_id', 'stop_name', 'parent_station', 'didok'],
 } as const satisfies Partial<Record<GtfsFile, readonly string[]>>;
 
-/** The store tables this step reads, written by the ingest and calendar steps. */
-export const STORE_TABLES = ['stop_times', 'service_days'] as const;
-
 /**
  * Per line, per Swiss end a trip leaves the country at, every station its trips
  * really end at on that side, with how often.

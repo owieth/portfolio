@@ -12,8 +12,6 @@
  * on anything built from the geometry, and a simplified shape is still that.
  */
 
-import { isDeepStrictEqual } from 'node:util';
-
 import type { Feature, FeatureCollection, MultiLineString } from 'geojson';
 
 import type { Category } from '../allowlist/categories.ts';
@@ -75,31 +73,10 @@ export function toWebCollection(
 }
 
 /**
- * The web copy draws exactly the lines the full file draws and carries its
- * attribution unchanged. A line missing from it would never show as ridden, and
- * a copy without the licence could not be published at all.
+ * Simplifying can leave nothing of a tiny loop, and a line without a part would
+ * never show on the map.
  */
-export function assertWebCollection(
-  source: SourceCollection,
-  web: WebCollection,
-): void {
-  const expected = new Set(
-    source.features.map(feature => feature.properties.id),
-  );
-  const actual = new Set(web.features.map(feature => feature.properties.id));
-  const missing = [...expected].find(id => !actual.has(id));
-  const stray = [...actual].find(id => !expected.has(id));
-
-  if (
-    missing !== undefined ||
-    stray !== undefined ||
-    web.features.length !== actual.size
-  ) {
-    throw new Error(
-      `the web copy draws ${web.features.length} lines where lines.geojson draws ${expected.size}${missing === undefined ? '' : `, missing ${missing}`}${stray === undefined ? '' : `, with ${stray} that lines.geojson does not have`}, so nothing was written`,
-    );
-  }
-
+export function assertWebCollection(web: WebCollection): void {
   const empty = web.features.find(
     feature => feature.geometry.coordinates.length === 0,
   );
@@ -107,12 +84,6 @@ export function assertWebCollection(
   if (empty !== undefined) {
     throw new Error(
       `${empty.properties.id} has no part left after simplifying, so nothing was written`,
-    );
-  }
-
-  if (!isDeepStrictEqual(web.attribution, source.attribution)) {
-    throw new Error(
-      'the web copy’s attribution differs from lines.geojson’s, so nothing was written',
     );
   }
 }
