@@ -20,6 +20,7 @@
 
 import { createHash } from 'node:crypto';
 
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Line } from './merge.ts';
 import {
@@ -83,8 +84,6 @@ export interface NamingInput {
   stations: readonly Station[];
   operators: readonly Operator[];
 }
-
-type Log = (message: string) => void;
 
 interface Choice {
   candidate: Candidate;

@@ -27,6 +27,7 @@ import { createHash } from 'node:crypto';
 
 import { lineNumber } from './allowlist/categories.ts';
 import type { Category } from './allowlist/categories.ts';
+import type { Log } from './log.ts';
 import {
   compactNumber,
   compare,
@@ -83,8 +84,6 @@ export interface Merged {
   /** One hash over every line, to compare two runs by. */
   fingerprint: string;
 }
-
-type Log = (message: string) => void;
 
 interface Member {
   route: RegionedRoute;

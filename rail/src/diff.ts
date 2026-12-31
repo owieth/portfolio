@@ -22,6 +22,7 @@ import { parseCsv } from './diff/csv.ts';
 import type { DiffOptions } from './diff/options.ts';
 import { renderDiff } from './diff/render.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
 const run = promisify(execFile);
@@ -38,8 +39,6 @@ export interface Diffed {
   comparison: Comparison;
   markdown: string;
 }
-
-type Log = (message: string) => void;
 
 async function git(dir: string, args: string[]): Promise<string> {
   const { stdout } = await run('git', args, {

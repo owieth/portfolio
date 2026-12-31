@@ -19,6 +19,7 @@ import { join, relative } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
+import type { Log } from './log.ts';
 import { RAIL_DIR, RAW_DIR } from './paths.ts';
 import { downloadArchive } from './fetch/archive.ts';
 import { parseCatalogue } from './fetch/dcat.ts';
@@ -56,8 +57,6 @@ export interface FetchedFeed {
   record: FeedRecord;
   cached: boolean;
 }
-
-type Log = (message: string) => void;
 
 function megabytes(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;

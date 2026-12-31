@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { renderSeed } from './dbseed/sql.ts';
 import { parseCsv } from './diff/csv.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
 /** Where `supabase/config.toml`'s `[db.seed]` looks for it. */
@@ -33,8 +34,6 @@ export interface Seeded {
   stops: number;
   sql: string;
 }
-
-type Log = (message: string) => void;
 
 export async function renderSeedFrom(dir: string = RAIL_DIR): Promise<Seeded> {
   const [lines, stops] = await Promise.all(

@@ -44,6 +44,7 @@ import type {
   TotalsRow,
 } from './ingest/queries.ts';
 import type { IngestOptions } from './ingest/options.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 
 /** The DuckDB file this step writes, inside the feed directory it was built from. */
@@ -57,8 +58,6 @@ export interface Ingest {
   /** True when the stored table already answered for the CSV and was left alone. */
   skipped: boolean;
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

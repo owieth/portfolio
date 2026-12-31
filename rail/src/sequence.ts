@@ -22,6 +22,7 @@
 
 import { createHash } from 'node:crypto';
 
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Pattern } from './patterns.ts';
 import type { FeedLine, ManualLine, SeededLine } from './seed.ts';
@@ -62,8 +63,6 @@ export interface SequenceInput {
   /** For their coordinates, which place a detour the patterns leave ambiguous. */
   stations: readonly Station[];
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

@@ -22,6 +22,7 @@ import { join, relative } from 'node:path';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import {
   ALLOWED_TRIPS,
@@ -69,8 +70,6 @@ export interface Patterns {
   /** One hash over every stored row, to compare two runs by. */
   fingerprint: string;
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

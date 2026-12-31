@@ -19,6 +19,7 @@
  */
 
 import { openGtfs } from './db.ts';
+import type { Log } from './log.ts';
 import { classify, SWISS_COUNTRY } from './stations/switzerland.ts';
 import { COLUMNS, REQUIRED_COLUMNS, STATIONS } from './stations/queries.ts';
 import type { ColumnRow, StationRow } from './stations/queries.ts';
@@ -60,8 +61,6 @@ export interface Stations {
   /** Swiss by country code and not where the box says Switzerland is. */
   misplaced: Misplaced[];
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

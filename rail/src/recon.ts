@@ -19,6 +19,7 @@ import { join, relative } from 'node:path';
 import { openGtfs } from './db.ts';
 import { fetchFeed } from './fetch.ts';
 import type { FetchOptions } from './fetch/options.ts';
+import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import { probeMirror } from './recon/mirror.ts';
 import {
@@ -70,8 +71,6 @@ const PRIVATE_FUNICULARS = [
   'Mühlegg',
   'Stoos',
 ];
-
-type Log = (message: string) => void;
 
 export async function recon(options: FetchOptions, log: Log): Promise<string> {
   const feed = await fetchFeed(options, log);

@@ -18,6 +18,7 @@
 
 import { createHash } from 'node:crypto';
 
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { NamedLine } from './naming.ts';
 import type { SeedLine, SeedStop } from './seed/funiculars.ts';
@@ -46,8 +47,6 @@ export interface Seeded {
   /** One hash over every manual line, to compare two runs by. */
   fingerprint: string;
 }
-
-type Log = (message: string) => void;
 
 function plural(value: number, noun: string): string {
   return `${value.toLocaleString('en-US')} ${value === 1 ? noun : `${noun}s`}`;

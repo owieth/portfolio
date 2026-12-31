@@ -39,6 +39,7 @@ import type { LineRecord } from './emit/rows.ts';
 import { WEB_TOLERANCE_M } from './emit/simplify.ts';
 import { assertWebCollection, toWebCollection } from './emit/web.ts';
 import type { SourceCollection } from './emit/web.ts';
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { Attribution } from './overpass/attribution.ts';
 import { PUBLIC_RAIL_DIR, RAIL_DIR } from './paths.ts';
@@ -77,8 +78,6 @@ export interface Emitted {
   /** Per file, the first 16 hex characters of the sha256 of what was written. */
   fingerprints: Record<string, string>;
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

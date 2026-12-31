@@ -36,6 +36,7 @@
 import { createHash } from 'node:crypto';
 
 import type { LatLon } from '../../src/lib/geo/ch.ts';
+import type { Log } from './log.ts';
 import { metres, metresToLines } from './match/geo.ts';
 import { linemerge } from './match/linemerge.ts';
 import type { Way } from './match/linemerge.ts';
@@ -150,8 +151,6 @@ export interface MatchInput {
   /** For the short form of an operator, which is how OSM mostly spells it. */
   operators: readonly Operator[];
 }
-
-type Log = (message: string) => void;
 
 interface Box {
   south: number;

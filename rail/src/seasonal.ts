@@ -28,6 +28,7 @@ import type { DateRange } from './calendar/week.ts';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import type { Log } from './log.ts';
 import { compare } from './merge/key.ts';
 import type { ManualLine } from './seed.ts';
 import {
@@ -97,8 +98,6 @@ export interface Seasonal {
   /** One hash over every feed line's numbers, to compare two runs by. */
   fingerprint: string;
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

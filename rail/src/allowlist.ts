@@ -18,6 +18,7 @@ import { CATEGORIES, classify } from './allowlist/categories.ts';
 import type { Category } from './allowlist/categories.ts';
 import { ROUTES } from './allowlist/queries.ts';
 import type { RouteRow } from './allowlist/queries.ts';
+import type { Log } from './log.ts';
 
 export interface AllowedRoute {
   routeId: string;
@@ -40,8 +41,6 @@ export interface Allowlist {
   /** Dropped because nothing recognised them. Empty is the expected state. */
   unknown: Tally[];
 }
-
-type Log = (message: string) => void;
 
 function count(value: number): string {
   return value.toLocaleString('en-US');

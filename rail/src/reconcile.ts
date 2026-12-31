@@ -16,6 +16,7 @@ import { join } from 'node:path';
 
 import { parseCsv } from './diff/csv.ts';
 import { LINE_STOPS_CSV, LINES_CSV } from './emit.ts';
+import type { Log } from './log.ts';
 import { applyReconcile, connect, readState } from './reconcile/db.ts';
 import type { ReconcileOptions } from './reconcile/options.ts';
 import { planReconcile } from './reconcile/plan.ts';
@@ -28,8 +29,6 @@ export interface Reconciled {
   plan: Plan;
   markdown: string;
 }
-
-type Log = (message: string) => void;
 
 async function csv(dir: string, file: string) {
   try {

@@ -24,6 +24,7 @@ import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
 import { downloadArchive } from './fetch/archive.ts';
+import type { Log } from './log.ts';
 import { OSM_ATTRIBUTION } from './overpass/attribution.ts';
 import type { Attribution } from './overpass/attribution.ts';
 import {
@@ -118,8 +119,6 @@ interface Parsed {
   timestampOsmBase: string;
   relations: OsmRelation[];
 }
-
-type Log = (message: string) => void;
 
 function here(path: string): string {
   return relative(RAIL_DIR, path);

@@ -29,6 +29,7 @@ import { join } from 'node:path';
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
+import type { Log } from './log.ts';
 import type { MatchedLine } from './match.ts';
 import { compare } from './merge/key.ts';
 import { keyTable } from './patterns/queries.ts';
@@ -67,8 +68,6 @@ export interface Termini {
   /** One hash over every line's termini, to compare two runs by. */
   fingerprint: string;
 }
-
-type Log = (message: string) => void;
 
 type FeedLine = Extract<MatchedLine, { source: 'feed' }>;
 
