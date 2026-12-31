@@ -186,10 +186,9 @@ describe('expandCalendar', () => {
   });
 
   it('reports routes that run on no day, and services nothing defines', async () => {
-    const calendar = await expandCalendar(await writeFeed(), log);
+    await expandCalendar(await writeFeed(), log);
 
     expect(logged).toContain('5 of 7 routes run on at least one day of it');
-    expect(calendar.unresolved).toBe(1);
     expect(logged).toContain('2 routes run on no day of the feed year');
     expect(logged).toContain(
       '1 services that trips run on are in neither calendar file; their trips count as running on no day',

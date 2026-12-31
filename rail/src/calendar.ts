@@ -47,11 +47,6 @@ export interface Calendar {
   referenceWeek: DateRange;
   /** Rows in `store.service_days`. */
   serviceDays: number;
-  /** Services with at least one day. */
-  services: number;
-  /** Services trips run on that neither calendar file defines. */
-  unresolved: number;
-  elapsedMs: number;
 }
 
 type Log = (message: string) => void;
@@ -162,14 +157,7 @@ export async function expandCalendar(
       `trips per week are counted over the reference week, ${week.first} to ${week.last}`,
     );
 
-    return {
-      window,
-      referenceWeek: week,
-      serviceDays: rows,
-      services,
-      unresolved: missing,
-      elapsedMs,
-    };
+    return { window, referenceWeek: week, serviceDays: rows };
   } finally {
     db.close();
   }
