@@ -28,6 +28,7 @@ const nextConfig = {
   // the same reason, since the bundled `ImageResponse` has no bold weights.
   outputFileTracingIncludes: {
     '/stats': ['./public/rail/lines.geojson'],
+    '/stats/stretches.geojson': ['./public/rail/lines.geojson'],
     '/api/wo-haere/og': [
       './node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf',
       './node_modules/geist/dist/fonts/geist-sans/Geist-Bold.ttf',
