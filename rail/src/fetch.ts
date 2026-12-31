@@ -342,7 +342,7 @@ async function fetchGeops(log: Log, now: Date): Promise<FetchedFeed> {
 
   log(`asking ${GEOPS_URL} whether the cached feed is still current`);
 
-  const response = await fetchWithRetry(GEOPS_URL, headers);
+  let response = await fetchWithRetry(GEOPS_URL, headers);
 
   if (response.status === 304 && previous !== null) {
     const state = await readCacheState(previous.dir);
@@ -368,20 +368,8 @@ async function fetchGeops(log: Log, now: Date): Promise<FetchedFeed> {
     log(
       `the cached archive for ${previous.record.feedId} is gone; downloading again`,
     );
-    return fetchGeopsFresh(log, now);
+    response = await fetchWithRetry(GEOPS_URL);
   }
-
-  if (!response.ok) {
-    throw new Error(
-      `${GEOPS_URL} answered ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return storeGeops(response, log, now);
-}
-
-async function fetchGeopsFresh(log: Log, now: Date): Promise<FetchedFeed> {
-  const response = await fetchWithRetry(GEOPS_URL);
 
   if (!response.ok) {
     throw new Error(
