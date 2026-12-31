@@ -611,7 +611,8 @@ const skip = (ridden: Ridden, reason: string) =>
  *
  * A Didok number listed twice on a line places the first stop to list it, the
  * same one `toCoverage` walks from. A station the line no longer calls at is
- * placed after another line's, and only the line's own geometry can reach it.
+ * placed after another line's, and only the line's own geometry or an old route
+ * can reach it.
  */
 export function rideStretches(
   coverage: RailRideCoverage[],
@@ -660,14 +661,19 @@ export function rideStretches(
 
     if (known) return known;
 
-    const didoks = (
-      rideStops(stopsByLine.get(lineId) ?? [], fromDidok, toDidok) ?? []
-    ).flatMap(({ didok }) => (didok === null ? [] : [didok]));
-    const routes = OLD_ROUTES.filter((route) =>
-      didoks.some(
-        (didok, index) =>
-          index > 0 && oldRouteBetween([route], didoks[index - 1], didok),
-      ),
+    const onLine = rideStops(
+      stopsByLine.get(lineId) ?? [],
+      fromDidok,
+      toDidok,
+    )?.flatMap(({ didok }) => (didok === null ? [] : [didok]));
+    const didoks = onLine ?? [fromDidok, toDidok];
+    const routes = OLD_ROUTES.filter(
+      (route) =>
+        (route.line === undefined || (route.line === lineId && !onLine)) &&
+        didoks.some(
+          (didok, index) =>
+            index > 0 && oldRouteBetween([route], didoks[index - 1], didok),
+        ),
     );
 
     routesPassed.set(key, routes);
@@ -760,14 +766,25 @@ export function rideStretches(
       continue;
     }
 
-    const passed = (
-      rideStops(stopsByLine.get(line.id) ?? [], fromDidok, toDidok) ?? []
-    ).flatMap(({ didok }) => {
-      const position = didok && positions.get(`${line.id} ${didok}`);
-
-      return didok && position ? [{ didok, position }] : [];
-    });
     const { routes } = ridden;
+    const onLine = rideStops(
+      stopsByLine.get(line.id) ?? [],
+      fromDidok,
+      toDidok,
+    );
+    const ends = [
+      { didok: fromDidok, position: from },
+      { didok: toDidok, position: to },
+    ];
+    const passed = onLine
+      ? onLine.flatMap(({ didok }) => {
+          const position = didok && positions.get(`${line.id} ${didok}`);
+
+          return didok && position ? [{ didok, position }] : [];
+        })
+      : routes.length > 0
+        ? ends
+        : [];
     const parts = geometry.get(line.id);
     const slice = parts && sliceLine(parts, from, to);
 

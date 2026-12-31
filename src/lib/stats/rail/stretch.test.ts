@@ -661,6 +661,74 @@ describe('rideStretches, before a base tunnel', () => {
   });
 });
 
+describe('rideStretches, to a station the line has dropped', () => {
+  /** The IC5 from Yverdon on, and the IC1 that still goes round to Genève. */
+  const IC5 = line('fernverkehr:IC5');
+  const IC1 = line('test:IC1');
+  const STOPS = [
+    stop(IC5.id, 1, '8504200', at(7.02)),
+    stop(IC5.id, 2, '8504221', at(7.04)),
+    stop(IC1.id, 1, '8501008', at(7)),
+    stop(IC1.id, 2, '8501037', at(7.01)),
+    stop(IC1.id, 3, '8504200', at(7.02)),
+  ];
+  const TRACKS = new Map<string, Position[][]>([
+    [
+      IC5.id,
+      [
+        [
+          [7.02, 47],
+          [7.04, 47],
+        ],
+      ],
+    ],
+    [
+      IC1.id,
+      [
+        [
+          [7, 47],
+          [7.02, 47],
+        ],
+      ],
+    ],
+  ]);
+  const on = (riddenOn: string): RailRideCoverage => {
+    const entry = covered('8501008', '8504221', IC5);
+
+    return { ...entry, ride: { ...entry.ride, riddenOn } };
+  };
+
+  it('draws a ride from before along the way the line took then', () => {
+    const [stretch] = rideStretches([on('2018-03-17')], STOPS, TRACKS);
+    const track = stretch?.geometry.coordinates.flat();
+
+    expect(stretch?.properties.id).toBe(IC5.id);
+    expect(track).toContainEqual([7, 47]);
+    expect(track).toContainEqual([7.04, 47]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('draws nothing for a ride since, with a warning', () => {
+    expect(rideStretches([on('2026-12-13')], STOPS, TRACKS)).toEqual([]);
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a ride between stops the line still has to its own track', () => {
+    const [stretch] = rideStretches(
+      [covered('8504200', '8504221', IC5)],
+      STOPS,
+      TRACKS,
+    );
+
+    expect(stretch?.geometry.coordinates).toEqual([
+      [
+        [7.02, 47],
+        [7.04, 47],
+      ],
+    ]);
+  });
+});
+
 describe('rideStretches, abroad', () => {
   const extent = (coordinates: Position[][]) => {
     const points = coordinates.flat();
