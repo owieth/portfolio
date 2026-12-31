@@ -44,11 +44,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BSL: {
     src: '/flights/cities/bsl.webp',
-    creator: 'Taxiarchos228',
-    license: 'Free Art License 1.3',
-    licenseUrl: 'https://artlibre.org/licence/lal/en',
+    creator: 'Michielverbeek',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Basel_-_M%C3%BCnsterpfalz1.jpg',
+      'https://commons.wikimedia.org/wiki/File:Basel,_Kleinbasel_vanaf_Les_Trois_Rois_IMG_1649_2022-05-15_15.27.jpg',
   },
   LHR: {
     src: '/flights/cities/lhr.webp',
