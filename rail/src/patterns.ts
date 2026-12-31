@@ -66,19 +66,8 @@ export interface PatternInput {
 export interface Patterns {
   /** Ordered by route and then by hash. */
   patterns: Pattern[];
-  /** Routes with at least one pattern. */
-  routes: number;
-  /** Routes with more than one. */
-  branched: number;
-  /** Allowed routes with none — no trip of theirs serves two Swiss stations. */
-  foreign: number;
-  /** Allowed trips that serve fewer than two Swiss stations, so make no pattern. */
-  dropped: number;
-  /** Stop times on allowed trips whose `stop_id` is not in `stops.txt`. */
-  unresolved: number;
   /** One hash over every stored row, to compare two runs by. */
   fingerprint: string;
-  elapsedMs: number;
 }
 
 type Log = (message: string) => void;
@@ -210,16 +199,7 @@ export async function derivePatterns(
       );
     }
 
-    return {
-      patterns,
-      routes: perRoute.length,
-      branched: branched.length,
-      foreign,
-      dropped,
-      unresolved,
-      fingerprint,
-      elapsedMs,
-    };
+    return { patterns, fingerprint };
   } finally {
     db.close();
   }

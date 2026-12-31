@@ -239,19 +239,15 @@ describe('derivePatterns', () => {
     expect(result.patterns.some(pattern => pattern.routeId === BUS)).toBe(
       false,
     );
-    expect(result).toMatchObject({
-      routes: 2,
-      branched: 1,
-      foreign: 1,
-      dropped: 1,
-      unresolved: 0,
-    });
+    expect(logged[0]).toContain(' stop patterns over 2 routes and ');
+    expect(logged[1]).toMatch(/^1 routes run more than one pattern; most: /);
     expect(logged).toContain(
       '1 allowed routes make no pattern, because none of their trips serves two Swiss stations',
     );
     expect(logged).toContain(
       '1 allowed trips serve fewer than two Swiss stations and make no pattern',
     );
+    expect(logged.join()).not.toContain('stops.txt does not have');
   });
 
   it('comes out the same when the feed is republished under new trip and service ids', async () => {
