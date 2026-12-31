@@ -84,11 +84,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   VIE: {
     src: '/flights/cities/vie.webp',
-    creator: 'C.Stadler/Bwag',
+    creator: 'Mike Peel, www.mikepeel.net',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_(1).JPG',
+      'https://commons.wikimedia.org/wiki/File:At_Vienna_2025_026_-_Wiener_Riesenrad.jpg',
   },
   RHO: {
     src: '/flights/cities/rho.webp',
