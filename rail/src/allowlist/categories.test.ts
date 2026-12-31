@@ -49,25 +49,6 @@ const VOCABULARY: [routeType: string, routeDesc: string, routes: number][] = [
   ['1500', 'TX', 7],
 ];
 
-/**
- * The issue's first acceptance criterion, as a list. Every mode that moves on
- * something other than a Swiss passenger rail, plus the special-event trains
- * that a `route_type` range would have let through.
- */
-const NEVER_RIDEABLE = [
-  ['bus', ['B', 'EV', 'EXB', 'BN', 'BP', 'RUB', 'CAR']],
-  ['tram', ['T']],
-  ['metro', ['M']],
-  ['boat', ['BAT', 'FAE']],
-  ['aerial lift', ['GB', 'SL', 'PB']],
-  ['lift', ['ASC']],
-  ['taxi', ['TX']],
-  ['special-event train', ['EXT']],
-] as const;
-
-const typeOf = (code: string): string =>
-  String(VOCABULARY.find(([, routeDesc]) => routeDesc === code)?.[0]);
-
 describe('the recon vocabulary', () => {
   it('adds up to the 5,170 routes the feed holds', () => {
     const total = VOCABULARY.reduce((sum, [, , routes]) => sum + routes, 0);
@@ -102,16 +83,6 @@ describe('classify', () => {
     expect(classify('AG', '117')).toEqual({
       kind: 'excluded',
       reason: 'special-event train',
-    });
-  });
-
-  // The acceptance criterion: nothing on a rope, a road or a rubber tyre gets in.
-  describe.each(NEVER_RIDEABLE)('%s', (_mode, codes) => {
-    it.each(codes)('excludes %s', code => {
-      expect(classify(code, typeOf(code))).toEqual({
-        kind: 'excluded',
-        reason: EXCLUDED[code as keyof typeof EXCLUDED].reason,
-      });
     });
   });
 

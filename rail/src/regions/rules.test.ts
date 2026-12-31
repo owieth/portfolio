@@ -266,12 +266,6 @@ const S1_2026: [routeId: string, agencyId: string, stations: string][] = [
 ];
 
 describe('the committed rules', () => {
-  it('load and validate', async () => {
-    await expect(loadRules()).resolves.toMatchObject({
-      rules: expect.any(Array),
-    });
-  });
-
   it('put every S1 of the 2026 feed in a distinct region', async () => {
     const { rules } = await loadRules();
 

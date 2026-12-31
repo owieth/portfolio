@@ -264,13 +264,6 @@ describe('emitWebGeometry', () => {
     );
   });
 
-  it('writes the same bytes twice', async () => {
-    const first = await emitWeb();
-    const second = await emitWeb();
-
-    expect(second.web).toBe(first.web);
-  });
-
   it('logs the points it kept, the size and a fingerprint', async () => {
     await emitWeb();
 

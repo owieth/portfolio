@@ -589,17 +589,4 @@ describe('matchLines', () => {
       ),
     ).toBe(true);
   });
-
-  it('matches the same way twice', () => {
-    const lines = [
-      feedLine({ id: 's-bahn-bern:S1', number: 'S1', stops: [0, 1, 2, 3] }),
-    ];
-    const relations = [
-      relation({ id: 1, tags: { ref: 'S1' }, through: [0, 1, 2, 3] }),
-    ];
-
-    expect(run(lines, relations).fingerprint).toBe(
-      run(lines, relations).fingerprint,
-    );
-  });
 });

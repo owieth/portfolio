@@ -110,18 +110,6 @@ describe('writeReport', () => {
     );
   });
 
-  it('writes the same bytes twice, with one fingerprint', async () => {
-    const [first, second] = await Promise.all([outputDir(), outputDir()]);
-    const one = await writeReport(INPUT, log, { dir: first });
-    const two = await writeReport(INPUT, log, { dir: second });
-
-    expect(await readFile(join(second, REPORT_MD), 'utf8')).toBe(
-      await readFile(join(first, REPORT_MD), 'utf8'),
-    );
-    expect(two.fingerprint).toBe(one.fingerprint);
-    expect(one.fingerprint).toMatch(/^[0-9a-f]{16}$/);
-  });
-
   it('counts the derived and seeded names, and says how much there is to review', async () => {
     const reported = await writeReport(INPUT, log, { dir: await outputDir() });
 

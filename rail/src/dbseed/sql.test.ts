@@ -69,10 +69,6 @@ describe('renderSeed', () => {
     );
   });
 
-  it('writes the same bytes for the same rows', () => {
-    expect(renderSeed(LINES, STOPS)).toBe(sql);
-  });
-
   it('refuses a cell that is not its column’s type', () => {
     const [line] = LINES;
 

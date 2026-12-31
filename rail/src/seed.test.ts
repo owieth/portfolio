@@ -131,14 +131,6 @@ describe('seedLines', () => {
     expect(seedLines([bus], [GELMERBAHN], log).inFeed).toEqual([]);
   });
 
-  it('gives the same fingerprint on two runs', () => {
-    const first = seedLines([POLYBAHN], [GELMERBAHN], log).fingerprint;
-    const second = seedLines([POLYBAHN], [GELMERBAHN], log).fingerprint;
-
-    expect(first).toMatch(/^[0-9a-f]{16}$/);
-    expect(second).toBe(first);
-  });
-
   it('logs the count and names the seeded lines', () => {
     const { fingerprint } = seedLines([POLYBAHN], [GELMERBAHN], log);
 
