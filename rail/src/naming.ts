@@ -107,20 +107,6 @@ function isDerived(line: Line): boolean {
   return line.number === null || line.category === 'FUN';
 }
 
-function groupBy<T>(
-  values: Iterable<T>,
-  key: (value: T) => string,
-): Map<string, T[]> {
-  const groups = new Map<string, T[]>();
-
-  for (const value of values) {
-    const name = key(value);
-    groups.set(name, [...(groups.get(name) ?? []), value]);
-  }
-
-  return groups;
-}
-
 /**
  * Every pattern of every route merged into the line is a candidate, spelled with
  * the operator of the route it came from, and the one `namingCandidate` picks
@@ -176,7 +162,7 @@ function fallbacksOf(chosen: ReadonlyMap<string, Choice>): Fallback[] {
   );
 
   return [
-    ...groupBy(
+    ...Map.groupBy(
       routes,
       route => `${route.agencyId ?? ''}\u0000${route.operator}`,
     ).values(),
@@ -215,7 +201,7 @@ export function nameLines(input: NamingInput, log: Log): Named {
   }
 
   const routesById = new Map(routes.map(route => [route.routeId, route]));
-  const patternsByRoute = groupBy(patterns, pattern => pattern.routeId);
+  const patternsByRoute = Map.groupBy(patterns, pattern => pattern.routeId);
   const stationNames = new Map(
     stations.map(station => [station.didok, station.name]),
   );
@@ -254,7 +240,7 @@ export function nameLines(input: NamingInput, log: Log): Named {
   // a short name are told apart the same way.
   const funiculars = lines.filter(line => line.category === 'FUN');
   const crowded = new Set(
-    [...groupBy(funiculars, line => nameOf(line, false)).values()]
+    [...Map.groupBy(funiculars, line => nameOf(line, false)).values()]
       .filter(group => group.length > 1)
       .flat()
       .map(line => line.id),
@@ -275,7 +261,7 @@ export function nameLines(input: NamingInput, log: Log): Named {
   });
 
   const derivedLines = named.filter(line => line.nameSource === 'derived');
-  const duplicates = [...groupBy(derivedLines, line => line.name).entries()]
+  const duplicates = [...Map.groupBy(derivedLines, line => line.name).entries()]
     .filter(([, group]) => group.length > 1)
     .sort(([a], [b]) => compare(a, b));
 

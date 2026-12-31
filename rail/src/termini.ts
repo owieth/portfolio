@@ -177,12 +177,10 @@ export async function findTermini(
   const byDidok = new Map(stations.map(station => [station.didok, station]));
   const feed = lines.filter((line): line is FeedLine => line.source === 'feed');
 
-  const endsBySide = new Map<string, TrueEndRow[]>();
-
-  for (const row of await readTrueEnds(feedDir, feed, [...byDidok.keys()])) {
-    const key = `${row.line_id} ${row.swiss_end}`;
-    endsBySide.set(key, [...(endsBySide.get(key) ?? []), row]);
-  }
+  const endsBySide = Map.groupBy(
+    await readTrueEnds(feedDir, feed, [...byDidok.keys()]),
+    row => `${row.line_id} ${row.swiss_end}`,
+  );
 
   function swissTerminus(line: FeedLine, didok: string): Terminus {
     const station = byDidok.get(didok);

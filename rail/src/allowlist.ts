@@ -81,14 +81,7 @@ function bump(counts: Map<string, Tally>, row: RouteRow, reason: string): void {
  * change to an existing line rather than a new line nobody reads.
  */
 function byRouteType(excluded: Tally[]): string[] {
-  const groups = new Map<string, Tally[]>();
-
-  for (const tally of excluded) {
-    groups.set(tally.routeType, [
-      ...(groups.get(tally.routeType) ?? []),
-      tally,
-    ]);
-  }
+  const groups = Map.groupBy(excluded, tally => tally.routeType);
 
   return [...groups.entries()]
     .sort(([a], [b]) => Number.parseInt(a, 10) - Number.parseInt(b, 10))
