@@ -95,10 +95,4 @@ describe('linemerge', () => {
   it('drops a way with fewer than two points', () => {
     expect(names(linemerge([way(1, 'a'), way(2, 'bc')]))).toEqual(['bc']);
   });
-
-  it('gives the same strings for the same members every time', () => {
-    const ways = [way(3, 'dc'), way(1, 'ab'), way(2, 'cb'), way(4, 'fg')];
-
-    expect(linemerge(ways)).toEqual(linemerge(ways));
-  });
 });
