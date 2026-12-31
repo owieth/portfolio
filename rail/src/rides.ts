@@ -29,6 +29,7 @@ import { classify } from './rides/commute.ts';
 import { parseIcs } from './rides/ics.ts';
 import { planRides } from './rides/plan.ts';
 import type { OfficeDay, Ride } from './rides/plan.ts';
+import { currentLine } from './rides/renumbered.ts';
 import { renderRides } from './rides/sql.ts';
 
 /** Where `supabase/config.toml`'s `[db.seed]` looks for it. */
@@ -72,7 +73,7 @@ function isoDate(at: Date): string {
  */
 function assertOnLine(rides: Ride[], stops: Map<string, Set<string>>): void {
   for (const ride of rides) {
-    const line = stops.get(ride.lineId);
+    const line = stops.get(currentLine(ride.lineId));
 
     if (!line) {
       throw new Error(`${ride.lineId} is not a line in ${LINE_STOPS_CSV}`);
