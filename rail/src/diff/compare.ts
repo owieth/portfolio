@@ -16,14 +16,17 @@
 import { compare } from '../merge/key.ts';
 import type { CsvRow } from './csv.ts';
 
-export interface DiffLine {
-  id: string;
-  display_name: string;
-  category: string;
-  network_region: string;
-  terminal_a: string;
-  terminal_b: string;
-}
+/** The columns the diff reads. */
+const LINE_FIELDS = [
+  'id',
+  'display_name',
+  'category',
+  'network_region',
+  'terminal_a',
+  'terminal_b',
+] as const;
+
+export type DiffLine = Record<(typeof LINE_FIELDS)[number], string>;
 
 export interface DiffStop {
   line_id: string;
@@ -76,15 +79,6 @@ export interface Comparison {
   stopChanges: StopChange[];
 }
 
-const LINE_FIELDS = [
-  'id',
-  'display_name',
-  'category',
-  'network_region',
-  'terminal_a',
-  'terminal_b',
-] as const;
-
 function required(
   row: CsvRow,
   column: string,
@@ -106,25 +100,15 @@ export function snapshotOf(
   stops: readonly CsvRow[],
 ): Snapshot {
   return {
-    lines: lines.map((row, index) => {
-      const [
-        id,
-        display_name,
-        category,
-        network_region,
-        terminal_a,
-        terminal_b,
-      ] = LINE_FIELDS.map(column => required(row, column, 'lines.csv', index));
-
-      return {
-        id,
-        display_name,
-        category,
-        network_region,
-        terminal_a,
-        terminal_b,
-      };
-    }),
+    lines: lines.map(
+      (row, index) =>
+        Object.fromEntries(
+          LINE_FIELDS.map(column => [
+            column,
+            required(row, column, 'lines.csv', index),
+          ]),
+        ) as DiffLine,
+    ),
     stops: stops.map((row, index) => ({
       line_id: required(row, 'line_id', 'line_stops.csv', index),
       stop_name: required(row, 'stop_name', 'line_stops.csv', index),
