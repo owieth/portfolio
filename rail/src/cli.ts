@@ -20,7 +20,6 @@
  *   pnpm diff:data --base HEAD~1
  *   pnpm recon:data
  *   pnpm seed:data
- *   pnpm rides:data
  *   pnpm reconcile:data
  *   pnpm reconcile:data --apply
  *   pnpm trips:data
@@ -54,7 +53,6 @@ import { RECONCILE_FLAGS, parseReconcileOptions } from './reconcile/options.ts';
 import { assignRegions } from './regions.ts';
 import { loadRules } from './regions/rules.ts';
 import { reportFeed, writeReport } from './report.ts';
-import { writeRides } from './rides.ts';
 import { flagSeasonal } from './seasonal.ts';
 import { seedLines } from './seed.ts';
 import { loadFunicularSeed } from './seed/funiculars.ts';
@@ -70,7 +68,6 @@ const COMMANDS = [
   'diff',
   'recon',
   'seed',
-  'rides',
   'reconcile',
   'trips',
 ] as const;
@@ -81,7 +78,6 @@ const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdat
        pnpm diff:data [--base <git ref>]
        pnpm recon:data [--year <year>] [--source opentransportdata|geops]
        pnpm seed:data
-       pnpm rides:data
        pnpm reconcile:data [--apply] [--dir <path>]
        pnpm trips:data [--apply]
 
@@ -90,7 +86,6 @@ const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdat
   diff       compare the generated lines.csv and line_stops.csv against the committed ones
   recon      profile the feed into RECON.md, before anything models it
   seed       write supabase/seeds/rail.sql from the committed lines.csv and line_stops.csv
-  rides      write supabase/seeds/rail_rides.sql from the calendar export in data/raw/
   reconcile  plan, or with --apply write, the CSVs into Supabase without undoing hand edits
   trips      plan, or with --apply write, the rides and flights in the Trips calendar
 
@@ -303,17 +298,6 @@ async function seed(): Promise<number> {
   return 0;
 }
 
-async function rides(): Promise<number> {
-  try {
-    await writeRides(log);
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
-
-  return 0;
-}
-
 /** Like the diff, the plan goes to stdout so it can be piped into a pull request. */
 async function reconcile(values: Record<string, FlagValue>): Promise<number> {
   const options = parseReconcileOptions(values);
@@ -391,10 +375,6 @@ export async function main(argv: string[]): Promise<number> {
 
   if (command === 'seed') {
     return seed();
-  }
-
-  if (command === 'rides') {
-    return rides();
   }
 
   if (command === 'reconcile') {
