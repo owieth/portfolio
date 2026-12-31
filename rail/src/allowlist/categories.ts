@@ -21,7 +21,6 @@
 export interface CategoryFacts {
   /** The `route_type` this code sits on in the feed. Exactly one, per the recon. */
   routeType: number;
-  label: string;
 }
 
 /**
@@ -30,22 +29,22 @@ export interface CategoryFacts {
  * reader of `lines.csv` recognises `IR` where they would have to decode a slug.
  */
 export const CATEGORIES = {
-  ZUG: { routeType: 100, label: 'Unspecified' },
-  TGV: { routeType: 101, label: 'TGV' },
-  IC: { routeType: 102, label: 'InterCity' },
-  EC: { routeType: 102, label: 'EuroCity' },
-  ICE: { routeType: 102, label: 'InterCityExpress' },
-  RJX: { routeType: 102, label: 'Railjet Express' },
-  IR: { routeType: 103, label: 'InterRegio' },
-  NJ: { routeType: 105, label: 'Nightjet' },
-  R: { routeType: 106, label: 'Regio' },
-  RE: { routeType: 106, label: 'RegioExpress' },
-  RB: { routeType: 106, label: 'Regionalbahn' },
-  PE: { routeType: 107, label: 'Panorama Express' },
-  S: { routeType: 109, label: 'S-Bahn' },
-  SN: { routeType: 109, label: 'S-Bahn night service' },
-  CC: { routeType: 116, label: 'Rack railway' },
-  FUN: { routeType: 1400, label: 'Funicular' },
+  ZUG: { routeType: 100 },
+  TGV: { routeType: 101 },
+  IC: { routeType: 102 },
+  EC: { routeType: 102 },
+  ICE: { routeType: 102 },
+  RJX: { routeType: 102 },
+  IR: { routeType: 103 },
+  NJ: { routeType: 105 },
+  R: { routeType: 106 },
+  RE: { routeType: 106 },
+  RB: { routeType: 106 },
+  PE: { routeType: 107 },
+  S: { routeType: 109 },
+  SN: { routeType: 109 },
+  CC: { routeType: 116 },
+  FUN: { routeType: 1400 },
 } as const satisfies Record<string, CategoryFacts>;
 
 export type Category = keyof typeof CATEGORIES;
