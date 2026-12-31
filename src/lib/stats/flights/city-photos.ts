@@ -44,19 +44,19 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BSL: {
     src: '/flights/cities/bsl.webp',
-    creator: 'Taxiarchos228',
-    license: 'Free Art License 1.3',
-    licenseUrl: 'https://artlibre.org/licence/lal/en',
-    sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Basel_-_M%C3%BCnsterpfalz1.jpg',
-  },
-  LHR: {
-    src: '/flights/cities/lhr.webp',
-    creator: 'Diego Delso',
+    creator: 'Michielverbeek',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Puente_de_la_Torre,_Londres,_Inglaterra,_2014-08-11,_DD_092.JPG',
+      'https://commons.wikimedia.org/wiki/File:Basel,_Kleinbasel_vanaf_Les_Trois_Rois_IMG_1649_2022-05-15_15.27.jpg',
+  },
+  LHR: {
+    src: '/flights/cities/lhr.webp',
+    creator: 'Mike Peel, www.mikepeel.net',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:At_London_2025_569_-_Westminster_Bridge_with_Palace_of_Westminster.jpg',
   },
   OSL: {
     src: '/flights/cities/osl.webp',
@@ -68,35 +68,35 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BOS: {
     src: '/flights/cities/bos.webp',
-    creator: 'King of Hearts',
+    creator: 'Christian David',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Boston_skyline_from_Longfellow_Bridge_September_2017_panorama_2.jpg',
+      'https://commons.wikimedia.org/wiki/File:Boston_Public_Garden_lagoon_and_200_Clarendon,_Boston,_Massachusetts.jpg',
   },
   JFK: {
     src: '/flights/cities/jfk.webp',
-    creator: 'King of Hearts',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
-    sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Lower_Manhattan_from_Jersey_City_November_2014_panorama_2.jpg',
-  },
-  VIE: {
-    src: '/flights/cities/vie.webp',
-    creator: 'C.Stadler/Bwag',
+    creator: 'Jakub Hałun',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Wien_-_Stephansdom_(1).JPG',
+      'https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_promenade,_New_York_City,_20231005_0944_2166.jpg',
+  },
+  VIE: {
+    src: '/flights/cities/vie.webp',
+    creator: 'Mike Peel, www.mikepeel.net',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:At_Vienna_2025_026_-_Wiener_Riesenrad.jpg',
   },
   RHO: {
     src: '/flights/cities/rho.webp',
     creator: 'Ввласенко',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Pier_at_Lindos._Rhodes,_Greece.jpg',
+      'https://commons.wikimedia.org/wiki/File:Boat_trip_to_Stegna._Rhodes,_Greece.jpg',
   },
   AMS: {
     src: '/flights/cities/ams.webp',
@@ -116,19 +116,19 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BER: {
     src: '/flights/cities/ber.webp',
-    creator: 'Thomas Wolf, www.foto-tw.de',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
+    creator: 'Anastasiya Lvova',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_morgens.jpg',
+      'https://commons.wikimedia.org/wiki/File:Rotes_Rathaus_und_Berliner_Fernsehturm.jpg',
   },
   ARN: {
     src: '/flights/cities/arn.webp',
-    creator: 'Julian Herzog',
-    license: 'CC BY 4.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+    creator: 'ArildV',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Skeppsbrokajen_Gamla_Stan_from_Skeppsholmen_Stockholm_2016_01.jpg',
+      'https://commons.wikimedia.org/wiki/File:Stockholms_stadshus_February_2026_06.jpg',
   },
   CPH: {
     src: '/flights/cities/cph.webp',
@@ -140,10 +140,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BCN: {
     src: '/flights/cities/bcn.webp',
-    creator: 'Bernard Gagnon',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Park_G%C3%BCell_01.jpg',
+    creator: 'kallerna',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:Sagrada_Familia_Barcelona_2.jpg',
   },
   KRK: {
     src: '/flights/cities/krk.webp',
