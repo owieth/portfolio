@@ -95,6 +95,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('c58f44db-7cbe-5c7c-9386-b409cf600bbb', 'fernverkehr:IC2', '2018-07-14', '8505300', '8503000'), -- placeholder date, the day is not known
   ('63dd8b73-36d7-515f-b99d-5d0ac851d7af', 'fernverkehr:IC1', '2018-07-14', '8503000', '8507000'), -- placeholder date, the day is not known
   ('ce923107-4d3e-5395-bd05-ec3f69029654', 's-bahn-bern:S7', '2018-08-11', '8507000', '8507063'), -- placeholder date, neither the year nor the day is known
+  ('b70c4137-e548-5733-ab94-f62828aa7cf3', 's-bahn-bern:S7', '2018-08-11', '8507063', '8507000'), -- placeholder date, neither the year nor the day is known
   ('2221bae0-5be6-56de-b2a5-3d6a3370e82c', 'fernverkehr:IC8', '2018-08-26', '8507000', '8503000'),
   ('bb0b9b91-a053-59ec-87dc-72280a37aa0f', 'fernverkehr:IC8', '2018-08-26', '8503000', '8507000'),
   ('41555cdf-047c-59c4-a7ec-5f3437ff8e51', 's-bahn-bern:RE1', '2018-09-01', '8507000', '8507475'),
@@ -159,6 +160,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('b68a7611-f296-5388-84e7-9c32ad4de31d', 'fernverkehr:IC1', '2020-07-06', '8503000', '8507000'),
   ('380c0d14-9715-57ed-8526-32ca402a54fc', 's-bahn-bern:S9', '2020-07-06', '8507000', '8508055'),
   ('451f2e3a-802d-51ea-aced-f6a0d7c35e1e', 's-bahn-bern:S7', '2020-08-15', '8507000', '8507063'), -- placeholder date, neither the year nor the day is known
+  ('100ff2b8-6823-5de7-ba54-df2c3c24e86a', 's-bahn-bern:S7', '2020-08-15', '8507063', '8507000'), -- placeholder date, neither the year nor the day is known
   ('4d9e2d87-134d-59a5-93d0-c4cbe47cfb4e', 's-bahn-bern:S6', '2020-09-12', '8507000', '8507089'), -- placeholder date, neither the year nor the day is known
   ('6886c780-687a-5e73-95f5-468e52c797af', 's-bahn-bern:S6', '2020-09-12', '8507089', '8507000'), -- placeholder date, neither the year nor the day is known
   ('d784d246-98a2-5232-825e-914de5a714aa', 's-bahn-bern:S8', '2020-10-03', '8507000', '8508059'), -- placeholder date, the day is not known
