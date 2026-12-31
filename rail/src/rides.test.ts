@@ -134,6 +134,22 @@ describe('renderRidesFrom', () => {
     ).rejects.toThrow(/two office events on 2026-09-24/);
   });
 
+  it('finds a renumbered line under the id the timetable has now', async () => {
+    const days = Array.from({ length: 12 }, (_, day) =>
+      office(`202402${String(day + 1).padStart(2, '0')}`, 'Möriken-Wildegg'),
+    );
+
+    await writeFile(path, ics(...days));
+
+    const { rides, sql } = await renderRidesFrom({
+      ics: path,
+      through: '2026-09-26',
+    });
+
+    expect(rides.map(({ lineId }) => lineId)).toContain('fernverkehr:EC6');
+    expect(sql).toContain("'fernverkehr:EC:8500010-8501609'");
+  });
+
   it('refuses a ride whose stop is not on its line', async () => {
     await writeFile(
       join(dir, 'line_stops.csv'),

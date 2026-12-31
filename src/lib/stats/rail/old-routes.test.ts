@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -20,13 +21,23 @@ describe('oldRoutesOn', () => {
     expect(oldRoutesOn('2020-12-13', [ROUTE])).toEqual([]);
   });
 
-  it('has the Ceneri and the Gotthard open in 2010, and neither now', () => {
+  it('has every route open in 2010, and none in the 2027 timetable', () => {
     expect(oldRoutesOn('2010-06-16').map(({ name }) => name)).toEqual([
       'Monte Ceneri',
       'Gotthard',
+      'IC5 to Genève',
     ]);
-    expect(oldRoutesOn('2026-11-02')).toEqual([]);
-    expect(OLD_ROUTES).toHaveLength(2);
+    expect(oldRoutesOn('2026-12-13')).toEqual([]);
+    expect(OLD_ROUTES).toHaveLength(3);
+  });
+
+  it('names only stations the network has', () => {
+    const seed = readFileSync('supabase/seeds/rail.sql', 'utf8');
+    const unknown = OLD_ROUTES.flatMap(({ stops }) => stops).filter(
+      didok => !seed.includes(`'${didok}'`),
+    );
+
+    expect(unknown).toEqual([]);
   });
 });
 

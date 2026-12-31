@@ -164,15 +164,14 @@ seeded id the feed already has stops the build. A seeded stop that a feed line
 of the same category now serves is logged, so the entry comes out at the next
 December refresh rather than riding along as a second copy.
 
-The 2026 file has one entry. The recon found every privately run funicular it
-searched for in the feed, so the rest were found by cross-checking the
-service-point register's `CABLE_RAILWAY` points against the feed's 53 funicular
-routes. The only operator that came back unmatched and open to the public was
-KWO Seilbahnen's **Gelmerbahn**, Handegg to Gelmersee. Its stations are in the
-register, but the feed has no route between them. The other unmatched points are
-Zurich Airport's airside Skymetro and a handful of placeholder entries, and
-neither is a line to ride. Linth-Limmern, a power-station funicular, has no
-stop in the register at all.
+The file is empty for 2027. In 2026 it had one entry. The recon found every
+privately run funicular it searched for in the feed, so the rest were found by
+cross-checking the service-point register's `CABLE_RAILWAY` points against the
+feed's 53 funicular routes. The only operator that came back unmatched and open
+to the public was KWO Seilbahnen's **Gelmerbahn**, Handegg to Gelmersee, and the
+2027 feed has its route. The other unmatched points are Zurich Airport's airside
+Skymetro and a handful of placeholder entries, and neither is a line to ride.
+Linth-Limmern, a power-station funicular, has no stop in the register at all.
 
 Like every other line, a seeded one goes into `rail_lines` when the tables are
 seeded. From then on it is edited in Postgres, and the file is a record of why it
@@ -192,10 +191,10 @@ have included and the exclusion below would never have caught.
 - **Included** — `IC`, `EC`, `ICE`, `RJX`, `TGV`, `IR`, `PE`, `S`, `SN`, `R`,
   `RE`, `RB`, `NJ`, `CC` and `ZUG` — all within `route_type` 100 to 116 — plus
   funiculars (`FUN`, 1400). 676 of the feed's 5,170 routes.
-- **Excluded** — `EXT` special-event trains (117), `TER` (106), buses (`B`,
-  `EV`, `EXB`, `BN`, `BP`, `RUB`, `CAR` — 2xx and 7xx), trams (`T`, 900), metro
-  (`M`, 401), boats (`BAT`, `FAE`, 1000), aerial lifts and gondolas (`PB`, `GB`,
-  `SL`, 1300), lifts (`ASC`, 1303) and taxis (`TX`, 1500).
+- **Excluded** — `EXT` and `AG` special-event trains (117), `TER` (106), buses
+  (`B`, `EV`, `EXB`, `BN`, `BP`, `RUB`, `CAR` — 2xx and 7xx), trams (`T`, 900),
+  metro (`M`, 401), boats (`BAT`, `FAE`, 1000), aerial lifts and gondolas (`PB`,
+  `GB`, `SL`, 1300), lifts (`ASC`, 1303) and taxis (`TX`, 1500).
 
 The foreign categories were the open question the recon left to #468, and the
 cut runs between `TER` and the rest. `TER` is 190 routes of SNCF's French
@@ -442,7 +441,7 @@ draws it and never mixes two. The rules live in `src/match/rules.ts`.
    fragment of a word, so `RB` is not the `RBS`.
 3. **`endpoints`**: the relation ends at the line's two terminals, whatever its
    tags say. This is how funiculars mapped by name only are found, like the
-   Sunnegga and the hand-seeded Gelmerbahn.
+   Sunnegga and the Gelmerbahn.
 
 Tags only nominate a relation. The feed has an `S1` in five regions and OSM has
 a relation for each, so every nomination is checked against the line's
@@ -703,10 +702,10 @@ A failure names the line and what was expected of it, `IC1: expected
 fernverkehr:IC1 from Genève-Aéroport to St. Gallen, but …`, and fails the build
 before anything is written.
 
-The Rigi check allows one line more than two: `CC 88`, the winter service from
+The Rigi check allows one line more than two: `CC R88`, the winter service from
 Vitznau to Rigi Kaltbad-First over the Vitznau line's own track, which the feed
 numbers separately. Any other Rigi Bahnen line fails it. The expectations are
-the 2026 feed's facts, not rules: when a December feed changes one for real, the
+the 2027 feed's facts, not rules: when a December feed changes one for real, the
 case is edited after reading the diff.
 
 ## Data sources
@@ -1051,7 +1050,9 @@ dry-run before applying it.
    first, because the Overpass cache never expires. Then run
    `pnpm build:data`. Expect a download, a few minutes of Overpass retries, and
    a log that ends with the line count. A failed check stops the build before
-   it writes the artifacts, so the committed files stay as they were.
+   it writes the artifacts, so the committed files stay as they were. A spot
+   check fails when one of its lines has a new number, like the Rigi's `CC-81`
+   becoming `CC-R81`: change `src/spotcheck.ts` and build again.
 4. **Read the diff.** Run `pnpm diff:data`. It compares the `lines.csv` and
    `line_stops.csv` the build just wrote with the ones at `HEAD`. The Markdown
    it prints is what to read. `git diff` is not: every `route_id` carries the
@@ -1083,17 +1084,28 @@ dry-run before applying it.
    with no OSM match, and the names to check. An unrecognised `route_desc` or a
    doubted station in the feed checks means a step needs a code change before
    the snapshot is worth committing.
-6. **Commit the snapshot.** Run `pnpm seed:data`, then commit the five
-   artifacts and `supabase/seeds/rail.sql` alone, as
+6. **Move the rides.** Rides point at line ids, and the reconcile never touches
+   a ride. Run `pnpm seed:data`, then `pnpm test rail`: `renumbered.test.ts`
+   lists every logged ride on a line that is gone. Find the line's new id in the
+   diff, or the same train's other line by comparing their stops. Add the pair to
+   `src/rides/renumbered.ts`, change `line_id` in the seeds and keep the ride's
+   own id, and write a migration that does the same to the live rows, like
+   `20261231130000_move_rides_to_renumbered_lines.sql`. If the line has a
+   crossing in `src/lib/stats/rail/abroad.ts`, change its id there too.
+7. **Commit the snapshot.** Commit the five artifacts, `supabase/seeds/rail.sql`,
+   the spot check and the moved rides together, as
    `chore(rail): commit the 2027 snapshot`, and paste the output of
    `pnpm diff:data` into the pull request. `--base` repeats the diff against
    any other commit afterwards, for example `pnpm diff:data --base HEAD~1`.
-7. **Reconcile.** Run `pnpm reconcile:data`, which is a dry run. Its inserts,
+8. **Reconcile.** Run `pnpm reconcile:data`, which is a dry run. Its inserts,
    updates and flagged-missing lines should match the diff's added, changed
    and removed lines, with every renumbered pair on both sides. Read its
    skipped fields too: each is a hand edit the feed now disagrees with. Once
    they match, run `pnpm reconcile:data --apply`. Neither `pnpm build:data`
    nor `pnpm diff:data` writes to Supabase.
+9. **Push the migration, then merge.** The migration needs the new lines, so it
+   comes after the reconcile; before it, the foreign key refuses it. Merging
+   last deploys the new map with the new rows already there.
 
 The `Rail data` workflow in `.github/workflows/rail.yml` runs the same build
 from a fresh checkout, on demand only. Run it before the December refresh, and

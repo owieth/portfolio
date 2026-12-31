@@ -2,6 +2,7 @@ import type { Position } from 'geojson';
 
 import { RAIL_MAP_BOX } from '@/lib/stats/rail/bounds';
 import ice12 from '@/lib/stats/rail/ice12-track.json';
+import tgv612b from '@/lib/stats/rail/tgv612b-track.json';
 
 /**
  * Stations past the border a ride can end at. The feed stops every line at
@@ -51,14 +52,20 @@ const BERLIN_HBF: AbroadStation = {
 };
 
 export const CROSSINGS: Crossing[] = [
-  { lineId: 'fernverkehr:EC6', border: '8501609', station: MILANO_CENTRALE },
   {
-    lineId: 'fernverkehr:TGV-612B',
+    lineId: 'fernverkehr:EC:8500010-8501609',
+    border: '8501609',
+    station: MILANO_CENTRALE,
+  },
+  // Neither the TGV nor the ICE has geometry in `lines.geojson`, so the track
+  // past Basel is an OSM relation's, the TGV 612B's and the ICE 12's, cut at the
+  // map's edge (see the JSON files).
+  {
+    lineId: 'fernverkehr:TGV:8500010-8503000',
     border: '8500010',
     station: PARIS_GARE_DE_LYON,
+    track: tgv612b.parts,
   },
-  // No ICE has geometry in `lines.geojson`, so its track north of Basel Bad Bf
-  // is the ICE 12's OSM relation, cut at the map's edge (see the JSON file).
   {
     lineId: 'fernverkehr:ICE:8500090-8507492',
     border: '8500090',

@@ -7,6 +7,9 @@
 -- `on conflict (id) do nothing`, so a second push cannot double the log. The
 -- cost is that the same stretch on the same line twice in one day needs one of
 -- them entered in Studio.
+--
+-- A ride on a line that a timetable change renumbered is on the line's new id
+-- and keeps the ride id it was logged with (`rail/src/rides/renumbered.ts`).
 
 insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) values
   ('f8d99b0f-8fc4-5b55-a3d9-c72517e014b1', 'interlaken-heimwehfluh:FUN-2360', '2006-07-15', '8507349', '8507367'), -- placeholder date, 2000s, the day is not known
@@ -15,8 +18,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('47651936-3501-5509-a7d1-cdc0b3dcd559', 'harderbahn:FUN-2361', '2007-07-21', '8507369', '8507368'), -- placeholder date, 2000s, the day is not known
   ('48ed7981-b1ed-5e07-a1f6-00b050dc88bb', 'interlaken-heimwehfluh:FUN-2360', '2008-07-19', '8507349', '8507367'), -- placeholder date, 2000s, the day is not known
   ('4a8a23d4-a1dc-50ed-a100-cf34d27a2b92', 'interlaken-heimwehfluh:FUN-2360', '2008-07-19', '8507367', '8507349'), -- placeholder date, 2000s, the day is not known
-  ('e545c9cc-a0ab-5cef-b867-3d3a899c815e', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
-  ('357baa68-c2e3-5f0b-a19a-3df8679ac041', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('e545c9cc-a0ab-5cef-b867-3d3a899c815e', 'brienz-rothorn-bahn-ag:CC-T7', '2009-07-18', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('357baa68-c2e3-5f0b-a19a-3df8679ac041', 'brienz-rothorn-bahn-ag:CC-T7', '2009-07-18', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
   ('758d5a1d-88c0-5dc8-bcf3-7dffa3c816b6', 'fernverkehr:IC1', '2010-06-14', '8507000', '8503000'),
   ('bbcd0422-f74f-56f1-92c6-6e8bb0cc0d6a', 'fernverkehr:IC3', '2010-06-14', '8503000', '8509000'),
   ('b54870b0-c41b-54e1-ab4f-ab2cc4b00616', 'fernverkehr:PE-GEX', '2010-06-14', '8509000', '8515296'),
@@ -27,8 +30,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('a00ebf05-850e-5d5f-afee-c3cd5f44f98a', 'ferrovie-autolinee-regionali-ticinesi:RE73', '2010-06-16', '8505470', '8505593'),
   ('8f0f2667-2b3f-5512-9c19-b295ef6ab4ab', 's-bahn-bern:RE1', '2010-06-16', '8501950', '8501609'),
   ('0c761b05-11bc-5cea-bdc9-7a215dc0d229', 'fernverkehr:IC8', '2010-06-16', '8501609', '8507000'),
-  ('db1e2229-bc51-580e-ad91-72fdc5f62762', 'brienz-rothorn-bahn-ag:CC-7', '2011-07-16', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
-  ('84275044-f9e5-5013-b75a-f9f6c9121dc9', 'brienz-rothorn-bahn-ag:CC-7', '2011-07-16', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('db1e2229-bc51-580e-ad91-72fdc5f62762', 'brienz-rothorn-bahn-ag:CC-T7', '2011-07-16', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('84275044-f9e5-5013-b75a-f9f6c9121dc9', 'brienz-rothorn-bahn-ag:CC-T7', '2011-07-16', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
   ('35d54cfd-df7f-563e-88b3-7d535988c863', 's-bahn-bern:RE12', '2012-05-21', '8507000', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
   ('0fffad87-c0de-5dc8-889f-faf370e8c035', 'montreux-oberland-bernois:R30', '2012-05-21', '8507290', '8507271'), -- placeholder date, spring 2012 or so, the day is not known
   ('d402a8b1-4357-5c0d-8770-4a8334870b9b', 'montreux-oberland-bernois:R30', '2012-05-25', '8507271', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
@@ -37,8 +40,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('1f98d8bf-4c8f-55bf-b5d6-be4d5f2df8cf', 'rer-fribourg:S30', '2012-06-11', '8504100', '8504130'),
   ('78b12977-c130-5ffb-9ed7-295e722e9e7b', 'rer-fribourg:S30', '2012-06-15', '8504130', '8504100'),
   ('878f14d7-d94a-5383-b2b1-035e11342fd7', 'fernverkehr:IC1', '2012-06-15', '8504100', '8507000'),
-  ('5e02fcb1-ea0f-5a22-bd11-288d2f67b85f', 'brienz-rothorn-bahn-ag:CC-7', '2013-07-20', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
-  ('457172f0-610a-546f-80b3-a82650a631d5', 'brienz-rothorn-bahn-ag:CC-7', '2013-07-20', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('5e02fcb1-ea0f-5a22-bd11-288d2f67b85f', 'brienz-rothorn-bahn-ag:CC-T7', '2013-07-20', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
+  ('457172f0-610a-546f-80b3-a82650a631d5', 'brienz-rothorn-bahn-ag:CC-T7', '2013-07-20', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
   ('d64e0e2c-420b-589e-931e-f34323243384', 'fernverkehr:IC1', '2014-06-16', '8507000', '8501120'),
   ('2b12669a-0ea2-5554-b443-49622fec44e3', 'fernverkehr:IC5', '2014-06-16', '8501120', '8504200'),
   ('a2439612-6bc0-578e-8c5f-da7aa9b08484', 'arc-jurassien:R13', '2014-06-16', '8504200', '8504203'),
@@ -109,13 +112,13 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('ad06b4c8-03c5-5e2e-84c3-eb249ecee567', 'fernverkehr:IC8', '2018-09-22', '8507000', '8507483'),
   ('76e70211-3009-513d-8c0e-2a547b0f4911', 'fernverkehr:IC8', '2018-09-29', '8507000', '8501605'),
   ('7fd18558-9e48-5c54-a856-44e72919265d', 'matterhorn-gotthard-bahn-bvz:R41', '2018-09-29', '8501605', '8501689'),
-  ('0b1afae4-1356-54f8-95eb-428adaf92849', 'gornergratbahn:CC-48', '2018-09-29', '8501690', '8501694'),
-  ('d73114a2-306f-5b73-954e-dc8625129689', 'gornergratbahn:CC-48', '2018-09-29', '8501694', '8501690'),
+  ('0b1afae4-1356-54f8-95eb-428adaf92849', 'gornergratbahn:CC-R48', '2018-09-29', '8501690', '8501694'),
+  ('d73114a2-306f-5b73-954e-dc8625129689', 'gornergratbahn:CC-R48', '2018-09-29', '8501694', '8501690'),
   ('884a163a-95e9-5bb2-a501-6e0054907c8e', 'matterhorn-gotthard-bahn-bvz:R41', '2018-09-29', '8501689', '8501605'),
   ('0aa77b9b-8f1d-5555-a02a-f80902311bdf', 'fernverkehr:IC8', '2018-09-29', '8501605', '8507000'),
   ('9276c050-e419-5618-9ba0-500fd021f3c4', 'fernverkehr:IC1', '2018-10-06', '8507000', '8503000'),
   ('97a3ed74-7706-5ddb-862d-17c33accfa8d', 'fernverkehr:IR70', '2018-10-06', '8503000', '8505000'),
-  ('66ee7a86-bed6-57a1-9279-a320ff084968', 'fernverkehr:IRLIX', '2018-10-06', '8505000', '8507492'),
+  ('66ee7a86-bed6-57a1-9279-a320ff084968', 'fernverkehr:IR85', '2018-10-06', '8505000', '8507492'),
   ('d505ed9a-230b-5f49-9715-b20ddd9f82a4', 'fernverkehr:IC61', '2018-10-06', '8507492', '8507000'),
   ('be5f9bd9-5971-5309-83f3-891925cb856c', 'fernverkehr:IC1', '2018-10-07', '8507000', '8501120'),
   ('9b7a5515-ccb5-55ad-99e0-660b7e1b0669', 'fernverkehr:IR90', '2018-10-07', '8501120', '8501609'),
@@ -192,7 +195,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('4ee795c6-7f64-53c8-baab-4c299b3b7d2f', 'fernverkehr:IC61', '2022-05-17', '8507000', '8500010'),
   ('1ff3f1da-16b4-5c2a-ad02-0fcdbcfda650', 'fernverkehr:IC61', '2022-05-22', '8500010', '8507000'),
   ('0f6bc063-79d1-58ca-a2bc-8fac55a415e4', 'fernverkehr:IR15', '2022-06-11', '8507000', '8505000'),
-  ('d678adb8-aac5-5fcf-b5d3-2af411fd4001', 'fernverkehr:IRLEX', '2022-06-11', '8505000', '8508391'),
+  ('d678adb8-aac5-5fcf-b5d3-2af411fd4001', 'fernverkehr:IR42', '2022-06-11', '8505000', '8508391'),
   ('39840780-a891-5d5c-839f-b52aabdcd076', 'fernverkehr:IR70', '2022-06-12', '8505000', '8503000'),
   ('abc94a38-841d-506a-a4ef-effffd25b8ce', 'fernverkehr:IC1', '2022-06-12', '8503000', '8507000'),
   ('98a64f88-ef19-5d6d-9e27-c3491858949f', 'fernverkehr:IC1', '2022-06-22', '8507000', '8506302'),
@@ -233,9 +236,9 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('01e24d8f-fea7-56c1-8337-746cea5cb131', 's-bahn-bern:RE5', '2023-03-04', '8507000', '8500207'), -- placeholder date, the day is not known
   ('3831a725-2575-539f-aa74-176bbdac645c', 's-bahn-bern:RE5', '2023-03-04', '8500207', '8507000'), -- placeholder date, the day is not known
   ('596c97d7-fb18-5552-9495-bbd536e0b8df', 'fernverkehr:IC61', '2023-04-03', '8507000', '8500010'),
-  ('8a3338a6-1945-5b0e-ac0d-2d93cad1baae', 'fernverkehr:TGV-612B', '2023-04-03', '8500010', '8768600'),
+  ('8a3338a6-1945-5b0e-ac0d-2d93cad1baae', 'fernverkehr:TGV:8500010-8503000', '2023-04-03', '8500010', '8768600'),
   ('daf69743-37db-5006-ba05-29b15528ded4', 'fernverkehr:IC61', '2023-04-08', '8500010', '8507000'),
-  ('8aee878e-964e-5b14-a908-12a39b97b866', 'fernverkehr:TGV-612B', '2023-04-08', '8768600', '8500010'),
+  ('8aee878e-964e-5b14-a908-12a39b97b866', 'fernverkehr:TGV:8500010-8503000', '2023-04-08', '8768600', '8500010'),
   ('fc9b9221-5395-5f19-afe9-50669bed9da7', 'fernverkehr:IC61', '2023-05-15', '8507000', '8500010'),
   ('e2be4065-f9f3-51c9-854e-cad6d10ed562', 'fernverkehr:IC61', '2023-05-22', '8500010', '8507000'),
   ('27787dc0-3ac1-59be-b92c-c3b3aba3ea8f', 's-bahn-zuerich:S5', '2023-06-17', '8503000', '8502204'), -- placeholder date, the day is not known
@@ -268,8 +271,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('4b8e4454-eb07-53ab-a00d-1c439c9775bd', 'fernverkehr:IC8', '2024-10-20', '8501609', '8507000'),
   ('75ceb0ef-03db-55ad-b4a1-92483f797fbc', 'fernverkehr:PE-GPX', '2025-01-25', '8507271', '8501394'),
   ('9f2ec79d-cbb5-5104-be3a-f2b06e9d7659', 'fernverkehr:PE-30', '2025-01-25', '8501394', '8507271'),
-  ('193af3ab-ce1d-5c09-aa73-eb1cbca13b39', 'fernverkehr:EC6', '2025-01-31', '8507000', '8301700'),
-  ('847c0e51-e146-5828-badb-65a0a0aab6cf', 'fernverkehr:EC6', '2025-02-02', '8301700', '8507000'),
+  ('193af3ab-ce1d-5c09-aa73-eb1cbca13b39', 'fernverkehr:EC:8500010-8501609', '2025-01-31', '8507000', '8301700'),
+  ('847c0e51-e146-5828-badb-65a0a0aab6cf', 'fernverkehr:EC:8500010-8501609', '2025-02-02', '8301700', '8507000'),
   ('7715d5c8-fa41-5be5-910f-9c2a9b6038e1', 'fernverkehr:IC1', '2025-02-15', '8507000', '8506210'),
   ('656b37eb-b76e-556d-8e15-c6c10e852116', 's-bahn-st-gallen:S23', '2025-02-15', '8506210', '8506290'),
   ('4b7bc1cd-e487-5ab4-987a-d23e5576871f', 's-bahn-st-gallen:S23', '2025-02-16', '8506290', '8506210'),
@@ -360,7 +363,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('dc5228c3-34d2-5314-aa97-abed03dfe72a', 'fernverkehr:IR15', '2026-07-31', '8507000', '8505000'),
   ('e895606c-ba3a-588e-ac32-56540752b675', 'fernverkehr:IR15', '2026-08-01', '8505000', '8507000'),
   ('c621d2bb-79e6-5178-a5ef-1e5c39254e75', 'fernverkehr:IR15', '2026-08-01', '8507000', '8505000'),
-  ('82e1fb39-b33f-5331-bf8c-370391399264', 'fernverkehr:IRLIX', '2026-08-09', '8505000', '8507492'),
+  ('82e1fb39-b33f-5331-bf8c-370391399264', 'fernverkehr:IR85', '2026-08-09', '8505000', '8507492'),
   ('f2d39eea-c9e5-5e90-a4dd-196b506787ec', 's-bahn-bern:S1', '2026-08-09', '8507005', '8507000'),
   ('644741e2-05db-5392-bad3-c747e0022fd5', 'fernverkehr:IR15', '2026-08-09', '8507000', '8505000'),
   ('40455d76-556f-50a8-89a7-c9e446882346', 'fernverkehr:IR15', '2026-08-12', '8505000', '8507000'),
@@ -387,9 +390,9 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('51350c18-5e6f-502a-8868-d1f48a93074d', 's-bahn-zuerich:S16', '2026-09-16', '8503000', '8503006'),
   ('d3b7ae49-31fb-55d9-b118-d7bfa1df646a', 's-bahn-zuerich:S16', '2026-09-16', '8503006', '8503000'),
   ('68d3e9e1-574b-5058-98fb-c854c0aaf9b9', 'fernverkehr:IR70', '2026-09-16', '8503000', '8505000'),
-  ('71a06aa1-1291-5853-976d-f9b2467a6583', 'rigi-bahnen-ag:CC-82', '2026-09-19', '8508464', '8505069'),
-  ('e88c158f-c29e-5f26-aea8-c9deeaccf3c1', 'rigi-bahnen-ag:CC-81', '2026-09-19', '8505069', '8505063'),
-  ('97f1ff84-b4f9-5843-bd22-59239d108ac8', 'fernverkehr:IR-VAE', '2026-09-19', '8505004', '8505000'),
+  ('71a06aa1-1291-5853-976d-f9b2467a6583', 'rigi-bahnen-ag:CC-R82', '2026-09-19', '8508464', '8505069'),
+  ('e88c158f-c29e-5f26-aea8-c9deeaccf3c1', 'rigi-bahnen-ag:CC-R81', '2026-09-19', '8505069', '8505063'),
+  ('97f1ff84-b4f9-5843-bd22-59239d108ac8', 'fernverkehr:IR32', '2026-09-19', '8505004', '8505000'),
   ('86486b6e-25d5-5c8d-9a90-6fafd8f631ca', 'fernverkehr:IR75', '2026-09-19', '8505000', '8503202'),
   ('b91f54a1-00e8-527b-998c-8997ff26008e', 's-bahn-zuerich:S2', '2026-09-19', '8503202', '8503206'),
   ('aac5ac87-8a7e-5fb9-abfd-7c1f4a59c729', 's-bahn-zuerich:S2', '2026-09-19', '8503206', '8503202'),
@@ -439,7 +442,7 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('561dc13a-31e2-51d8-b37b-12b25c47eedf', 'fernverkehr:IR70', '2026-10-14', '8502204', '8505000'),
   ('ed61bf78-be96-5c37-871b-33fd55a23c9e', 'fernverkehr:IR70', '2026-10-15', '8505000', '8502204'),
   ('7dbb71c6-063d-5ddc-b0d7-59dc8e4832cf', 'fernverkehr:IR70', '2026-10-15', '8502204', '8505000'),
-  ('fedac514-4b68-5d2c-b863-d6857638a58e', 'fernverkehr:IR-VAE', '2026-10-17', '8505000', '8505004'),
+  ('fedac514-4b68-5d2c-b863-d6857638a58e', 'fernverkehr:IR32', '2026-10-17', '8505000', '8505004'),
   ('4158bffd-ffcd-51a6-a181-8cafa72354a2', 'fernverkehr:IC21', '2026-10-17', '8505004', '8505000'),
   ('1f9bb7c6-bb66-5fd6-9c0f-78b8309f13d8', 'fernverkehr:IR70', '2026-10-19', '8505000', '8502204'),
   ('b4609532-6d59-546b-9c3c-3af2252a9ccc', 'fernverkehr:IR70', '2026-10-19', '8502204', '8505000'),
@@ -492,9 +495,9 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('526dfb61-e114-58e4-82a1-b29f59c7f7a4', 's-bahn-bern:S9', '2026-11-17', '8507000', '8508055'),
   ('a8f32bdf-25b7-51a4-85a4-f1cb983c9c66', 's-bahn-bern:S9', '2026-11-17', '8508055', '8507000'),
   ('42b5cc4c-b6fe-55ee-9f86-8905b1e1e69e', 'fernverkehr:IR15', '2026-11-17', '8507000', '8505000'),
-  ('0dd56e4c-538d-5ca4-963d-eb0f2626be84', 'rigi-bahnen-ag:CC-82', '2026-11-20', '8508464', '8505075'),
-  ('96eda797-e069-56d4-b3dc-5d463d299c1a', 'rigi-bahnen-ag:CC-82', '2026-11-20', '8505069', '8505074'),
-  ('1849ec07-6b1c-50e3-91a0-3702843477e0', 'rigi-bahnen-ag:CC-82', '2026-11-20', '8505074', '8508464'),
+  ('0dd56e4c-538d-5ca4-963d-eb0f2626be84', 'rigi-bahnen-ag:CC-R82', '2026-11-20', '8508464', '8505075'),
+  ('96eda797-e069-56d4-b3dc-5d463d299c1a', 'rigi-bahnen-ag:CC-R82', '2026-11-20', '8505069', '8505074'),
+  ('1849ec07-6b1c-50e3-91a0-3702843477e0', 'rigi-bahnen-ag:CC-R82', '2026-11-20', '8505074', '8508464'),
   ('2ccd0887-b3f9-5502-b25f-8f0f23616f9e', 's-bahn-luzern:S9', '2026-11-21', '8505000', '8502034'),
   ('9ffc3d16-a6b0-5e4c-bf31-1560f09164e7', 's-bahn-aargau:S14', '2026-11-21', '8502168', '8502165'),
   ('8e25d8ec-7edf-502e-8eee-7aa7a7d8f937', 's-bahn-aargau:S14', '2026-11-21', '8502165', '8502113'),

@@ -66,6 +66,9 @@ export interface ExcludedFacts {
  * `TGV` and `RB` are equally foreign-operated but run Swiss-facing services you
  * board from a Swiss platform, so they stay in. #468 decided this; the recon
  * deliberately left it open.
+ *
+ * `AG` is not in the recon. The 2027 feed has two routes of it, SBB trains out
+ * of Bellinzona in the small hours of Carnival Tuesday and on no other day.
  */
 export const EXCLUDED = {
   CAR: { routeType: 202, reason: 'coach' },
@@ -79,6 +82,7 @@ export const EXCLUDED = {
   T: { routeType: 900, reason: 'tram' },
   TER: { routeType: 106, reason: 'French regional network' },
   EXT: { routeType: 117, reason: 'special-event train' },
+  AG: { routeType: 117, reason: 'special-event train' },
   BAT: { routeType: 1000, reason: 'boat' },
   FAE: { routeType: 1000, reason: 'ferry' },
   GB: { routeType: 1300, reason: 'gondola' },

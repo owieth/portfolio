@@ -43,7 +43,8 @@
       "byOperator": true,
       "agencies": [
         { "id": "800693", "name": "DB Regio AG Baden-Württemberg" },
-        { "id": "06____", "name": "DB Regio AG Baden-Württemberg" },
+        { "id": "8006C4", "name": "DB Regio AG Baden-Württemberg" },
+        { "id": "8006C5", "name": "DB Regio AG Baden-Württemberg" },
         { "id": "80_VHB", "name": "FPLAN VHB SBP" },
         { "id": "807000", "name": "NeTS Planung DB" },
         { "id": "3000", "name": "Publikation nur Kursbuch/Plakat" }
@@ -75,11 +76,11 @@
         { "id": "131", "name": "Montreux-Vevey-Riviera (mtgn)" },
         { "id": "49", "name": "Ferrovie Autolinee Regionali Ticinesi" },
         { "id": "61", "name": "Transports de Martigny et Régions (mc)" },
-        { "id": "803", "name": "VerticAlp Vallée du Trient SA" },
+        { "id": "83", "name": "VerticAlp SA" },
         { "id": "44", "name": "Transports Publics Neuchâtelois SA (cmn)" },
         { "id": "73", "name": "Transports Publics Neuchâtelois SA (rvt)" },
         { "id": "371", "name": "Société coopérative du Chemin de fer - Musée Blonay-Chamby" },
-        { "id": "9014", "name": "Verein Dampfbahn Bern" },
+        { "id": "528", "name": "Emmentalbahn GmbH" },
         { "id": "3271", "name": "Association neuchâteloise des Amis du Tramway ANAT" }
       ],
       "note": "Metre-gauge and heritage operators number their lines within their own network — RhB's R1 is not the Vaud R1, and never shares a track with it."
@@ -112,8 +113,16 @@
     {
       "region": "s-bahn-zuerich",
       "lines": ["S36"],
-      "serves": [{ "didok": "8014474", "name": "Waldshut" }],
-      "note": "SBB's Koblenz–Waldshut short workings of Thurbo's S36, which would otherwise land in Aargau through Koblenz. The BLS S36 at Lyss is a different line."
+      "serves": [
+        { "didok": "8014474", "name": "Waldshut" },
+        { "didok": "8503409", "name": "Bad Zurzach" }
+      ],
+      "note": "SBB's short workings of Thurbo's S36 from Koblenz to Waldshut and Bad Zurzach, which would otherwise land in Aargau through Koblenz. The BLS S36 at Lyss is a different line."
+    },
+    {
+      "region": "s-bahn-zuerich",
+      "agencies": [{ "id": "46", "name": "Forchbahn" }],
+      "note": "The Forchbahn's S18 is a ZVV line that ends at its own Stadelhofen stop, which is not the station's."
     },
     {
       "region": "s-bahn-zuerich",
@@ -187,7 +196,8 @@
         { "didok": "8508202", "name": "Konolfingen" },
         { "didok": "8507076", "name": "Belp" },
         { "didok": "8508054", "name": "Worblaufen" },
-        { "didok": "8508267", "name": "Ramsei" }
+        { "didok": "8508267", "name": "Ramsei" },
+        { "didok": "8504194", "name": "Laupen BE" }
       ],
       "note": "Langnau i.E. is left out: Luzern's S6 ends there."
     },
@@ -257,7 +267,8 @@
         { "didok": "8504316", "name": "Le Locle" },
         { "didok": "8504304", "name": "Sonceboz-Sombeval" },
         { "didok": "8504300", "name": "Biel/Bienne" },
-        { "didok": "8500105", "name": "Moutier" }
+        { "didok": "8500105", "name": "Moutier" },
+        { "didok": "8504287", "name": "Fleurier" }
       ],
       "note": "Before Vaud, because the R13 from Biel runs on to Yverdon."
     },
@@ -288,7 +299,8 @@
         { "didok": "8501421", "name": "Monthey" },
         { "didok": "8501506", "name": "Sion" },
         { "didok": "8501605", "name": "Visp" },
-        { "didok": "8501609", "name": "Brig" }
+        { "didok": "8501609", "name": "Brig" },
+        { "didok": "8501576", "name": "Sembrancher" }
       ]
     },
     {

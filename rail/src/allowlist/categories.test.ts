@@ -98,6 +98,13 @@ describe('the recon vocabulary', () => {
 });
 
 describe('classify', () => {
+  it('excludes the carnival trains the 2027 feed calls AG', () => {
+    expect(classify('AG', '117')).toEqual({
+      kind: 'excluded',
+      reason: 'special-event train',
+    });
+  });
+
   // The acceptance criterion: nothing on a rope, a road or a rubber tyre gets in.
   describe.each(NEVER_RIDEABLE)('%s', (_mode, codes) => {
     it.each(codes)('excludes %s', code => {

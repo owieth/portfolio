@@ -1,15 +1,20 @@
 /**
- * Track a ride took before a base tunnel opened, for the map. The geometry is
- * this year's OSM, so an IC2 ridden to Lugano in 2018 would otherwise be drawn
- * through the Ceneri base tunnel it never saw.
+ * Track a ride took before a base tunnel opened or its line was cut short, for
+ * the map. The geometry is this year's OSM, so an IC2 ridden to Lugano in 2018
+ * would otherwise be drawn through the Ceneri base tunnel it never saw.
  *
  * A route is the old line's stations in running order and a line whose
  * geometry still runs over it. A leg of a ride on or before `until` with both
  * ends among `stops` is cut station by station off `via`, falling back to the
  * usual cut for a station `via` does not reach.
+ *
+ * A route with a `line` is that line's own way before it stopped calling at one
+ * of the stops. It is only for a ride to a station the line no longer has, since
+ * the line's own stops place every other ride.
  */
 export interface OldRoute {
   name: string;
+  line?: string;
   /** `YYYY-MM-DD`, the last day trains ran this way: the day before the timetable change. */
   until: string;
   via: string;
@@ -54,6 +59,27 @@ export const OLD_ROUTES: OldRoute[] = [
       '8505209', // Biasca
       '8505212', // Castione-Arbedo
       '8505213', // Bellinzona
+    ],
+  },
+  {
+    name: 'IC5 to Genève',
+    line: 'fernverkehr:IC5',
+    until: '2026-12-12',
+    via: 'fernverkehr:IC5',
+    stops: [
+      '8501008', // Genève
+      '8501037', // Morges
+      '8504200', // Yverdon-les-Bains
+      '8504221', // Neuchâtel
+      '8504300', // Biel/Bienne
+      '8500202', // Grenchen Süd
+      '8500207', // Solothurn
+      '8500218', // Olten
+      '8502113', // Aarau
+      '8503000', // Zürich HB
+      '8503016', // Zürich Flughafen
+      '8506000', // Winterthur
+      '8506302', // St. Gallen
     ],
   },
 ];

@@ -81,15 +81,17 @@ describe('clipToBox', () => {
 });
 
 describe('crossings', () => {
+  const EC_TO_MILANO = 'fernverkehr:EC:8500010-8501609';
+
   it('reads a station abroad as the border it was reached from', () => {
-    expect(swissStop('fernverkehr:EC6', '8301700')).toBe('8501609');
-    expect(crossingTo('fernverkehr:EC6', '8301700')?.station.name).toBe(
+    expect(swissStop(EC_TO_MILANO, '8301700')).toBe('8501609');
+    expect(crossingTo(EC_TO_MILANO, '8301700')?.station.name).toBe(
       'Milano Centrale',
     );
   });
 
   it('leaves a Swiss stop, and a station on another line, as they are', () => {
-    expect(swissStop('fernverkehr:EC6', '8507000')).toBe('8507000');
+    expect(swissStop(EC_TO_MILANO, '8507000')).toBe('8507000');
     expect(swissStop('fernverkehr:IC1', '8301700')).toBe('8301700');
   });
 

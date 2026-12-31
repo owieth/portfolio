@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Ride } from './plan.ts';
-import { renderRides } from './sql.ts';
+import { renderRides, rideId } from './sql.ts';
 
 const RIDES: Ride[] = [
   {
@@ -52,6 +52,20 @@ describe('renderRides', () => {
     expect(out[1]).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
+  });
+
+  it('writes a renumbered line under its new id, and keeps the ride’s own', () => {
+    const ride = { ...RIDES[0], lineId: 'fernverkehr:EC6' };
+    const sql = renderRides([ride], {
+      ...CONTEXT,
+      byLine: new Map([[ride.lineId, 1]]),
+    });
+
+    expect(sql).toContain(
+      `('${rideId(ride)}', 'fernverkehr:EC:8500010-8501609', `,
+    );
+    expect(sql).toContain('      1  fernverkehr:EC:8500010-8501609');
+    expect(sql).not.toContain('EC6');
   });
 
   it('gives the two directions of one day different ids', () => {

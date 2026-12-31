@@ -8,7 +8,7 @@
  * allowlist stops reading `route_desc`. A new feed that changes one of these
  * fails the build here, by name, before anything is written.
  *
- * The expectations are the 2026 feed's facts, not rules. When a December feed
+ * The expectations are the 2027 feed's facts, not rules. When a December feed
  * changes one for real — a terminus moves, a line is renumbered — edit the case
  * after reading the diff, the same way `REPORT.md` is read before a commit.
  */
@@ -43,7 +43,7 @@ interface ExpectedLine {
  * allowed here so that the Rigi check still fails on anything else.
  */
 const KNOWN_RIGI_EXTRAS: ReadonlySet<string> = new Set([
-  'rigi-bahnen-ag:CC-88',
+  'rigi-bahnen-ag:CC-R88',
 ]);
 
 const RIGI_BAHNEN = 'rigi-bahnen-ag';
@@ -212,20 +212,20 @@ export const SPOT_CHECKS: readonly SpotCheck[] = [
   },
   {
     line: 'Rigi (Arth-Goldau)',
-    expectation: 'rigi-bahnen-ag:CC-81 from Arth-Goldau RB to Rigi Kulm',
+    expectation: 'rigi-bahnen-ag:CC-R81 from Arth-Goldau RB to Rigi Kulm',
     check: expectLine({
-      id: 'rigi-bahnen-ag:CC-81',
-      displayName: 'CC 81',
+      id: 'rigi-bahnen-ag:CC-R81',
+      displayName: 'CC R81',
       category: 'CC',
       terminals: ['Arth-Goldau RB', 'Rigi Kulm'],
     }),
   },
   {
     line: 'Rigi (Vitznau)',
-    expectation: 'rigi-bahnen-ag:CC-82 from Vitznau to Rigi Kulm',
+    expectation: 'rigi-bahnen-ag:CC-R82 from Vitznau to Rigi Kulm',
     check: expectLine({
-      id: 'rigi-bahnen-ag:CC-82',
-      displayName: 'CC 82',
+      id: 'rigi-bahnen-ag:CC-R82',
+      displayName: 'CC R82',
       category: 'CC',
       terminals: ['Vitznau', 'Rigi Kulm'],
     }),
@@ -243,8 +243,8 @@ export const SPOT_CHECKS: readonly SpotCheck[] = [
       }
 
       const expected = new Set([
-        'rigi-bahnen-ag:CC-81',
-        'rigi-bahnen-ag:CC-82',
+        'rigi-bahnen-ag:CC-R81',
+        'rigi-bahnen-ag:CC-R82',
         ...KNOWN_RIGI_EXTRAS,
       ]);
       const others = lines.filter(
