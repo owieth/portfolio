@@ -12,19 +12,6 @@
  * diff and `REPORT.md` before committing. It never writes to Supabase; that is a
  * deliberate second step.
  *
- *   pnpm build:data
- *   pnpm build:data --year 2027
- *   pnpm build:data --source geops
- *   pnpm build:data --force
- *   pnpm diff:data
- *   pnpm diff:data --base HEAD~1
- *   pnpm recon:data
- *   pnpm seed:data
- *   pnpm reconcile:data
- *   pnpm reconcile:data --apply
- *   pnpm trips:data
- *   pnpm trips:data --apply
- *
  * Exit codes: 0 done, 1 the command line was wrong, 2 a step failed.
  */
 
