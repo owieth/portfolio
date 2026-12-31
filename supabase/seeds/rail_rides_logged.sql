@@ -169,6 +169,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('47d2d029-1bac-59f7-bfd7-ee935bb34c63', 'fernverkehr:IC1', '2022-08-20', '8506000', '8507000'),
   ('e75649a3-7f72-5d90-b60e-999e1ee1f362', 's-bahn-bern:S8', '2022-10-01', '8507000', '8508059'), -- placeholder date, the day is not known
   ('b7e6a435-ed0a-5099-a27c-15e41220aaa7', 's-bahn-bern:S8', '2022-10-01', '8508059', '8507000'), -- placeholder date, the day is not known
+  ('0c434155-c22c-5156-aea2-a90226990349', 's-bahn-zuerich:S7', '2022-10-06', '8503000', '8503110'),
+  ('043c1421-e554-531d-8e66-c3c3c67fc6cd', 's-bahn-zuerich:S15', '2022-10-06', '8503110', '8503000'),
   ('3e40dc6e-8119-5a27-93a1-17cbf839b3c1', 'fernverkehr:IC1', '2022-10-27', '8507000', '8503016'),
   ('894d408d-869c-55ca-a1a3-a539b33dcb8a', 'fernverkehr:IC1', '2022-10-31', '8503016', '8507000'),
   ('146a7cfe-f249-5603-81b7-80a4d8d4d8ed', 'fernverkehr:IC81', '2022-11-02', '8507000', '8503000'),
