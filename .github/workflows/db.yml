@@ -1,8 +1,8 @@
 name: Database
 
 # Applies the migrations and the seeds to a local Supabase, then runs the rail
-# tests that need a database: the reconcile's reads and writes, and the
-# edit-tracking trigger. Only on changes to the schema, the seeds or the
+# tests that need a database: the reconcile's reads and writes, the
+# edit-tracking trigger, and the Trips job's. Only on changes to the schema, the seeds or the
 # reconcile, so `build.yml` stays fast. Never touches the hosted project:
 # production migrations and seeds stay a manual push.
 
@@ -14,6 +14,7 @@ on:
       - supabase/**
       - rail/src/reconcile/**
       - rail/src/reconcile.ts
+      - rail/src/trips/**
       - rail/src/diff/csv.ts
       - rail/src/emit/csv.ts
       - rail/src/merge/key.ts
@@ -28,6 +29,7 @@ on:
       - supabase/**
       - rail/src/reconcile/**
       - rail/src/reconcile.ts
+      - rail/src/trips/**
       - rail/src/diff/csv.ts
       - rail/src/emit/csv.ts
       - rail/src/merge/key.ts
@@ -79,6 +81,7 @@ jobs:
           RAIL_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: >
           pnpm exec vitest run rail/src/reconcile/db.test.ts rail/src/reconcile.test.ts
+          rail/src/trips/db.test.ts
           --reporter=default --reporter=json --outputFile.json=vitest-db.json
 
       # A skipped suite passes silently, so a mistyped variable name fails here.
