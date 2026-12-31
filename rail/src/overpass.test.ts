@@ -153,14 +153,10 @@ describe('fetchOsmRelations', () => {
     expect(record.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('writes the ODbL attribution next to the responses and returns it', async () => {
+  it('returns the ODbL attribution with the time of each response', async () => {
     const result = await fetchOsmRelations(log, deps(server()));
-    const written = JSON.parse(
-      await readFile(join(dir, 'attribution.json'), 'utf8'),
-    );
 
-    expect(result.attribution).toEqual(written);
-    expect(written).toMatchObject({
+    expect(result.attribution).toMatchObject({
       text: '© OpenStreetMap contributors',
       license: 'ODbL-1.0',
       osmBase: { train: TIMESTAMP, funicular: TIMESTAMP },
