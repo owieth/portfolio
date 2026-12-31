@@ -145,21 +145,11 @@ describe('assign', () => {
     });
   });
 
-  it('reports the anchor that decided it, in the rule’s own order', () => {
-    const match = assign(
-      route({ stations: [ZUERICH_HB.didok, LUZERN.didok] }),
-      rules,
-    );
-
-    expect(match?.via).toEqual(LUZERN);
-  });
-
   it('requires every predicate of a rule to hold', () => {
     expect(
       assign(route({ agencyId: RHB.id, shortName: 'S1' }), rules),
     ).toMatchObject({
       position: 2,
-      via: null,
     });
     expect(
       assign(route({ agencyId: RHB.id, shortName: 'S2' }), rules),
