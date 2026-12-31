@@ -88,8 +88,8 @@ real play stays well below that. Keep the rule active.
 | `pnpm coords:wo-haere`   | Verifies every curated destination against swisstopo.                      |
 | `pnpm simulate:wo-haere` | Reproduces the throw calibration table.                                    |
 
-The seven `*:data` scripts (`build`, `diff`, `recon`, `seed`, `rides`,
-`reconcile` and `trips`) run the rail pipeline; [`rail/README.md`](rail/README.md) documents
+The six `*:data` scripts (`build`, `diff`, `recon`, `seed`, `reconcile` and
+`trips`) run the rail pipeline; [`rail/README.md`](rail/README.md) documents
 each one.
 
 To check formatting, run `pnpm exec prettier --check <paths>`. Do not run
