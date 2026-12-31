@@ -117,16 +117,8 @@ async function readTrueEnds(
  */
 export function trunkEnds(line: FeedLine): [string, string] {
   const trunk = line.sequence.filter(stop => stop.via !== 'branch');
-  const first = trunk[0]?.didok;
-  const last = trunk.at(-1)?.didok;
 
-  if (first === undefined || last === undefined) {
-    throw new Error(
-      `line ${line.id} has no trunk in its sequence; the sequence step should have stopped the build`,
-    );
-  }
-
-  return [first, last];
+  return [trunk[0].didok, trunk[trunk.length - 1].didok];
 }
 
 /**
@@ -218,14 +210,7 @@ export async function findTermini(
   const found = lines.map((line): TerminiLine => {
     if (line.source === 'manual') {
       const first = line.stops[0];
-      const last = line.stops.at(-1);
-
-      if (first === undefined || last === undefined) {
-        throw new Error(
-          `seeded line ${line.id} has no stops; the seed file should have been rejected`,
-        );
-      }
-
+      const last = line.stops[line.stops.length - 1];
       const termini: [Terminus, Terminus] = [
         { didok: first.didok ?? null, name: first.name },
         { didok: last.didok ?? null, name: last.name },

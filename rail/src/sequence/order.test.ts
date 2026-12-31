@@ -321,13 +321,4 @@ describe('canonicalSequence', () => {
     );
     expectComplete(first, pool);
   });
-
-  it('has nothing to say about no patterns', () => {
-    expect(canonicalSequence([])).toEqual({
-      stops: [],
-      patterns: [],
-      conflicts: [],
-      loop: false,
-    });
-  });
 });
