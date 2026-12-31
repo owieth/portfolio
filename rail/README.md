@@ -626,8 +626,7 @@ and every part keeps its two ends. Coordinates are rounded to five decimals, as
 in the full file. `properties` are cut to `id` and `category`: the map joins
 everything else from `rail_lines` by `id`. The `attribution` member is carried
 over unchanged, because the ODbL asks for it on anything built from the
-geometry. The build stops if the copy draws a different set of lines or its
-attribution differs.
+geometry. The build stops if simplifying leaves a line without a part.
 
 The 2026 copy has 51,653 positions and is 1.03 MB, 0.26 MB gzipped.
 

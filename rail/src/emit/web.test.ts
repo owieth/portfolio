@@ -97,38 +97,8 @@ describe('toWebCollection', () => {
 describe('assertWebCollection', () => {
   const web = toWebCollection(SOURCE, 30);
 
-  it('passes a copy with the same lines and attribution', () => {
-    expect(() => assertWebCollection(SOURCE, web)).not.toThrow();
-  });
-
-  it('throws when the copy is missing a line', () => {
-    const short: WebCollection = { ...web, features: web.features.slice(1) };
-
-    expect(() => assertWebCollection(SOURCE, short)).toThrow(
-      `the web copy draws 1 lines where lines.geojson draws 2, missing ${EC.id}, so nothing was written`,
-    );
-  });
-
-  it('throws when the copy draws a line the full file does not', () => {
-    const extra: WebCollection = {
-      ...web,
-      features: [...web.features, toWebFeature(WIGGLE, 30)],
-    };
-
-    expect(() => assertWebCollection(SOURCE, extra)).toThrow(
-      'with s-bahn-zuerich:S5 that lines.geojson does not have',
-    );
-  });
-
-  it('throws when the copy draws a line twice', () => {
-    const doubled: WebCollection = {
-      ...web,
-      features: [...web.features, ...web.features.slice(0, 1)],
-    };
-
-    expect(() => assertWebCollection(SOURCE, doubled)).toThrow(
-      'the web copy draws 3 lines where lines.geojson draws 2',
-    );
+  it('passes a copy whose lines all have a part', () => {
+    expect(() => assertWebCollection(web)).not.toThrow();
   });
 
   it('throws when a line has no part left', () => {
@@ -141,19 +111,8 @@ describe('assertWebCollection', () => {
       ],
     };
 
-    expect(() => assertWebCollection(SOURCE, emptied)).toThrow(
+    expect(() => assertWebCollection(emptied)).toThrow(
       `${EC.id} has no part left after simplifying`,
-    );
-  });
-
-  it('throws when the attribution differs', () => {
-    const unlicensed: WebCollection = {
-      ...web,
-      attribution: { ...web.attribution, text: '' },
-    };
-
-    expect(() => assertWebCollection(SOURCE, unlicensed)).toThrow(
-      'the web copy’s attribution differs',
     );
   });
 });

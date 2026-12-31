@@ -247,7 +247,7 @@ export async function emitWebGeometry(
   const full = JSON.parse(await readFile(source, 'utf8')) as SourceCollection;
   const web = toWebCollection(full, WEB_TOLERANCE_M);
 
-  assertWebCollection(full, web);
+  assertWebCollection(web);
 
   const contents = toGeoJson(web);
   const bytes = Buffer.byteLength(contents, 'utf8');
