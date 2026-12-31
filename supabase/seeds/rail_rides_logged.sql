@@ -41,6 +41,8 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('97afaedb-7f8c-5b01-8b20-9cb677a23cd4', 'fernverkehr:IR13', '2016-06-13', '8506302', '8506317'),
   ('1b5c022f-6e68-5e70-87f9-e967d7ccc0cd', 'fernverkehr:IR13', '2016-06-17', '8506317', '8506302'),
   ('e4f7bcb6-20b9-5caf-9b19-84433f813f10', 'fernverkehr:IC1', '2016-06-17', '8506302', '8507000'),
+  ('40f29210-ad20-5920-a39c-ec2063b40814', 'fernverkehr:IC1', '2016-09-15', '8507000', '8503000'), -- placeholder date, 2016 or so, the day is not known
+  ('19541e8b-3628-5d27-a885-bcdd13b7bc6a', 'fernverkehr:IC:8503000-8503424', '2016-09-15', '8503000', '8503424'), -- placeholder date, 2016 or so, the day is not known
   ('0724f287-8fa8-505d-a9db-f6dc6049bc15', 's-bahn-bern:RE5', '2017-03-04', '8507000', '8500207'), -- placeholder date, the day is not known
   ('2aa7ca93-35da-5b67-8f6c-6376bc446d39', 's-bahn-bern:RE5', '2017-03-04', '8500207', '8507000'), -- placeholder date, the day is not known
   ('1f735e83-3a9f-5f1e-b111-1e292eb412c3', 's-bahn-bern:S35', '2017-07-15', '8504414', '8504400'), -- placeholder date, summer 2017, the day is not known
