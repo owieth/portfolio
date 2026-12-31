@@ -168,13 +168,6 @@ describe('allowRoutes', () => {
     );
   });
 
-  it('flags ZUG for #475, which has to name it', async () => {
-    logged.length = 0;
-    await allowRoutes(directory, log);
-
-    expect(logged.find(line => line.includes('ZUG'))).toContain('#475');
-  });
-
   /**
    * A feed whose vocabulary moved wholesale would otherwise produce an empty
    * `lines.csv` and a clean exit, which is the one failure that looks like success.

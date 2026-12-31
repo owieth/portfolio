@@ -207,8 +207,8 @@ knows, so this is the closest the allowlist can get — a later step with
 `ZUG` is one SNCF route of six trips. The recon read the code as literally
 "train", a category carrying no category; it is also the name of a Swiss city,
 and the feed settles neither reading. It rides on rails either way, so it is
-included and flagged in the log rather than decided by the filter, and its name
-leaves the category out and works from operator and terminals alone.
+included rather than decided by the filter, and its name leaves the category out
+and works from operator and terminals alone.
 
 Both lists live in `src/allowlist/categories.ts`, transcribed from `RECON.md` §1
 and **verified against the feed before they are used**, not assumed. A
