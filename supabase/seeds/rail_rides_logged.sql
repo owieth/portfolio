@@ -9,6 +9,7 @@
 -- them entered in Studio.
 
 insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) values
+  ('e545c9cc-a0ab-5cef-b867-3d3a899c815e', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('758d5a1d-88c0-5dc8-bcf3-7dffa3c816b6', 'fernverkehr:IC1', '2010-06-14', '8507000', '8503000'),
   ('bbcd0422-f74f-56f1-92c6-6e8bb0cc0d6a', 'fernverkehr:IC3', '2010-06-14', '8503000', '8509000'),
   ('b54870b0-c41b-54e1-ab4f-ab2cc4b00616', 'fernverkehr:PE-GEX', '2010-06-14', '8509000', '8515296'),
@@ -19,12 +20,14 @@ insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) val
   ('a00ebf05-850e-5d5f-afee-c3cd5f44f98a', 'ferrovie-autolinee-regionali-ticinesi:RE73', '2010-06-16', '8505470', '8505593'),
   ('8f0f2667-2b3f-5512-9c19-b295ef6ab4ab', 's-bahn-bern:RE1', '2010-06-16', '8501950', '8501609'),
   ('0c761b05-11bc-5cea-bdc9-7a215dc0d229', 'fernverkehr:IC8', '2010-06-16', '8501609', '8507000'),
+  ('db1e2229-bc51-580e-ad91-72fdc5f62762', 'brienz-rothorn-bahn-ag:CC-7', '2011-07-16', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('35d54cfd-df7f-563e-88b3-7d535988c863', 's-bahn-bern:RE12', '2012-05-21', '8507000', '8507290'), -- placeholder date, spring 2012 or so, the day is not known
   ('0fffad87-c0de-5dc8-889f-faf370e8c035', 'montreux-oberland-bernois:R30', '2012-05-21', '8507290', '8507271'), -- placeholder date, spring 2012 or so, the day is not known
   ('55c1666b-8640-57fc-86c1-dd9fd1e6db3a', 'fernverkehr:IC1', '2012-06-11', '8507000', '8504100'),
   ('1f98d8bf-4c8f-55bf-b5d6-be4d5f2df8cf', 'rer-fribourg:S30', '2012-06-11', '8504100', '8504130'),
   ('78b12977-c130-5ffb-9ed7-295e722e9e7b', 'rer-fribourg:S30', '2012-06-15', '8504130', '8504100'),
   ('878f14d7-d94a-5383-b2b1-035e11342fd7', 'fernverkehr:IC1', '2012-06-15', '8504100', '8507000'),
+  ('5e02fcb1-ea0f-5a22-bd11-288d2f67b85f', 'brienz-rothorn-bahn-ag:CC-7', '2013-07-20', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('d64e0e2c-420b-589e-931e-f34323243384', 'fernverkehr:IC1', '2014-06-16', '8507000', '8501120'),
   ('2b12669a-0ea2-5554-b443-49622fec44e3', 'fernverkehr:IC5', '2014-06-16', '8501120', '8504200'),
   ('a2439612-6bc0-578e-8c5f-da7aa9b08484', 'arc-jurassien:R13', '2014-06-16', '8504200', '8504203'),
