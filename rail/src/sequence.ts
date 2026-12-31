@@ -77,19 +77,6 @@ function sample(ids: readonly string[]): string {
   return `${ids.slice(0, SHOWN).join(', ')}${ids.length > SHOWN ? ', …' : ''}`;
 }
 
-function patternsByRoute(patterns: readonly Pattern[]): Map<string, Pattern[]> {
-  const byRoute = new Map<string, Pattern[]>();
-
-  for (const pattern of patterns) {
-    byRoute.set(pattern.routeId, [
-      ...(byRoute.get(pattern.routeId) ?? []),
-      pattern,
-    ]);
-  }
-
-  return byRoute;
-}
-
 /**
  * The sequence is built from the same patterns the merge step read the line's
  * stations off, so the two have to hold the same stations. One that does not is
@@ -152,7 +139,7 @@ function positionsOf(stations: readonly Station[]): Map<string, Position> {
 
 export function sequenceLines(input: SequenceInput, log: Log): Sequenced {
   const { lines, patterns, stations } = input;
-  const byRoute = patternsByRoute(patterns);
+  const byRoute = Map.groupBy(patterns, pattern => pattern.routeId);
   const positions = positionsOf(stations);
   const branched: string[] = [];
   let detoured = 0;

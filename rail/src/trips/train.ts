@@ -8,6 +8,7 @@
  */
 
 import type { CsvRow } from '../diff/csv.ts';
+import { normaliseOperator as plain } from '../match/rules.ts';
 
 interface Line {
   id: string;
@@ -55,15 +56,6 @@ const EVERYDAY: Record<string, string> = {
   geneva: 'geneve',
   'zurich airport': 'zurich flughafen',
 };
-
-function plain(name: string): string {
-  return name
-    .normalize('NFD')
-    .replaceAll(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
 
 function labelOf(text: string): string {
   return text.replaceAll(/[\s:]/g, '').toUpperCase();

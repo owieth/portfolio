@@ -96,10 +96,3 @@ export function simplifyPart<Point extends Position>(
 
   return part.filter((_, index) => kept[index] === 1);
 }
-
-export function simplifyParts<Point extends Position>(
-  parts: readonly (readonly Point[])[],
-  toleranceM: number,
-): Point[][] {
-  return parts.map(part => simplifyPart(part, toleranceM));
-}

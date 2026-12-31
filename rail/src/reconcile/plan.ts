@@ -37,15 +37,8 @@ export interface Target {
   name: string;
 }
 
-export interface Change {
-  field: string;
-  from: unknown;
-  to: unknown;
-}
-
 export interface Update<Row> extends Target {
   set: Partial<Row>;
-  changes: Change[];
 }
 
 export interface Skipped extends Target {
@@ -194,7 +187,6 @@ function planTable<Row>(
     const target = targetOf(table, current);
     const edited = new Set<string>(current.edited_fields);
     const set: Partial<Row> = {};
-    const changes: Change[] = [];
 
     for (const field of table.fields) {
       if (isDeepStrictEqual(row[field], current[field])) {
@@ -212,15 +204,14 @@ function planTable<Row>(
       }
 
       set[field] = row[field];
-      changes.push({ field, from: current[field], to: row[field] });
     }
 
     if (current.missing_since !== null) {
       plan.restored.push(target);
     }
 
-    if (changes.length > 0) {
-      plan.updates.push({ ...target, set, changes });
+    if (Object.keys(set).length > 0) {
+      plan.updates.push({ ...target, set });
     } else if (current.missing_since === null) {
       plan.unchanged += 1;
     }

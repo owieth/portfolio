@@ -109,19 +109,6 @@ function sorted(values: Iterable<string>): string[] {
   return [...new Set(values)].sort(compare);
 }
 
-function patternsByRoute(patterns: readonly Pattern[]): Map<string, Pattern[]> {
-  const byRoute = new Map<string, Pattern[]>();
-
-  for (const pattern of patterns) {
-    byRoute.set(pattern.routeId, [
-      ...(byRoute.get(pattern.routeId) ?? []),
-      pattern,
-    ]);
-  }
-
-  return byRoute;
-}
-
 /**
  * The ends of the busiest pattern across a set of routes. Only ever called with
  * routes that made a pattern, so there is always one.
@@ -250,7 +237,7 @@ export function mergeLines(
   patterns: readonly Pattern[],
   log: Log,
 ): Merged {
-  const byRoute = patternsByRoute(patterns);
+  const byRoute = Map.groupBy(patterns, pattern => pattern.routeId);
   const groups = new Map<string, Group>();
   let dropped = 0;
 

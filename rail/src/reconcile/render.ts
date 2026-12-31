@@ -156,7 +156,7 @@ export function renderReconcile(
         plan.lines.updates.map(update => [
           code(update.label),
           update.name,
-          update.changes.map(change => code(change.field)).join(', '),
+          Object.keys(update.set).map(code).join(', '),
         ]),
       ),
     ]),

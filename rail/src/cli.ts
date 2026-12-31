@@ -12,19 +12,6 @@
  * diff and `REPORT.md` before committing. It never writes to Supabase; that is a
  * deliberate second step.
  *
- *   pnpm build:data
- *   pnpm build:data --year 2027
- *   pnpm build:data --source geops
- *   pnpm build:data --force
- *   pnpm diff:data
- *   pnpm diff:data --base HEAD~1
- *   pnpm recon:data
- *   pnpm seed:data
- *   pnpm reconcile:data
- *   pnpm reconcile:data --apply
- *   pnpm trips:data
- *   pnpm trips:data --apply
- *
  * Exit codes: 0 done, 1 the command line was wrong, 2 a step failed.
  */
 
@@ -38,7 +25,7 @@ import { DIFF_FLAGS, parseDiffOptions } from './diff/options.ts';
 import { emitArtifacts, emitWebGeometry } from './emit.ts';
 import { fetchFeed } from './fetch.ts';
 import { FETCH_FLAGS, parseFetchOptions } from './fetch/options.ts';
-import type { FetchOptions, FlagValue } from './fetch/options.ts';
+import type { FlagValue } from './fetch/options.ts';
 import { ingestStopTimes } from './ingest.ts';
 import { INGEST_FLAGS, parseIngestOptions } from './ingest/options.ts';
 import { matchLines } from './match.ts';
@@ -116,34 +103,32 @@ function logFailure(error: unknown): void {
   }
 }
 
-/**
- * Both feed-reading commands take the same flags and fail the same two ways, so
- * the parse and the error handling live here once rather than in each of them.
- */
-async function withFeedOptions(
-  values: Record<string, FlagValue>,
-  run: (options: FetchOptions) => Promise<void>,
-): Promise<number> {
-  const options = parseFetchOptions(values);
+/** 0 once the step is done, or the code it gives itself; 2 when it throws. */
+async function attempt(step: () => Promise<number | void>): Promise<number> {
+  try {
+    return (await step()) ?? 0;
+  } catch (error) {
+    logFailure(error);
+    return 2;
+  }
+}
 
+/** Runs the step on its parsed flags, or says what is wrong with them. */
+async function withOptions<Options>(
+  options: { ok: true; value: Options } | { ok: false; error: string },
+  step: (options: Options) => Promise<number | void>,
+): Promise<number> {
   if (!options.ok) {
     log(options.error);
     process.stderr.write(`${USAGE}\n`);
     return 1;
   }
 
-  try {
-    await run(options.value);
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
-
-  return 0;
+  return attempt(() => step(options.value));
 }
 
 function build(values: Record<string, FlagValue>): Promise<number> {
-  return withFeedOptions(values, async options => {
+  return withOptions(parseFetchOptions(values), async options => {
     const feed = await fetchFeed(options, log);
     const allowed = await allowRoutes(feed.gtfsDir, log);
 
@@ -261,85 +246,43 @@ function build(values: Record<string, FlagValue>): Promise<number> {
 }
 
 function profile(values: Record<string, FlagValue>): Promise<number> {
-  return withFeedOptions(values, async options => {
+  return withOptions(parseFetchOptions(values), async options => {
     await recon(options, log);
   });
 }
 
 /** The summary goes to stdout, so it can be piped into a pull request. */
-async function diff(values: Record<string, FlagValue>): Promise<number> {
-  const options = parseDiffOptions(values);
-
-  if (!options.ok) {
-    log(options.error);
-    process.stderr.write(`${USAGE}\n`);
-    return 1;
-  }
-
-  try {
-    const { markdown } = await diffArtifacts(options.value, log);
+function diff(values: Record<string, FlagValue>): Promise<number> {
+  return withOptions(parseDiffOptions(values), async options => {
+    const { markdown } = await diffArtifacts(options, log);
     process.stdout.write(markdown);
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
-
-  return 0;
+  });
 }
 
-async function seed(): Promise<number> {
-  try {
+function seed(): Promise<number> {
+  return attempt(async () => {
     await writeSeed(log);
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
-
-  return 0;
+  });
 }
 
 /** Like the diff, the plan goes to stdout so it can be piped into a pull request. */
-async function reconcile(values: Record<string, FlagValue>): Promise<number> {
-  const options = parseReconcileOptions(values);
-
-  if (!options.ok) {
-    log(options.error);
-    process.stderr.write(`${USAGE}\n`);
-    return 1;
-  }
-
-  try {
-    const { markdown } = await reconcileFeed(options.value, log);
+function reconcile(values: Record<string, FlagValue>): Promise<number> {
+  return withOptions(parseReconcileOptions(values), async options => {
+    const { markdown } = await reconcileFeed(options, log);
     process.stdout.write(markdown);
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
-
-  return 0;
+  });
 }
 
 /**
  * A skipped event is a failure even when the rest was written: a failed run is
  * what makes GitHub send the email.
  */
-async function trips(values: Record<string, FlagValue>): Promise<number> {
-  const options = parseTripsOptions(values);
-
-  if (!options.ok) {
-    log(options.error);
-    process.stderr.write(`${USAGE}\n`);
-    return 1;
-  }
-
-  try {
-    const { refused } = await logTrips(options.value, log);
+function trips(values: Record<string, FlagValue>): Promise<number> {
+  return withOptions(parseTripsOptions(values), async options => {
+    const { refused } = await logTrips(options, log);
 
     return refused.length > 0 ? 2 : 0;
-  } catch (error) {
-    logFailure(error);
-    return 2;
-  }
+  });
 }
 
 /**

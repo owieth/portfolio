@@ -3,7 +3,7 @@
  * the feed has them and as the database holds them.
  */
 
-import type { DbLine, DbStop, FeedLine, FeedStop, Tracked } from './rows.ts';
+import type { FeedLine, FeedStop, Tracked } from './rows.ts';
 
 export const IR35: FeedLine = {
   id: 'fernverkehr:IR35',
@@ -65,15 +65,4 @@ export function stored<Row extends FeedLine | FeedStop>(
   tracked: Partial<Tracked> = {},
 ): Row & Tracked {
   return structuredClone({ ...row, ...UNTOUCHED, ...tracked });
-}
-
-export function storedLine(line: FeedLine, tracked?: Partial<Tracked>): DbLine {
-  return stored(line, tracked);
-}
-
-export function storedStop(
-  stopRow: FeedStop,
-  tracked?: Partial<Tracked>,
-): DbStop {
-  return stored(stopRow, tracked);
 }

@@ -16,14 +16,17 @@
 import { compare } from '../merge/key.ts';
 import type { CsvRow } from './csv.ts';
 
-export interface DiffLine {
-  id: string;
-  display_name: string;
-  category: string;
-  network_region: string;
-  terminal_a: string;
-  terminal_b: string;
-}
+/** The columns the diff reads. */
+const LINE_FIELDS = [
+  'id',
+  'display_name',
+  'category',
+  'network_region',
+  'terminal_a',
+  'terminal_b',
+] as const;
+
+export type DiffLine = Record<(typeof LINE_FIELDS)[number], string>;
 
 export interface DiffStop {
   line_id: string;
@@ -76,15 +79,6 @@ export interface Comparison {
   stopChanges: StopChange[];
 }
 
-const LINE_FIELDS = [
-  'id',
-  'display_name',
-  'category',
-  'network_region',
-  'terminal_a',
-  'terminal_b',
-] as const;
-
 function required(
   row: CsvRow,
   column: string,
@@ -106,25 +100,15 @@ export function snapshotOf(
   stops: readonly CsvRow[],
 ): Snapshot {
   return {
-    lines: lines.map((row, index) => {
-      const [
-        id,
-        display_name,
-        category,
-        network_region,
-        terminal_a,
-        terminal_b,
-      ] = LINE_FIELDS.map(column => required(row, column, 'lines.csv', index));
-
-      return {
-        id,
-        display_name,
-        category,
-        network_region,
-        terminal_a,
-        terminal_b,
-      };
-    }),
+    lines: lines.map(
+      (row, index) =>
+        Object.fromEntries(
+          LINE_FIELDS.map(column => [
+            column,
+            required(row, column, 'lines.csv', index),
+          ]),
+        ) as DiffLine,
+    ),
     stops: stops.map((row, index) => ({
       line_id: required(row, 'line_id', 'line_stops.csv', index),
       stop_name: required(row, 'stop_name', 'line_stops.csv', index),
@@ -146,33 +130,14 @@ function terminalPair(line: DiffLine): string {
   return [line.terminal_a, line.terminal_b].sort(compare).join('\u0000');
 }
 
-function groupBy<T>(
-  items: readonly T[],
-  key: (item: T) => string,
-): Map<string, T[]> {
-  const groups = new Map<string, T[]>();
-
-  for (const item of items) {
-    const group = groups.get(key(item));
-
-    if (group === undefined) {
-      groups.set(key(item), [item]);
-    } else {
-      group.push(item);
-    }
-  }
-
-  return groups;
-}
-
 /**
  * A removed and an added line are paired only when each is the other's only
  * candidate. Two S-Bahn lines that both run Zürich HB to Winterthur stay in the
  * added and removed lists rather than being paired by a guess.
  */
 function pairRenumbered(removed: DiffLine[], added: DiffLine[]): Renumbered[] {
-  const gone = groupBy(removed, terminalPair);
-  const fresh = groupBy(added, terminalPair);
+  const gone = Map.groupBy(removed, terminalPair);
+  const fresh = Map.groupBy(added, terminalPair);
   const pairs: Renumbered[] = [];
 
   for (const [pair, [before, ...others]] of gone) {
@@ -193,7 +158,10 @@ function shifts(
 ): Shift[] {
   const counted = (lines: readonly DiffLine[]) =>
     new Map(
-      [...groupBy(lines, key)].map(([value, group]) => [value, group.length]),
+      [...Map.groupBy(lines, key)].map(([value, group]) => [
+        value,
+        group.length,
+      ]),
     );
   const was = counted(before);
   const is = counted(after);
@@ -223,8 +191,8 @@ function stopChanges(
   after: Snapshot,
   kept: readonly DiffLine[],
 ): StopChange[] {
-  const was = groupBy(before.stops, stop => stop.line_id);
-  const is = groupBy(after.stops, stop => stop.line_id);
+  const was = Map.groupBy(before.stops, stop => stop.line_id);
+  const is = Map.groupBy(after.stops, stop => stop.line_id);
   const missing = (from: DiffStop[], against: DiffStop[]) => {
     const keys = new Set(against.map(stopKey));
 
