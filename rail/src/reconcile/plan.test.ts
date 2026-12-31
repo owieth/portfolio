@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { IR35, S12, stop, storedLine, storedStop } from './fixtures.ts';
+import { IR35, S12, stop, stored } from './fixtures.ts';
 import { isEmpty, planReconcile } from './plan.ts';
 import type { Feed, State } from './rows.ts';
 
@@ -16,8 +16,8 @@ const FEED: Feed = {
 /** The database right after the seed: the same rows, nothing edited. */
 function seeded(): State {
   return {
-    lines: FEED.lines.map(line => storedLine(line)),
-    stops: FEED.stops.map(row => storedStop(row)),
+    lines: FEED.lines.map(line => stored(line)),
+    stops: FEED.stops.map(row => stored(row)),
   };
 }
 
@@ -32,7 +32,7 @@ describe('planReconcile', () => {
 
   it('keeps a hand-edited display_name against the same feed', () => {
     const state = seeded();
-    state.lines[0] = storedLine(
+    state.lines[0] = stored(
       { ...IR35, display_name: 'IR 35 Bern–Luzern' },
       { edited_fields: ['display_name'] },
     );
@@ -55,7 +55,7 @@ describe('planReconcile', () => {
 
   it('writes the fields the feed changed that nobody edited, and only those', () => {
     const state = seeded();
-    state.lines[0] = storedLine(
+    state.lines[0] = stored(
       { ...IR35, display_name: 'Mine' },
       { edited_fields: ['display_name'] },
     );
@@ -84,14 +84,14 @@ describe('planReconcile', () => {
 
   it('compares lists by value, not by identity', () => {
     const state = seeded();
-    state.lines[0] = storedLine({ ...IR35, operators: ['BLS AG', 'SBB'] });
+    state.lines[0] = stored({ ...IR35, operators: ['BLS AG', 'SBB'] });
 
     expect(planReconcile(FEED, state).lines.unchanged).toBe(2);
   });
 
   it('plans the next year’s feed as inserts, updates, flags and skips', () => {
     const state = seeded();
-    state.lines[1] = storedLine(
+    state.lines[1] = stored(
       { ...S12, display_name: 'S12 Wil' },
       {
         edited_fields: ['display_name'],
@@ -145,7 +145,7 @@ describe('planReconcile', () => {
     );
     const state: State = {
       lines: [],
-      stops: stops.map(row => storedStop(row)),
+      stops: stops.map(row => stored(row)),
     };
 
     const plan = planReconcile({ lines: [], stops: [] }, state);
@@ -157,7 +157,7 @@ describe('planReconcile', () => {
 
   it('does not flag again a row an earlier reconcile flagged', () => {
     const state = seeded();
-    state.lines[0] = storedLine(IR35, { missing_since: '2026-12-16' });
+    state.lines[0] = stored(IR35, { missing_since: '2026-12-16' });
     const next: Feed = { lines: [S12], stops: [stop(S12, 1, 'Brugg AG')] };
 
     const plan = planReconcile(next, state);
@@ -168,7 +168,7 @@ describe('planReconcile', () => {
 
   it('clears the flag on a row that is back, and updates it like any other', () => {
     const state = seeded();
-    state.lines[0] = storedLine(
+    state.lines[0] = stored(
       { ...IR35, trips_per_week: 10 },
       { missing_since: '2026-12-16' },
     );
@@ -190,10 +190,10 @@ describe('planReconcile', () => {
 
   it('refuses to carry a stop edit onto the station that took its place', () => {
     const state: State = {
-      lines: [storedLine(IR35)],
+      lines: [stored(IR35)],
       stops: [
-        storedStop(stop(IR35, 1, 'Bern')),
-        storedStop(
+        stored(stop(IR35, 1, 'Bern')),
+        stored(
           {
             ...stop(IR35, 2, 'Luzern'),
             didok: '8505000',
@@ -219,10 +219,10 @@ describe('planReconcile', () => {
 
   it('plans a shifted stop normally when nobody edited it', () => {
     const state: State = {
-      lines: [storedLine(IR35)],
+      lines: [stored(IR35)],
       stops: [
-        storedStop(stop(IR35, 1, 'Bern')),
-        storedStop({ ...stop(IR35, 2, 'Luzern'), didok: '8505000' }),
+        stored(stop(IR35, 1, 'Bern')),
+        stored({ ...stop(IR35, 2, 'Luzern'), didok: '8505000' }),
       ],
     };
     const next: Feed = {
@@ -248,9 +248,9 @@ describe('planReconcile', () => {
 
   it('keeps a hand-corrected didok as a skipped field', () => {
     const state: State = {
-      lines: [storedLine(IR35)],
+      lines: [stored(IR35)],
       stops: [
-        storedStop(
+        stored(
           { ...stop(IR35, 2, 'Luzern'), didok: '8505999' },
           { edited_fields: ['didok'] },
         ),

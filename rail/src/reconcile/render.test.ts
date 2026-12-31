@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { IR35, S12, stop, storedLine, storedStop } from './fixtures.ts';
+import { IR35, S12, stop, stored } from './fixtures.ts';
 import { planReconcile } from './plan.ts';
 import { renderReconcile } from './render.ts';
 import type { Feed, State } from './rows.ts';
@@ -8,8 +8,8 @@ import type { Feed, State } from './rows.ts';
 const FEED: Feed = { lines: [IR35], stops: [stop(IR35, 1, 'Bern')] };
 
 const SEEDED: State = {
-  lines: [storedLine(IR35)],
-  stops: [storedStop(stop(IR35, 1, 'Bern'))],
+  lines: [stored(IR35)],
+  stops: [stored(stop(IR35, 1, 'Bern'))],
 };
 
 describe('renderReconcile', () => {
@@ -56,7 +56,7 @@ describe('renderReconcile', () => {
     const state: State = {
       ...SEEDED,
       lines: [
-        storedLine(
+        stored(
           { ...IR35, operators: ['BLS'] },
           { edited_fields: ['operators'] },
         ),
