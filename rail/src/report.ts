@@ -23,13 +23,6 @@ export interface ReportOptions {
   dir?: string;
 }
 
-export interface Reported {
-  /** Lines named from operator, category and terminals, or seeded by hand. */
-  names: number;
-  /** The first 16 hex characters of the sha256 of what was written. */
-  fingerprint: string;
-}
-
 type Log = (message: string) => void;
 
 function plural(value: number, noun: string): string {
@@ -51,7 +44,7 @@ export async function writeReport(
   input: ReportInput,
   log: Log,
   { dir = RAIL_DIR }: ReportOptions = {},
-): Promise<Reported> {
+): Promise<void> {
   const contents = renderReport(input);
 
   await writeFile(join(dir, REPORT_MD), contents, 'utf8');
@@ -65,6 +58,4 @@ export async function writeReport(
   log(
     `wrote ${REPORT_MD}: ${plural(input.unmatched.length, 'line')} without a shape, ${plural(input.suspect.length, 'possible duplicate')}, ${plural(names, 'name')} to check, ${plural(input.misplaced.length, 'doubted station')} and ${plural(input.unknownRoutes.length, 'unrecognised route type')} — fingerprint ${fingerprint}`,
   );
-
-  return { names, fingerprint };
 }

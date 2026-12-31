@@ -111,9 +111,8 @@ describe('writeReport', () => {
   });
 
   it('counts the derived and seeded names, and says how much there is to review', async () => {
-    const reported = await writeReport(INPUT, log, { dir: await outputDir() });
+    await writeReport(INPUT, log, { dir: await outputDir() });
 
-    expect(reported.names).toBe(2);
     expect(logged.at(-1)).toMatch(
       /^wrote REPORT\.md: 1 line without a shape, 0 possible duplicates, 2 names to check, 0 doubted stations and 0 unrecognised route types — fingerprint [0-9a-f]{16}$/,
     );
