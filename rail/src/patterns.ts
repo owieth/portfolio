@@ -17,14 +17,13 @@
  * `service_days`, and come back in memory for the steps that follow.
  */
 
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 import { assertColumns, openGtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count } from './log.ts';
+import { count, here, seconds } from './log.ts';
 import type { Log } from './log.ts';
-import { RAIL_DIR } from './paths.ts';
 import {
   ALLOWED_TRIPS,
   COLLISIONS,
@@ -70,14 +69,6 @@ export interface Patterns {
   patterns: Pattern[];
   /** One hash over every stored row, to compare two runs by. */
   fingerprint: string;
-}
-
-function seconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
 }
 
 function toPattern(row: PatternRow): Pattern {

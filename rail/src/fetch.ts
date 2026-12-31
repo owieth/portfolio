@@ -15,12 +15,13 @@
  */
 
 import { mkdir, readdir, stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
+import { here } from './log.ts';
 import type { Log } from './log.ts';
-import { RAIL_DIR, RAW_DIR } from './paths.ts';
+import { RAW_DIR } from './paths.ts';
 import { downloadArchive } from './fetch/archive.ts';
 import { parseCatalogue } from './fetch/dcat.ts';
 import type { Distribution } from './fetch/dcat.ts';
@@ -60,10 +61,6 @@ export interface FetchedFeed {
 
 function megabytes(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`;
-}
-
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
 }
 
 /** A 5xx or a dropped connection is worth one retry; a 4xx never is. */

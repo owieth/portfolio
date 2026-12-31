@@ -14,11 +14,12 @@
  */
 
 import { writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 import { openGtfs } from './db.ts';
 import { fetchFeed } from './fetch.ts';
 import type { FetchOptions } from './fetch/options.ts';
+import { here } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
 import { probeMirror } from './recon/mirror.ts';
@@ -136,7 +137,7 @@ export async function recon(options: FetchOptions, log: Log): Promise<string> {
     };
 
     await writeFile(path, render(findings), 'utf8');
-    log(`wrote ${relative(RAIL_DIR, path)}`);
+    log(`wrote ${here(path)}`);
 
     return path;
   } finally {

@@ -22,7 +22,7 @@
  */
 
 import { stat } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 import { openGtfs } from './db.ts';
 import type { Gtfs } from './db.ts';
@@ -44,10 +44,8 @@ import type {
   TotalsRow,
 } from './ingest/queries.ts';
 import type { IngestOptions } from './ingest/options.ts';
-import { count } from './log.ts';
+import { count, here, seconds } from './log.ts';
 import type { Log } from './log.ts';
-import { RAIL_DIR } from './paths.ts';
-
 /** The DuckDB file this step writes, inside the feed directory it was built from. */
 export const STORE_FILE = 'rail.duckdb';
 
@@ -64,14 +62,6 @@ function size(bytes: number): string {
   return bytes >= 1_000_000_000
     ? `${(bytes / 1_000_000_000).toFixed(1)} GB`
     : `${(bytes / 1_000_000).toFixed(0)} MB`;
-}
-
-function seconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
 }
 
 /**

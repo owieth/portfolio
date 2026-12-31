@@ -16,7 +16,7 @@
  * gives: it writes as well as reads, and the store belongs beside `gtfs.zip`.
  */
 
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 
 import { assertColumns, openGtfs } from './db.ts';
 import type { Gtfs } from './db.ts';
@@ -38,10 +38,8 @@ import { referenceWeek } from './calendar/week.ts';
 import type { DateRange } from './calendar/week.ts';
 import { gtfsPath } from './fetch/record.ts';
 import { STORE_FILE } from './ingest.ts';
-import { count } from './log.ts';
+import { count, here, seconds } from './log.ts';
 import type { Log } from './log.ts';
-import { RAIL_DIR } from './paths.ts';
-
 export interface Calendar {
   /** The feed year, from `feed_info.txt`. */
   window: DateRange;
@@ -49,14 +47,6 @@ export interface Calendar {
   referenceWeek: DateRange;
   /** Rows in `store.service_days`. */
   serviceDays: number;
-}
-
-function seconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
 }
 
 /**

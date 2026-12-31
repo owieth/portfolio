@@ -1,5 +1,9 @@
 /** What the steps share to say what they did. */
 
+import { relative } from 'node:path';
+
+import { RAIL_DIR } from './paths.ts';
+
 export type Log = (message: string) => void;
 
 export function count(value: number): string {
@@ -12,4 +16,13 @@ export function plural(
   many: string = `${noun}s`,
 ): string {
   return `${count(value)} ${value === 1 ? noun : many}`;
+}
+
+export function seconds(ms: number): string {
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+/** A path as seen from `rail/`, which is how the log names a file. */
+export function here(path: string): string {
+  return relative(RAIL_DIR, path);
 }

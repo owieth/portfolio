@@ -19,12 +19,11 @@
  */
 
 import { mkdir, readFile, rm, stat } from 'node:fs/promises';
-import { relative } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 
 import { downloadArchive } from './fetch/archive.ts';
-import { count } from './log.ts';
+import { count, here } from './log.ts';
 import type { Log } from './log.ts';
 import { OSM_ATTRIBUTION } from './overpass/attribution.ts';
 import type { Attribution } from './overpass/attribution.ts';
@@ -52,8 +51,6 @@ import {
   withRetry,
 } from './overpass/retry.ts';
 import type { Sleep } from './overpass/retry.ts';
-import { RAIL_DIR } from './paths.ts';
-
 export const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 
 /**
@@ -119,10 +116,6 @@ interface OverpassResponse {
 interface Parsed {
   timestampOsmBase: string;
   relations: OsmRelation[];
-}
-
-function here(path: string): string {
-  return relative(RAIL_DIR, path);
 }
 
 function megabytes(bytes: number): string {
