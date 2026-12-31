@@ -145,6 +145,14 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Park_G%C3%BCell_01.jpg',
   },
+  KRK: {
+    src: '/flights/cities/krk.webp',
+    creator: 'Igor123121',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+    sourceUrl:
+      'https://commons.wikimedia.org/wiki/File:Czerwie%C5%84ski_Boulevard,_view_from_W,_Krak%C3%B3w,_Poland.jpg',
+  },
 };
 
 export const cityPhoto = (iata: string): CityPhoto | null =>
