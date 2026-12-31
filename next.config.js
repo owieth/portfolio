@@ -27,7 +27,6 @@ const nextConfig = {
   // The wo-haere share card reads its Geist TTFs off the disk per request for
   // the same reason, since the bundled `ImageResponse` has no bold weights.
   outputFileTracingIncludes: {
-    '/stats': ['./public/rail/lines.geojson'],
     '/stats/stretches.geojson': ['./public/rail/lines.geojson'],
     '/api/wo-haere/og': [
       './node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf',

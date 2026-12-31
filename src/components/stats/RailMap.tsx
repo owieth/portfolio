@@ -19,7 +19,6 @@ import { loadMaplibre } from '@/lib/maplibre/load';
 import { flatStyle } from '@/lib/stats/maplibre/styles';
 import { RAIL_MAP_BOX } from '@/lib/stats/rail/bounds';
 import type { RailMapLine } from '@/lib/stats/rail/map';
-import type { RailStretch } from '@/lib/stats/rail/stretch';
 import type { RailStation } from '@/lib/stats/rail/types';
 import { prefersReducedMotion } from '@/lib/wo-haere/motion';
 
@@ -51,6 +50,7 @@ const SELECTED_LAYER_ID = 'rail-selected';
 const STATIONS_LAYER_ID = 'rail-stations';
 
 const LINES_URL = '/rail/lines.geojson';
+const STRETCHES_URL = '/stats/stretches.geojson';
 
 /** What `lines.geojson` carries in its own `attribution`; ODbL wants it shown. */
 const LINES_ATTRIBUTION = '© OpenStreetMap contributors';
@@ -130,10 +130,7 @@ const selectedFilter = (id: string | null) =>
 const opacityFor = (selectedId: string | null) =>
   selectedId === null ? 1 : DIMMED;
 
-function sourcesFor(
-  stations: RailStation[],
-  stretches: RailStretch[],
-): Record<string, MapSource> {
+function sourcesFor(stations: RailStation[]): Record<string, MapSource> {
   const dots: Feature<Point>[] = stations.flatMap(({ didok, lat, lon }) =>
     lat === null || lon === null
       ? []
@@ -158,7 +155,7 @@ function sourcesFor(
     },
     [STRETCHES_SOURCE_ID]: {
       type: 'geojson',
-      data: { type: 'FeatureCollection', features: stretches },
+      data: STRETCHES_URL,
     },
   };
 }
@@ -266,14 +263,11 @@ export default function RailMap({
   lines,
   stations,
   wholeIds,
-  stretches,
 }: {
   lines: RailMapLine[];
   stations: RailStation[];
   /** Lines ridden end to end, drawn whole. */
   wholeIds: string[];
-  /** The track between two stops, once per stretch ridden. */
-  stretches: RailStretch[];
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -285,10 +279,7 @@ export default function RailMap({
     () => lines.filter(({ touched }) => touched).map(({ id }) => id),
     [lines],
   );
-  const sources = useMemo(
-    () => sourcesFor(stations, stretches),
-    [stations, stretches],
-  );
+  const sources = useMemo(() => sourcesFor(stations), [stations]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Read inside map handlers, which outlive the render that registered them.
   const selectedIdRef = useRef<string | null>(null);
