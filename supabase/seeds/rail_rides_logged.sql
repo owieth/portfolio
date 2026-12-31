@@ -11,6 +11,7 @@
 insert into public.rail_rides (id, line_id, ridden_on, from_didok, to_didok) values
   ('f8d99b0f-8fc4-5b55-a3d9-c72517e014b1', 'interlaken-heimwehfluh:FUN-2360', '2006-07-15', '8507349', '8507367'), -- placeholder date, 2000s, the day is not known
   ('95c70a90-ec5c-5e2e-ac2c-63d2ee8571ac', 'harderbahn:FUN-2361', '2007-07-21', '8507368', '8507369'), -- placeholder date, 2000s, the day is not known
+  ('47651936-3501-5509-a7d1-cdc0b3dcd559', 'harderbahn:FUN-2361', '2007-07-21', '8507369', '8507368'), -- placeholder date, 2000s, the day is not known
   ('48ed7981-b1ed-5e07-a1f6-00b050dc88bb', 'interlaken-heimwehfluh:FUN-2360', '2008-07-19', '8507349', '8507367'), -- placeholder date, 2000s, the day is not known
   ('e545c9cc-a0ab-5cef-b867-3d3a899c815e', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508350', '8508352'), -- placeholder date, 2000s or 2010s, the day is not known
   ('357baa68-c2e3-5f0b-a19a-3df8679ac041', 'brienz-rothorn-bahn-ag:CC-7', '2009-07-18', '8508352', '8508350'), -- placeholder date, 2000s or 2010s, the day is not known
