@@ -5,6 +5,9 @@ import { SEED } from '@/lib/stats/flights/seed.fixture';
 
 const ENTRIES = Object.entries(AIRCRAFT);
 
+/** Types only the flights logged after the seed flew. */
+const SINCE_SEED = ['A321neo'];
+
 describe('AIRCRAFT', () => {
   it('resolves every type in the seed', () => {
     // `flights.aircraft` is nullable, so a null row is a flight whose type was
@@ -16,13 +19,14 @@ describe('AIRCRAFT', () => {
     }
   });
 
-  it('holds the seven types the seed flies, and no more', () => {
-    const flown = new Set(
-      SEED.map(({ aircraft: key }) => key).filter(key => key !== null),
-    );
+  it('holds the types the log flies, and no more', () => {
+    const flown = new Set([
+      ...SEED.map(({ aircraft: key }) => key).filter(key => key !== null),
+      ...SINCE_SEED,
+    ]);
 
     expect(new Set(Object.keys(AIRCRAFT))).toEqual(flown);
-    expect(ENTRIES).toHaveLength(7);
+    expect(ENTRIES).toHaveLength(8);
   });
 
   it('carries a well-formed ICAO designator for each', () => {

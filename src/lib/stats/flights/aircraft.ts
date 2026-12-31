@@ -21,6 +21,7 @@ import type { Aircraft } from '@/lib/stats/flights/types';
 export const AIRCRAFT = {
   A320: { name: 'Airbus A320', manufacturer: 'Airbus', icao: 'A320' },
   A320neo: { name: 'Airbus A320neo', manufacturer: 'Airbus', icao: 'A20N' },
+  A321neo: { name: 'Airbus A321neo', manufacturer: 'Airbus', icao: 'A21N' },
   'A220-100': { name: 'Airbus A220-100', manufacturer: 'Airbus', icao: 'BCS1' },
   'A220-300': { name: 'Airbus A220-300', manufacturer: 'Airbus', icao: 'BCS3' },
   'A330-300': { name: 'Airbus A330-300', manufacturer: 'Airbus', icao: 'A333' },
