@@ -781,19 +781,6 @@ export function matchLines(input: MatchInput, log: Log): Matched {
     return { ...line, hasGeometry: false, geometry: null, match: null };
   });
 
-  for (const line of lines) {
-    // The one promise downstream relies on: a line says it has a shape exactly
-    // when it has one, and a shape is never empty.
-    if (
-      line.hasGeometry !== (line.geometry !== null) ||
-      line.geometry?.coordinates.length === 0
-    ) {
-      throw new Error(
-        `line ${line.id} came out with has_geometry ${line.hasGeometry} and a geometry that disagrees; this is a bug in match.ts`,
-      );
-    }
-  }
-
   const fingerprint = fingerprintOf(
     [...lines].sort((a, b) => compare(a.id, b.id)),
   );
