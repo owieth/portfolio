@@ -68,11 +68,11 @@ export const CITY_PHOTOS: Partial<Record<AirportCode, CityPhoto>> = {
   },
   BOS: {
     src: '/flights/cities/bos.webp',
-    creator: 'King of Hearts',
+    creator: 'Christian David',
     license: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Boston_skyline_from_Longfellow_Bridge_September_2017_panorama_2.jpg',
+      'https://commons.wikimedia.org/wiki/File:Boston_Public_Garden_lagoon_and_200_Clarendon,_Boston,_Massachusetts.jpg',
   },
   JFK: {
     src: '/flights/cities/jfk.webp',
