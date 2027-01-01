@@ -9,12 +9,12 @@ import {
   type RefObject,
 } from 'react';
 // maplibre-gl v6 has no default export — named imports only.
-import { LngLat, Map as MlMap, Marker } from 'maplibre-gl';
+import { Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { track } from '@/lib/analytics/track';
 import { ensureMaplibreWorker } from '@/lib/maplibre/worker';
-import { CH_BOUNDS, type LatLon } from '@/lib/wo-haere/geo/ch';
+import { CH_BOUNDS, distanceKm, type LatLon } from '@/lib/wo-haere/geo/ch';
 import {
   CH_ROOM,
   creditsFor,
@@ -154,7 +154,7 @@ export default function Wandcharte({
       // Far-side guard: on the globe, unproject returns the near-side point
       // under a pixel, so a coordinate behind the horizon comes back elsewhere.
       const back = map.unproject(p);
-      if (back.distanceTo(new LngLat(ort.lon, ort.lat)) > 1000) return null;
+      if (distanceKm({ lat: back.lat, lon: back.lng }, ort) > 1) return null;
 
       return { x: p.x, y: p.y };
     },
