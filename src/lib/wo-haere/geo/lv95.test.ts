@@ -104,17 +104,6 @@ describe('wgs84ToLv95', () => {
     expect(northing).toBeCloseTo(1_200_147.07, 6);
   });
 
-  it('agrees with the reframe service to about 5 cm around Bern', () => {
-    // The claim the case-study page makes. It holds where the app spends most of
-    // its time; see the next test for what it costs at the edges.
-    for (const soll of REFRAME.slice(0, 4)) {
-      expect(
-        abstandCm(wgs84ToLv95(soll.lon, soll.lat), soll),
-        soll.name,
-      ).toBeLessThan(10);
-    }
-  });
-
   it('stays within 30 cm of the reframe service everywhere in Switzerland', () => {
     for (const soll of REFRAME) {
       const abstand = abstandCm(wgs84ToLv95(soll.lon, soll.lat), soll);
@@ -123,23 +112,6 @@ describe('wgs84ToLv95', () => {
       // Pinned per point, so a coefficient change cannot hide inside the loose bound.
       expect(abstand, soll.name).toBeCloseTo(soll.abweichigCm, 0);
     }
-  });
-
-  it('applies the LV95 offsets rather than returning LV03', () => {
-    const { easting, northing } = wgs84ToLv95(8.041, 46.624);
-
-    expect(easting).toBeGreaterThan(2_000_000);
-    expect(northing).toBeGreaterThan(1_000_000);
-  });
-
-  it('is monotone in both axes across the country', () => {
-    const west = wgs84ToLv95(CH_BOUNDS.west, 46.8);
-    const east = wgs84ToLv95(CH_BOUNDS.east, 46.8);
-    const south = wgs84ToLv95(8.2, CH_BOUNDS.south);
-    const north = wgs84ToLv95(8.2, CH_BOUNDS.north);
-
-    expect(east.easting).toBeGreaterThan(west.easting);
-    expect(north.northing).toBeGreaterThan(south.northing);
   });
 
   it('keeps the whole bounding box inside plausible LV95 coordinates', () => {

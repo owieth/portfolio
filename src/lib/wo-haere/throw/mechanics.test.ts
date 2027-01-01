@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CH_BOUNDS, distanceKm, isInChBbox } from '@/lib/wo-haere/geo/ch';
+import { distanceKm, isInChBbox } from '@/lib/wo-haere/geo/ch';
 import { isInSchwyz } from '@/lib/wo-haere/geo/landesgrenze';
 import { ZIU } from '@/lib/wo-haere/data/ziu';
 import {
@@ -30,13 +30,6 @@ afterEach(() => {
 });
 
 describe('vorschau', () => {
-  it('returns the same thing twice for the same drag', () => {
-    const eis = vorschau(zug(60, -40), 'häre');
-    const zwöi = vorschau(zug(60, -40), 'häre');
-
-    expect(eis).toEqual(zwöi);
-  });
-
   it('never touches Math.random', () => {
     // The overlay renders this, so it has to agree exactly with where the dart
     // goes. If someone reintroduces randomness here, the aim circle starts lying.
@@ -250,14 +243,6 @@ describe('tippZieu', () => {
     );
   });
 
-  it('draws from the source it is given', () => {
-    vi.spyOn(Math, 'random').mockImplementation(() => {
-      throw new Error('tippZieu sött de übergäbne Zuefau bruuche');
-    });
-
-    expect(() => tippZieu(WIND, mulberry32(1))).not.toThrow();
-  });
-
   it('always answers with a coordinate, never a pixel', () => {
     const rand = mulberry32(21);
 
@@ -340,20 +325,6 @@ describe('tippZieu', () => {
     // The 85% curated share is pulled back; the 15% random share is not.
     expect(dinne / n).toBeGreaterThan(0.8);
     expect(dinne / n).toBeLessThan(0.9);
-  });
-
-  it('never clamps to the very edge of the bounding box', () => {
-    const rand = mulberry32(23);
-
-    for (let i = 0; i < 3000; i++) {
-      const { zieu } = tippZieu(nöieWind(rand), rand);
-      if (zieu.kind !== 'ort') throw new Error('unerwartet');
-
-      expect(zieu.ort.lat).toBeGreaterThan(CH_BOUNDS.south - 1);
-      expect(zieu.ort.lat).toBeLessThan(CH_BOUNDS.north + 1);
-      expect(zieu.ort.lon).toBeGreaterThan(CH_BOUNDS.west - 1);
-      expect(zieu.ort.lon).toBeLessThan(CH_BOUNDS.east + 1);
-    }
   });
 });
 

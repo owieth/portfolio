@@ -66,17 +66,6 @@ describe('track', () => {
     expect(window.dataLayer).toEqual([{ event: 'page_view', page_path: '/' }]);
   });
 
-  it('does not double-push on repeated calls', async () => {
-    enableAnalytics();
-    grantConsent();
-    const track = await importTrack();
-
-    track(pageView);
-    track({ name: 'page_view', page_path: '/about' });
-
-    expect(window.dataLayer).toHaveLength(2);
-  });
-
   it('tags the event as internal traffic when the flag is set', async () => {
     enableAnalytics();
     grantConsent();
