@@ -1,6 +1,6 @@
 const MAPLIBRE_URL = '/maplibre/maplibre-gl.mjs';
 
-type Maplibre = typeof import('maplibre-gl');
+export type Maplibre = typeof import('maplibre-gl');
 
 let loading: Promise<Maplibre> | null = null;
 

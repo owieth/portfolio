@@ -8,12 +8,13 @@ import {
   useRef,
   type RefObject,
 } from 'react';
-// maplibre-gl v6 has no default export — named imports only.
-import { Map as MlMap, Marker } from 'maplibre-gl';
+// Types only. The library itself comes from `loadMaplibre`, and one value
+// import here would bundle it back into the page's first scripts.
+import type { Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { track } from '@/lib/analytics/track';
-import { ensureMaplibreWorker } from '@/lib/maplibre/worker';
+import { loadMaplibre, type Maplibre } from '@/lib/maplibre/load';
 import { CH_BOUNDS, distanceKm, type LatLon } from '@/lib/wo-haere/geo/ch';
 import {
   CH_ROOM,
@@ -39,7 +40,8 @@ export interface WandcharteHandle {
    * Screen pixel to coordinate. Returns null when the pixel is not on the
    * globe at all — on a sphere the far side of the planet also unprojects to
    * a coordinate, so the result is round-tripped and rejected if it does not
-   * land back on the same pixel.
+   * land back on the same pixel. Waits for a map that is still being built,
+   * and rejects when there is none to wait for.
    */
   pixelZuOrt(x: number, y: number): Promise<LatLon | null>;
   /**
@@ -49,6 +51,7 @@ export interface WandcharteHandle {
    * near the coordinate.
    */
   ortZuPixel(ort: LatLon): { x: number; y: number } | null;
+  /** Flies there, as soon as there is a map. */
   zeigOrt(ort: LatLon): void;
   container(): HTMLDivElement | null;
 }
@@ -66,6 +69,7 @@ type StyleMode = 'papier' | 'wäut';
 /** Per-map-instance state, so a replaced map never inherits stale readiness. */
 interface MapCtx {
   map: MlMap;
+  Marker: typeof Marker;
   styleMode: StyleMode;
   styleZwaeg: boolean;
 }
@@ -81,13 +85,15 @@ interface MapEvents {
 
 /** `map.remove()` releases the listeners along with the map. */
 function openMap(
+  maplibre: Maplibre,
   container: HTMLDivElement,
   aasicht: Aasicht,
   { onStyleLoad, onEngage, onLoad }: MapEvents,
 ): MapCtx {
-  const map = new MlMap({ container, ...wandcharteOptions(aasicht) });
+  const map = new maplibre.Map({ container, ...wandcharteOptions(aasicht) });
   const ctx: MapCtx = {
     map,
+    Marker: maplibre.Marker,
     styleMode: styleModeFor(aasicht),
     styleZwaeg: false,
   };
@@ -142,6 +148,8 @@ export default function Wandcharte({
   const aasichtRef = useRef<Aasicht>(aasicht);
   const wuerfRef = useRef<WurfEintrag[]>(wuerf);
   const ctxRef = useRef<MapCtx | null>(null);
+  /** Resolves to null when the map could not be built. */
+  const bauRef = useRef<Promise<MlMap | null>>(null);
   // Held in a ref so the map is never rebuilt just because the callback changed.
   const onZwaegRef = useRef(onZwaeg);
   useEffect(() => {
@@ -185,15 +193,16 @@ export default function Wandcharte({
 
   useImperativeHandle(ref, () => ({
     async pixelZuOrt(x, y) {
-      const map = ctxRef.current?.map;
-      return map ? ortAmPixel(map, x, y) : null;
+      const map = await bauRef.current;
+      if (!map) throw new Error('There is no map to look the pixel up on');
+      return ortAmPixel(map, x, y);
     },
     ortZuPixel(ort) {
       const map = ctxRef.current?.map;
       return map ? pixelVomOrt(map, ort) : null;
     },
-    zeigOrt(ort) {
-      const map = ctxRef.current?.map;
+    async zeigOrt(ort) {
+      const map = await bauRef.current;
       if (!map) return;
       stopRotation();
       const target = {
@@ -305,8 +314,8 @@ export default function Wandcharte({
 
   /** Past throws stay pinned to the map as little dart holes. */
   const steckLöcher = useCallback(() => {
-    const map = ctxRef.current?.map;
-    if (!map) return;
+    const ctx = ctxRef.current;
+    if (!ctx) return;
 
     for (const m of markerRef.current) m.remove();
     markerRef.current = wuerfRef.current.map(eintrag => {
@@ -314,9 +323,9 @@ export default function Wandcharte({
       el.className = 'pfyl-loch';
       el.setAttribute('aria-hidden', 'true');
       el.title = eintrag.ziuName ?? '';
-      return new Marker({ element: el })
+      return new ctx.Marker({ element: el })
         .setLngLat([eintrag.wurf.lon, eintrag.wurf.lat])
-        .addTo(map);
+        .addTo(ctx.map);
     });
   }, []);
 
@@ -324,23 +333,39 @@ export default function Wandcharte({
   // the style and projection, which keeps the dart holes and camera alive.
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || ctxRef.current) return;
+    if (!container) return;
 
-    ensureMaplibreWorker();
-    ctxRef.current = openMap(container, aasichtRef.current, {
-      onStyleLoad: syncStyle,
-      onEngage: engage,
-      onLoad: () => onZwaegRef.current?.(),
+    // Set first in the cleanup, so a build still waiting on the library
+    // stands down rather than opening a map nothing will remove.
+    let disposed = false;
+
+    const build = async () => {
+      const maplibre = await loadMaplibre();
+      if (disposed) return null;
+
+      ctxRef.current = openMap(maplibre, container, aasichtRef.current, {
+        onStyleLoad: syncStyle,
+        onEngage: engage,
+        onLoad: () => onZwaegRef.current?.(),
+      });
+      richtUus();
+      steckLöcher();
+      return ctxRef.current.map;
+    };
+    bauRef.current = build().catch((error: unknown) => {
+      console.error(error);
+      return null;
     });
 
     return () => {
+      disposed = true;
       stopRotation();
       for (const m of markerRef.current) m.remove();
       markerRef.current = [];
       ctxRef.current?.map.remove();
       ctxRef.current = null;
     };
-  }, [engage, stopRotation, syncStyle]);
+  }, [engage, richtUus, steckLöcher, stopRotation, syncStyle]);
 
   useEffect(() => {
     aasichtRef.current = aasicht;

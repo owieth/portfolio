@@ -15,7 +15,7 @@ import Wandcharte, {
 } from '@/components/wo-haere/Wandcharte';
 import type { ZugStand } from '@/components/wo-haere/Wurfsteuerig';
 import Zieuhilf from '@/components/wo-haere/Zieuhilf';
-import { fragWurf, type Antwort } from '@/lib/wo-haere/fragWurf';
+import { fragWurf } from '@/lib/wo-haere/fragWurf';
 import type { LatLon } from '@/lib/wo-haere/geo/ch';
 import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
@@ -36,7 +36,8 @@ interface WoHaereProps {
 }
 
 /** What became of a dart: null when it went off the map. */
-type Landig = (Antwort & { ort: LatLon }) | null;
+type Landig =
+  { wurf: Wurf; ort: LatLon } | { wurf: null; status: number | null } | null;
 
 /** A dart in the air, from the throw until it lands. */
 interface Flug {
@@ -49,8 +50,15 @@ interface Flug {
 async function suechLandig(
   ziel: LatLon | Promise<LatLon | null>,
 ): Promise<Landig> {
-  const ort = await ziel;
-  return ort && { ort, ...(await fragWurf(ort)) };
+  try {
+    const ort = await ziel;
+    if (!ort) return null;
+    const antwort = await fragWurf(ort);
+    return antwort.wurf ? { ...antwort, ort } : antwort;
+  } catch {
+    // Without a map nobody knows where the dart went.
+    return { wurf: null, status: null };
+  }
 }
 
 function mitti(el: HTMLElement | null) {
