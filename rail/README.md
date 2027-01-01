@@ -711,16 +711,14 @@ case is edited after reading the diff.
   one dataset per timetable year, republished every few days within the year.
   The current download URL is resolved at runtime, because it changes with every
   regeneration.
-- **Mirror — [gtfs.geops.ch](https://gtfs.geops.ch/).** geOps converts the
-  official publication to GTFS daily and offers `dl/gtfs_complete.zip` plus
-  per-mode splits, including `dl/gtfs_train.zip` and `dl/gtfs_funicular.zip`.
-  It is **opt-in through `--source geops`, never an automatic fallback**: geOps
-  re-derives the feed with its own ids, so a silent switch would rewrite the
-  committed artifacts and the December diff would show a wall of changes that
-  look like timetable changes and are not.
+- **No second source for the timetable.** [geOps](https://gtfs.geops.ch/)
+  converts the same publication daily, but leaves `route_desc` empty and has no
+  `original_stop_id` or `didok`. The line ids and the stations are built on
+  those, so a build from it cannot work. When the portal is down, wait: the
+  committed snapshot stays in use, and the refresh is once a year.
 - **Geometry — the Overpass API against OpenStreetMap**, `route=train` and
   `route=funicular` relations within Switzerland. **The only source there is.**
-  Neither the official feed nor the geOps mirror ships a `shapes.txt` — checked,
+  Neither the official feed nor the geOps one ships a `shapes.txt` — checked,
   not assumed — so OSM is the primary geometry source with nothing behind it.
   The BAV's `ch.bav.schienennetz` layer has the geometry but is keyed on a BAV
   line number the GTFS feed does not publish, which is a join nobody can make
@@ -755,9 +753,6 @@ Everything below cost time to find out and none of it is in the documentation.
 - `dct:temporal` gives the timetable period: 2026 runs 2025-12-14 to 2026-12-12,
   2027 starts 2026-12-13. Both start the night after the **second Saturday of
   December**, which is the rule `--year` defaults on.
-- The mirror is the opposite shape. `gtfs_complete.zip` is one mutable, undated
-  URL rebuilt daily, so ETag and Last-Modified are its only version signal — but
-  `HEAD` works there and a conditional GET answers 304 as it should.
 
 ## Licensing and attribution
 
@@ -784,7 +779,6 @@ repo's existing pnpm setup, with DuckDB embedded through `@duckdb/node-api`.
 pnpm install
 pnpm build:data
 pnpm build:data --year 2027     # the next timetable, once the portal publishes it
-pnpm build:data --source geops  # when the official portal is down
 pnpm diff:data                  # what the build changed against the committed CSVs
 pnpm diff:data --base HEAD~1    # the same, against another commit's snapshot
 pnpm recon:data                 # regenerate RECON.md from the feed
