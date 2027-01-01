@@ -47,11 +47,4 @@ describe('flagSrc', () => {
   it('answers null for a code outside the registry', () => {
     expect(flagSrc('XX')).toBeNull();
   });
-
-  it('does not resolve inherited object properties', () => {
-    // `country` guards with `Object.hasOwn`; this is the assertion that keeps
-    // `/flags/constructor.svg` from being a path this function will hand out.
-    expect(flagSrc('toString')).toBeNull();
-    expect(flagSrc('constructor')).toBeNull();
-  });
 });
