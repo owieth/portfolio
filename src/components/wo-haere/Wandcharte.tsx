@@ -66,8 +66,12 @@ type StyleMode = 'papier' | 'wäut';
 /** Per-map-instance state, so a replaced map never inherits stale readiness. */
 interface MapCtx {
   map: MlMap;
+  styleMode: StyleMode;
   styleZwaeg: boolean;
 }
+
+const styleModeFor = (aasicht: Aasicht): StyleMode =>
+  aasicht === 'charte' ? 'papier' : 'wäut';
 
 export default function Wandcharte({
   aasicht,
@@ -76,14 +80,10 @@ export default function Wandcharte({
   onZwaeg,
 }: WandcharteProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MlMap | null>(null);
   const markerRef = useRef<Marker[]>([]);
   const rotationRef = useRef<number | null>(null);
   // First user touch of the globe, tracked once for the component's lifetime.
   const hasEngagedRef = useRef(false);
-  const styleModeRef = useRef<StyleMode>(
-    aasicht === 'charte' ? 'papier' : 'wäut',
-  );
   // Read inside map callbacks, which outlive any single render.
   const aasichtRef = useRef<Aasicht>(aasicht);
   const wuerfRef = useRef<WurfEintrag[]>(wuerf);
@@ -131,7 +131,7 @@ export default function Wandcharte({
 
   useImperativeHandle(ref, () => ({
     async pixelZuOrt(x, y) {
-      const map = mapRef.current;
+      const map = ctxRef.current?.map;
       if (!map) return null;
 
       const lngLat = map.unproject([x, y]);
@@ -147,7 +147,7 @@ export default function Wandcharte({
       return { lat: lngLat.lat, lon: lngLat.lng };
     },
     ortZuPixel(ort) {
-      const map = mapRef.current;
+      const map = ctxRef.current?.map;
       if (!map) return null;
       const p = map.project([ort.lon, ort.lat]);
       if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
@@ -160,7 +160,7 @@ export default function Wandcharte({
       return { x: p.x, y: p.y };
     },
     zeigOrt(ort) {
-      const map = mapRef.current;
+      const map = ctxRef.current?.map;
       if (!map) return;
       stopRotation();
       const target = {
@@ -213,17 +213,18 @@ export default function Wandcharte({
 
   /** Moves the camera to what the view mode shows, on the style it needs. */
   const richtUus = useCallback(() => {
-    const map = mapRef.current;
-    if (!map) return;
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    const { map } = ctx;
 
     const aasicht = aasichtRef.current;
     stopRotation();
 
-    const styleMode: StyleMode = aasicht === 'charte' ? 'papier' : 'wäut';
-    if (styleModeRef.current !== styleMode) {
-      styleModeRef.current = styleMode;
+    const styleMode = styleModeFor(aasicht);
+    if (ctx.styleMode !== styleMode) {
+      ctx.styleMode = styleMode;
       // A swap invalidates readiness; `style.load` re-runs the sync.
-      if (ctxRef.current) ctxRef.current.styleZwaeg = false;
+      ctx.styleZwaeg = false;
       map.setStyle(styleFor(aasicht));
     }
     syncStyle();
@@ -271,7 +272,7 @@ export default function Wandcharte({
 
   /** Past throws stay pinned to the map as little dart holes. */
   const steckLöcher = useCallback(() => {
-    const map = mapRef.current;
+    const map = ctxRef.current?.map;
     if (!map) return;
 
     for (const m of markerRef.current) m.remove();
@@ -290,15 +291,18 @@ export default function Wandcharte({
   // the style and projection, which keeps the dart holes and camera alive.
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || mapRef.current) return;
+    if (!container || ctxRef.current) return;
 
     ensureMaplibreWorker();
     const map = new MlMap({
       container,
       ...wandcharteOptions(aasichtRef.current),
     });
-    mapRef.current = map;
-    const ctx: MapCtx = { map, styleZwaeg: false };
+    const ctx: MapCtx = {
+      map,
+      styleMode: styleModeFor(aasichtRef.current),
+      styleZwaeg: false,
+    };
     ctxRef.current = ctx;
 
     const onStyleLoad = () => {
@@ -325,8 +329,7 @@ export default function Wandcharte({
       map.off('wheel', engage);
       map.off('load', onLoad);
       map.remove();
-      mapRef.current = null;
-      if (ctxRef.current === ctx) ctxRef.current = null;
+      ctxRef.current = null;
     };
     // The map is created once; the view mode is read from a ref.
   }, [engage, stopRotation, syncStyle]);
