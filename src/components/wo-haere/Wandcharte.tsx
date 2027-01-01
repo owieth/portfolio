@@ -41,7 +41,7 @@ export interface WandcharteHandle {
    * a coordinate, so the result is round-tripped and rejected if it does not
    * land back on the same pixel.
    */
-  pixelZuOrt(x: number, y: number): LatLon | null;
+  pixelZuOrt(x: number, y: number): Promise<LatLon | null>;
   /**
    * Coordinate to screen pixel. Returns null when the coordinate is on the far
    * side of the globe — projecting it still yields a pixel inside the globe
@@ -130,7 +130,7 @@ export default function Wandcharte({
   );
 
   useImperativeHandle(ref, () => ({
-    pixelZuOrt(x, y) {
+    async pixelZuOrt(x, y) {
       const map = mapRef.current;
       if (!map) return null;
 

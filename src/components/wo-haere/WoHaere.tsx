@@ -35,20 +35,23 @@ interface WoHaereProps {
   startWurf: LatLon | null;
 }
 
+/** What became of a dart: null when it went off the map. */
+type Landig = (Antwort & { ort: LatLon }) | null;
+
 /** A dart in the air, from the throw until it lands. */
 interface Flug {
-  ort: LatLon;
   /** Whether it replays a shared ?wurf= link instead of a throw of the visitor. */
   replay: boolean;
-  /** Asked for at the throw, so that the flight hides the wait. */
-  antwort: Promise<Antwort>;
+  /** Looked up from the throw on, so that the flight hides the wait. */
+  landig: Promise<Landig>;
 }
 
-const flugUf = (ort: LatLon, replay: boolean): Flug => ({
-  ort,
-  replay,
-  antwort: fragWurf(ort),
-});
+async function suechLandig(
+  ziel: LatLon | Promise<LatLon | null>,
+): Promise<Landig> {
+  const ort = await ziel;
+  return ort && { ort, ...(await fragWurf(ort)) };
+}
 
 function mitti(el: HTMLElement | null) {
   if (!el) return { x: 0, y: 0 };
@@ -67,10 +70,9 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
   // The throw's own style, captured at launch so the completion event can carry
   // it once the API resolves — a ref so `zeigResultat` need not depend on it.
   const stilRef = useRef<WurfStil>('sufer');
-  // The dart in flight, or null when it is headed off the map. Captured at
-  // launch and read back once the flight animation completes — a ref for the
-  // same reason as `stilRef`: nothing renders it, so committing it would only
-  // re-render the whole game.
+  // The dart in flight, captured at launch and read back once the flight
+  // animation completes — a ref for the same reason as `stilRef`: nothing
+  // renders it, so committing it would only re-render the whole game.
   const flugRef = useRef<Flug | null>(null);
   // A replayed throw leaves its hole on the map but never joins the log, so it
   // lives here rather than in the store.
@@ -125,20 +127,6 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
     [merkWurf, wurfbuech, yschtellige.ton],
   );
 
-  const zeigAntwort = useCallback(
-    async (flug: Flug) => {
-      const antwort = await flug.antwort;
-      setLaufend(false);
-      if (antwort.wurf) {
-        zeigResultat(antwort.wurf, flug.ort, flug.replay);
-        return;
-      }
-      setFähler(true);
-      track({ name: 'throw_api_error', status: antwort.status });
-    },
-    [zeigResultat],
-  );
-
   const wurf = useCallback(
     ({ zieu, stil: wurfStil }: WurfErgebnis) => {
       if (laufend) return;
@@ -155,8 +143,10 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
       const container = handle.container();
 
       if (zieu.kind === 'pixel') {
-        const ort = handle.pixelZuOrt(zieu.x, zieu.y);
-        flugRef.current = ort && flugUf(ort, false);
+        flugRef.current = {
+          replay: false,
+          landig: suechLandig(handle.pixelZuOrt(zieu.x, zieu.y)),
+        };
         setZiel({ x: zieu.x, y: zieu.y });
         setLaufend(true);
         return;
@@ -176,19 +166,22 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         p.y <= rect.height;
 
       if (!sichtbar) handle.zeigOrt(zieu.ort);
-      flugRef.current = flugUf(zieu.ort, false);
+      flugRef.current = { replay: false, landig: suechLandig(zieu.ort) };
       setZiel(sichtbar ? p : mitti(container));
       setLaufend(true);
     },
     [laufend, teiletextZrugg],
   );
 
-  const gladet = useCallback(() => {
+  const gladet = useCallback(async () => {
     if (yschtellige.ton) thwack();
 
     const flug = flugRef.current;
+    if (!flug) return;
+    const landig = await flug.landig;
+    setLaufend(false);
 
-    if (!flug) {
+    if (!landig) {
       setResultat({
         wurf: { art: 'dernaebe', grund: 'nid_uf_der_charte', lat: 0, lon: 0 },
         ziu: null,
@@ -196,13 +189,18 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         isPreich: false,
       });
       if (yschtellige.ton) tonDernaebe();
-      setLaufend(false);
       track({ name: 'throw_off_map' });
       return;
     }
 
-    void zeigAntwort(flug);
-  }, [zeigAntwort, yschtellige.ton]);
+    if (!landig.wurf) {
+      setFähler(true);
+      track({ name: 'throw_api_error', status: landig.status });
+      return;
+    }
+
+    zeigResultat(landig.wurf, landig.ort, flug.replay);
+  }, [yschtellige.ton, zeigResultat]);
 
   /**
    * A shared ?wurf= link replays that throw once the map is able to project
@@ -219,7 +217,7 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
     const handle = charteRef.current;
     handle?.zeigOrt(startWurf);
     setWurfNr(n => n + 1);
-    flugRef.current = flugUf(startWurf, true);
+    flugRef.current = { replay: true, landig: suechLandig(startWurf) };
     setZiel(mitti(handle?.container() ?? null));
     setLaufend(true);
   }, [laufend, startWurf]);
