@@ -24,11 +24,10 @@
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { openGtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import type { Gtfs } from './db.ts';
 import { gtfsPath } from './fetch/record.ts';
 import {
-  COLUMNS,
   COUNT_ROWS,
   INGEST,
   KEPT_COLUMNS,
@@ -37,12 +36,7 @@ import {
   TOTALS,
   record,
 } from './ingest/queries.ts';
-import type {
-  ColumnRow,
-  CountRow,
-  LedgerRow,
-  TotalsRow,
-} from './ingest/queries.ts';
+import type { CountRow, LedgerRow, TotalsRow } from './ingest/queries.ts';
 import type { IngestOptions } from './ingest/options.ts';
 import { count, here, seconds } from './log.ts';
 import type { Log } from './log.ts';
@@ -84,25 +78,6 @@ function watchMemory(): () => number {
     clearInterval(sampler);
     return Math.max(peak, process.memoryUsage.rss());
   };
-}
-
-/**
- * Checked against the file rather than assumed, because the geOps mirror
- * re-derives the feed and a column it does not carry has to arrive as a sentence
- * rather than as a binder error from inside a query that has already spent
- * minutes reading.
- */
-async function assertColumns(db: Gtfs): Promise<void> {
-  const present = new Set(
-    (await db.query<ColumnRow>(COLUMNS)).map(row => row.column_name),
-  );
-  const missing = KEPT_COLUMNS.filter(column => !present.has(column));
-
-  if (missing.length > 0) {
-    throw new Error(
-      `stop_times.txt is missing ${missing.join(', ')}; rerun pnpm recon:data to see what the feed does carry`,
-    );
-  }
 }
 
 interface Source {
@@ -167,7 +142,7 @@ export async function ingestStopTimes(
   try {
     const [source] = await Promise.all([
       describeSource(csv),
-      assertColumns(db),
+      assertColumns(db, { stop_times: KEPT_COLUMNS }),
     ]);
 
     await db.run(LEDGER);

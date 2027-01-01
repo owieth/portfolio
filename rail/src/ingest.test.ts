@@ -186,7 +186,9 @@ describe('ingestStopTimes', () => {
     try {
       await expect(
         ingestStopTimes(mirror, log, { force: false }),
-      ).rejects.toThrow(/missing stop_sequence/);
+      ).rejects.toThrow(
+        'stop_times.txt is missing stop_sequence (it has trip_id, arrival_time, departure_time, stop_id, pickup_type, drop_off_type)',
+      );
     } finally {
       await rm(mirror, { force: true, recursive: true });
     }

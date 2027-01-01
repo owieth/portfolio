@@ -37,17 +37,6 @@ export const KEPT_COLUMNS = [
 ] as const;
 
 /**
- * Checked by name before the load, so a mirror that does not carry a column
- * arrives as a sentence rather than as a DuckDB binder error from inside a query
- * that has already spent minutes reading.
- */
-export const COLUMNS = `select column_name from (describe stop_times)`;
-
-export interface ColumnRow {
-  column_name: string;
-}
-
-/**
  * `stop_sequence` is the one column cast out of `all_varchar`. As text `'10'`
  * sorts before `'9'`, and a trip's stops in the wrong order is the one thing
  * this table exists to prevent. Everything else stays a string for the reason
