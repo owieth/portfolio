@@ -208,19 +208,19 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
    * initialisation.
    *
    * A visitor who threw before the map loaded keeps their dart: the replay is
-   * skipped rather than taking over a throw that is still in flight.
+   * skipped rather than taking over their throw or its result.
    */
   const charteZwaeg = useCallback(() => {
     if (!startWurf) return;
     track({ name: 'shared_throw_opened' });
-    if (laufend) return;
+    if (wurfNr > 0) return;
     const handle = charteRef.current;
     handle?.zeigOrt(startWurf);
     setWurfNr(n => n + 1);
     flugRef.current = { replay: true, landig: suechLandig(startWurf) };
     setZiel(mitti(handle?.container() ?? null));
     setLaufend(true);
-  }, [laufend, startWurf]);
+  }, [startWurf, wurfNr]);
 
   const gsammlet = gsammleteKantöne(wurfbuech);
   // Memoised because every pointer move re-renders the game, and a fresh array
