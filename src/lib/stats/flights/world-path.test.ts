@@ -39,13 +39,6 @@ describe('WORLD_PATH', () => {
     expect(WORLD_PATH).toMatch(/^M[\d .\-MLZ]+Z$/);
   });
 
-  it('carries no NaN, no Infinity and no undefined', () => {
-    // One assertion for every classic projection bug at once: a missing
-    // coordinate, a divide by a zero-width window, a point read off the wrong
-    // axis. All three land in the string as text rather than as a number.
-    expect(WORLD_PATH).not.toMatch(/NaN|Infinity|undefined|null/);
-  });
-
   it('stays inside the frame it was projected into', () => {
     // A pixel of slack for the rounding. Anything further out means the path
     // and MAP_SIZE disagree about how big the map is.
