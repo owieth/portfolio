@@ -1,4 +1,8 @@
+import { preloadModule } from 'react-dom';
+
 const MAPLIBRE_URL = '/maplibre/maplibre-gl.mjs';
+/** What the main module imports. */
+const SHARED_URL = '/maplibre/maplibre-gl-shared.mjs';
 
 export type Maplibre = typeof import('maplibre-gl');
 
@@ -33,6 +37,7 @@ let loading: Promise<Maplibre> | null = null;
  * until the page reloads.
  */
 export function loadMaplibre(): Promise<Maplibre> {
+  if (!loading) preloadModule(SHARED_URL, { as: 'script' });
   loading ??= (
     import(
       /* turbopackIgnore: true */ /* webpackIgnore: true */ MAPLIBRE_URL
