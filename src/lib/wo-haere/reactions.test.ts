@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { distanceKm, offset } from '@/lib/wo-haere/geo/ch';
 import { NOECHI_KM, PREICH_KM, ZIU, type Ziu } from '@/lib/wo-haere/data/ziu';
-import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
+import { preich } from '@/lib/wo-haere/wurf.fixture';
 
 const ortVo = (ziu: Ziu) => ({ lat: ziu.lat, lon: ziu.lon });
 
@@ -19,21 +19,6 @@ const einsam = ZIU.map(ziu => ({
     ),
   ),
 })).reduce((a, b) => (b.nöchscht > a.nöchscht ? b : a));
-
-const preich = (über: Partial<Extract<Wurf, { art: 'preich' }>> = {}) =>
-  ({
-    art: 'preich',
-    lat: 46.948,
-    lon: 7.4474,
-    gmeind: 'Muri bi Bärn',
-    kanton: 'BE',
-    gdeNr: 356,
-    hoechi: 600,
-    wasser: false,
-    distanzKm: 50,
-    richtig: 'im Oschte',
-    ...über,
-  }) satisfies Extract<Wurf, { art: 'preich' }>;
 
 describe('the ZIU list the boundary tests rely on', () => {
   it('has one destination far enough from the others to test cleanly', () => {

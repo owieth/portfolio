@@ -2,21 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { DernaebeGrund, Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { resultatText } from '@/lib/wo-haere/resultatText';
-
-const preich = (über: Partial<Extract<Wurf, { art: 'preich' }>> = {}) =>
-  ({
-    art: 'preich',
-    lat: 46.948,
-    lon: 7.4474,
-    gmeind: 'Muri bi Bärn',
-    kanton: 'BE',
-    gdeNr: 356,
-    hoechi: 600,
-    wasser: false,
-    distanzKm: 50,
-    richtig: 'im Oschte',
-    ...über,
-  }) satisfies Extract<Wurf, { art: 'preich' }>;
+import { preich } from '@/lib/wo-haere/wurf.fixture';
 
 const dernaebe = (grund: DernaebeGrund) =>
   ({
