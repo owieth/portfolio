@@ -1,7 +1,6 @@
 import CaseStudy from '@/components/projects/CaseStudy';
 import { getProject } from '@/data/projects';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 
 const project = getProject('inputmetrics');
 
@@ -15,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function InputMetricsCaseStudy() {
-  if (!project) notFound();
-
   return (
     <CaseStudy
       project={project}

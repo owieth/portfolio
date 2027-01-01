@@ -188,5 +188,8 @@ export const projects: Project[] = [
   },
 ];
 
-export const getProject = (slug: string) =>
-  projects.find(project => project.slug === slug);
+export const getProject = (slug: string): Project => {
+  const project = projects.find(project => project.slug === slug);
+  if (!project) throw new Error(`No project called ${slug}`);
+  return project;
+};

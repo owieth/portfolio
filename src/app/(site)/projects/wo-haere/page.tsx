@@ -1,7 +1,6 @@
 import CaseStudy from '@/components/projects/CaseStudy';
 import { getProject } from '@/data/projects';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 
 const project = getProject('wo-haere');
 
@@ -15,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function WoHaereCaseStudy() {
-  if (!project) notFound();
-
   // The links stay plain, never a dynamic import of the game: pulling the map
   // component in here would land ~250KB gz of maplibre on a page that is
   // mostly prose.
