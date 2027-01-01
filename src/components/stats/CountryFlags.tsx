@@ -6,7 +6,7 @@ import Image from 'next/image';
 /**
  * The countries as a row of circular flag chips beneath the globe, which is
  * where Flighty puts them. Not on the map: the map carries dots and arcs, and
- * eleven flags pinned to it would fight the tiering for attention.
+ * flags pinned to it would fight the tiering for attention.
  *
  * A server component. Nothing here is interactive, so none of it needs to join
  * the client bundle `FlightGlobe` already pays for.
@@ -45,9 +45,8 @@ const CountryFlags = ({ legs }: { legs: FlightLeg[] }) => (
   // Most flown first, not alphabetical: every other list on this page is
   // ranked, and the same endpoint count sizes the globe's dots.
   //
-  // Wraps rather than scrolls. Eleven chips need two rows below ~480px and one
-  // above it, which is cheaper than a scroller and its edge fade — and there is
-  // no row to overflow.
+  // Wraps rather than scrolls: a second row on a phone is cheaper than a
+  // scroller and its edge fade.
   //
   // `border-foreground/20` rather than `border-line`, which is half-white in
   // dark mode and would ring every chip like a highlight. Same reason as the

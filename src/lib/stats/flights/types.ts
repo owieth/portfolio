@@ -4,9 +4,9 @@
  * with object literals and nothing else.
  *
  * `Flight` is the domain type, hand-written in camelCase rather than derived
- * from `Tables<'flights'>` in `@/lib/supabase/database.types`. Mapping the
- * snake_case row onto it belongs to the page that runs the query; keeping the
- * generated type out of here is what keeps this layer free of Supabase.
+ * from `Tables<'flights'>` in `@/lib/supabase/database.types`. `query.ts` maps
+ * the snake_case row onto it; keeping the generated type out of here is what
+ * keeps this layer free of Supabase.
  * `id` and `created_at` have no counterpart: they identify and order rows
  * inside Postgres and say nothing the page renders.
  */

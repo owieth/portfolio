@@ -98,12 +98,10 @@ const samplePoints = (a: LatLon, b: LatLon): Position[] => {
  * projected space, which is a rhumb line: on a globe that draws a visibly
  * wrong path for anything transatlantic.
  *
- * A `MultiLineString`, split at the antimeridian, because letting longitudes
- * run past ±180 and stay continuous does not work. MapLibre's
- * `projectX(x) { return x / 360 + .5 }` does no normalisation, so a coordinate
- * at lon 190 lands outside the world square: it survives in the z0 tile and
- * then vanishes as geojson-vt clips every child tile to its bounds. RFC 7946
- * §3.1.9 asks for the same split for its own reasons.
+ * A `MultiLineString`, split at the antimeridian. Only the share card draws
+ * it, on a flat map: a line from lon 179 to lon -179 would cross the whole
+ * card, and one that ran on to lon 181 would leave it. RFC 7946 §3.1.9 asks
+ * for the same split.
  *
  * None of the seeded flights cross the date line, which is exactly why this
  * has a unit test rather than a look at the screen.

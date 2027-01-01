@@ -135,9 +135,7 @@ describe('greatCirclePath', () => {
   });
 
   it('splits a date-line crossing into two lines that meet at the seam', () => {
-    // The failure this guards against is silent: MapLibre's projectX does no
-    // normalisation, so a continuous path running past 180 survives the z0
-    // tile and then disappears as geojson-vt clips the children.
+    // Unsplit, the share card would draw this route straight across the map.
     const { coordinates } = greatCirclePath(NRT, LAX);
 
     expect(coordinates).toHaveLength(2);

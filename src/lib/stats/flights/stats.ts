@@ -271,7 +271,7 @@ export function airportVisits(legs: FlightLeg[]): AirportVisit[] {
 /**
  * The same endpoint appearances as `airportVisits`, folded onto the country,
  * so a Zurich–Geneva hop counts Switzerland twice. Both functions therefore
- * describe the same 52 endpoints, and the flag row cannot disagree with the
+ * describe the same endpoints, and the flag row cannot disagree with the
  * globe about how much of the map is Swiss.
  *
  * Ordered by visits, then by code, which is the order the flag row reads in:
@@ -413,9 +413,9 @@ const band = (distanceKm: number): HaulBandKey => {
  *
  * Flighty splits `domestic / international / long haul`, and that does not
  * survive this data: `BSL` is EuroAirport, which the registry places in France,
- * so every one of the 26 flights is international and the three numbers would
- * read `0 / 26 / 2`. A zero renders as a bug rather than as a fact. Reinstate
- * the real split once there is a domestic flight to put in it.
+ * so every flight in the log is international and the first number would be a
+ * zero. A zero renders as a bug rather than as a fact. Reinstate the real split
+ * once there is a domestic flight to put in it.
  *
  * The one derivation on this page that is *not* ranked. The bands have a
  * natural order and the bar draws them left to right, so sorting by count would
