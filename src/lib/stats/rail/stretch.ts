@@ -4,6 +4,7 @@ import type { LatLon } from '@/lib/geo/ch';
 import {
   clipToBox,
   crossingTo,
+  round,
   swissStop,
   type Crossing,
 } from '@/lib/stats/rail/abroad';
@@ -49,9 +50,6 @@ const EARTH_RADIUS_M = 6_371_008.8;
 
 const RADIANS = Math.PI / 180;
 
-/** The precision of `lines.geojson`, so a cut point is no finer than the rest. */
-const PRECISION = 1e5;
-
 export type RailStretch = Feature<MultiLineString, { id: string }>;
 
 export type Slice =
@@ -70,8 +68,6 @@ function planeAt({ lat, lon }: LatLon): Plane {
 
   return ([x, y]) => [(x - lon) * scaleX, (y - lat) * scaleY];
 }
-
-const round = (value: number) => Math.round(value * PRECISION) / PRECISION;
 
 /** Where on the geometry a stop lands: a point on one segment of one part. */
 interface Snap {
