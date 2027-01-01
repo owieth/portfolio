@@ -20,7 +20,6 @@ export type { MultiLineString, Position } from 'geojson';
 
 export interface Airport {
   iata: string;
-  name: string;
   city: string;
   country: string;
   /** ISO 3166-1 alpha-2, and a key into `COUNTRIES`. */

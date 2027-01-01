@@ -2,7 +2,7 @@ import type { Airport } from '@/lib/stats/flights/types';
 
 /**
  * The half of the flight data that does not live in Supabase. Airport
- * coordinates, names and countries never change, so they belong in git rather
+ * coordinates, cities and countries never change, so they belong in git rather
  * than in a second table nobody would ever open Studio to edit. A row in
  * `public.flights` carries IATA codes and nothing else.
  *
@@ -27,7 +27,6 @@ import type { Airport } from '@/lib/stats/flights/types';
 export const AIRPORTS = {
   ZRH: {
     iata: 'ZRH',
-    name: 'Zurich',
     city: 'Zurich',
     country: 'Switzerland',
     countryCode: 'CH',
@@ -36,7 +35,6 @@ export const AIRPORTS = {
   },
   GVA: {
     iata: 'GVA',
-    name: 'Geneva',
     city: 'Geneva',
     country: 'Switzerland',
     countryCode: 'CH',
@@ -45,7 +43,6 @@ export const AIRPORTS = {
   },
   BSL: {
     iata: 'BSL',
-    name: 'EuroAirport Basel-Mulhouse-Freiburg',
     city: 'Basel',
     // France, not Switzerland — both fields. EuroAirport sits on French soil
     // under joint operation, and the country count should say so rather than
@@ -58,7 +55,6 @@ export const AIRPORTS = {
   },
   LHR: {
     iata: 'LHR',
-    name: 'London Heathrow',
     city: 'London',
     country: 'United Kingdom',
     countryCode: 'GB',
@@ -67,7 +63,6 @@ export const AIRPORTS = {
   },
   OSL: {
     iata: 'OSL',
-    name: 'Oslo Gardermoen',
     city: 'Oslo',
     country: 'Norway',
     countryCode: 'NO',
@@ -76,7 +71,6 @@ export const AIRPORTS = {
   },
   BOS: {
     iata: 'BOS',
-    name: 'Boston Logan',
     city: 'Boston',
     country: 'United States',
     countryCode: 'US',
@@ -85,7 +79,6 @@ export const AIRPORTS = {
   },
   JFK: {
     iata: 'JFK',
-    name: 'John F. Kennedy',
     city: 'New York',
     country: 'United States',
     countryCode: 'US',
@@ -94,7 +87,6 @@ export const AIRPORTS = {
   },
   VIE: {
     iata: 'VIE',
-    name: 'Vienna',
     city: 'Vienna',
     country: 'Austria',
     countryCode: 'AT',
@@ -103,7 +95,6 @@ export const AIRPORTS = {
   },
   RHO: {
     iata: 'RHO',
-    name: 'Rhodes Diagoras',
     city: 'Rhodes',
     country: 'Greece',
     countryCode: 'GR',
@@ -112,7 +103,6 @@ export const AIRPORTS = {
   },
   AMS: {
     iata: 'AMS',
-    name: 'Amsterdam Schiphol',
     city: 'Amsterdam',
     country: 'Netherlands',
     countryCode: 'NL',
@@ -121,7 +111,6 @@ export const AIRPORTS = {
   },
   BCN: {
     iata: 'BCN',
-    name: 'Barcelona El Prat',
     city: 'Barcelona',
     country: 'Spain',
     countryCode: 'ES',
@@ -130,7 +119,6 @@ export const AIRPORTS = {
   },
   LIS: {
     iata: 'LIS',
-    name: 'Lisbon Humberto Delgado',
     city: 'Lisbon',
     country: 'Portugal',
     countryCode: 'PT',
@@ -139,7 +127,6 @@ export const AIRPORTS = {
   },
   BER: {
     iata: 'BER',
-    name: 'Berlin Brandenburg',
     city: 'Berlin',
     country: 'Germany',
     countryCode: 'DE',
@@ -148,7 +135,6 @@ export const AIRPORTS = {
   },
   ARN: {
     iata: 'ARN',
-    name: 'Stockholm Arlanda',
     city: 'Stockholm',
     country: 'Sweden',
     countryCode: 'SE',
@@ -157,7 +143,6 @@ export const AIRPORTS = {
   },
   CPH: {
     iata: 'CPH',
-    name: 'Copenhagen Kastrup',
     city: 'Copenhagen',
     country: 'Denmark',
     countryCode: 'DK',
@@ -166,7 +151,6 @@ export const AIRPORTS = {
   },
   KRK: {
     iata: 'KRK',
-    name: 'Krakow John Paul II',
     city: 'Krakow',
     country: 'Poland',
     countryCode: 'PL',
