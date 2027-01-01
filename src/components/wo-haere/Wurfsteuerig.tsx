@@ -7,7 +7,6 @@ import { AKTIONE, WURFARTE } from '@/lib/wo-haere/data/bern';
 import { cn } from '@/lib/wo-haere/cn';
 import { startZieh, whoosh, type ZiehTon } from '@/lib/wo-haere/ton';
 import {
-  MAX_ZUG_PX,
   nöieWind,
   streuigSigma,
   tippZieu,
@@ -284,5 +283,3 @@ export default function Wurfsteuerig({
     </div>
   );
 }
-
-export { MAX_ZUG_PX };
