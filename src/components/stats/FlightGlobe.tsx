@@ -131,8 +131,6 @@ interface Palette {
   dark: number;
   baseColor: Rgb;
   glowColor: Rgb;
-  mapBrightness: number;
-  diffuse: number;
 }
 
 /** Read off `--background` in globals.css, so the globe sits on the page. */
@@ -141,15 +139,11 @@ const PALETTES: Record<'light' | 'dark', Palette> = {
     dark: 0,
     baseColor: [1, 1, 1],
     glowColor: [0.9, 0.9, 0.9],
-    mapBrightness: 6,
-    diffuse: 1.2,
   },
   dark: {
     dark: 1,
     baseColor: [0.3, 0.3, 0.3],
     glowColor: [0.15, 0.15, 0.15],
-    mapBrightness: 6,
-    diffuse: 1.2,
   },
 };
 
@@ -641,6 +635,8 @@ function useCobeGlobe({
         theta: thetaRef.current,
         scale: zoomRef.current,
         mapSamples: 16000,
+        mapBrightness: 6,
+        diffuse: 1.2,
         markerColor: ACCENT,
         arcColor: ACCENT,
         arcHeight: ARC_HEIGHT,
