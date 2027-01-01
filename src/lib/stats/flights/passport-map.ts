@@ -13,6 +13,7 @@
  */
 
 import { greatCirclePath } from '@/lib/stats/flights/geo';
+import { ACCENT } from '@/lib/stats/flights/passport-chrome';
 import {
   MAP_SIZE,
   projectEquirectangular,
@@ -26,9 +27,6 @@ import {
 } from '@/lib/stats/flights/tiers';
 import type { FlightLeg } from '@/lib/stats/flights/types';
 import { WORLD_PATH } from '@/lib/stats/flights/world-path';
-
-/** The same green the globe draws its routes in. */
-const ACCENT = '#71BC92';
 
 /**
  * The card's own black, so the map has no edge: the continents float on the
