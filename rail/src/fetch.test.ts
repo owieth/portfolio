@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchFeed } from './fetch.ts';
 import type { FetchOptions } from './fetch/options.ts';
 
-// Every case fails at the catalogue, before fetchOfficial reads or writes
+// Every case fails at the catalogue, before fetchFeed reads or writes
 // anything under rail/data/raw. A case that reaches the download would write
 // into the real cache directory.
 const OFFICIAL: FetchOptions = {
-  source: 'opentransportdata',
   year: 2026,
   dataset: 'timetable-2026-gtfs2020',
 };
@@ -21,7 +20,7 @@ function stubFetch(answer: () => Promise<Response>) {
   vi.stubGlobal('fetch', fetchMock);
 }
 
-describe('fetchFeed from the official source', () => {
+describe('fetchFeed', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
   });

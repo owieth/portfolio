@@ -16,8 +16,6 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { Source } from './options.ts';
-
 export const ARCHIVE_FILE = 'gtfs.zip';
 export const GTFS_DIR = 'gtfs';
 export const RECORD_FILE = 'feed.json';
@@ -34,9 +32,8 @@ const SAFE_ID = /^[a-z0-9-]+$/;
 export interface FeedRecord {
   version: number;
   feedId: string;
-  source: Source;
-  /** null for geops, which publishes one current feed and has no year selector. */
-  timetableYear: number | null;
+  source: 'opentransportdata';
+  timetableYear: number;
   dataset: {
     id: string | null;
     /** The human page, so a reader can go and look. */
