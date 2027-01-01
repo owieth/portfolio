@@ -77,7 +77,7 @@ export function flightTotals(legs: FlightLeg[]): FlightTotals {
 
   for (const { from, to, distanceKm: legDistance, flight } of legs) {
     airports.add(from.iata).add(to.iata);
-    countries.add(from.country).add(to.country);
+    countries.add(from.countryCode).add(to.countryCode);
     distanceKm += legDistance;
     durationMinutes += flight.durationMinutes;
   }

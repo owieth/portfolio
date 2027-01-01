@@ -3,12 +3,9 @@ import type { Country } from '@/lib/stats/flights/types';
 /**
  * The fourteen countries the log reaches, ISO 3166-1 alpha-2 to the name.
  *
- * The names are copied from `airports.ts` rather than taken from a locale
- * package. `Intl.DisplayNames` would answer `United States` today and whatever
- * CLDR says tomorrow, and the two sides have to stay joinable by string — the
- * test in `airports.test.ts` compares a resolved name against the `country`
- * sitting beside the code, which is what catches an entry whose two halves
- * disagree.
+ * The names are written out rather than taken from a locale package.
+ * `Intl.DisplayNames` would answer `United States` today and whatever CLDR
+ * says tomorrow.
  *
  * `GB`, not `UK`. The alpha-2 code for the United Kingdom is `GB`; `UK` is an
  * exceptional reservation and not a code, and a flag file named after it would
