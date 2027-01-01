@@ -793,9 +793,9 @@ pnpm reconcile:data             # what a refresh would write to Supabase, as a d
 pnpm reconcile:data --apply     # write it
 ```
 
-A run writes the five committed artifacts at the top of this directory, and the
-download cache under `data/raw/`, which is gitignored. A run never writes to
-Supabase.
+A run writes the five committed artifacts at the top of this directory, the
+map's copy of the geometry in `public/rail/lines.geojson`, and the download
+cache under `data/raw/`, which is gitignored. A run never writes to Supabase.
 
 ### Caching
 
@@ -1070,8 +1070,9 @@ dry-run before applying it.
    own id, and write a migration that does the same to the live rows, like
    `20261231130000_move_rides_to_renumbered_lines.sql`. If the line has a
    crossing in `src/lib/stats/rail/abroad.ts`, change its id there too.
-7. **Commit the snapshot.** Commit the five artifacts, `supabase/seeds/rail.sql`,
-   the spot check and the moved rides together, as
+7. **Commit the snapshot.** Commit the five artifacts, the map's copy of the
+   geometry in `public/rail/lines.geojson`, `supabase/seeds/rail.sql`, the spot
+   check and the moved rides together, as
    `chore(rail): commit the 2027 snapshot`, and paste the output of
    `pnpm diff:data` into the pull request. `--base` repeats the diff against
    any other commit afterwards, for example `pnpm diff:data --base HEAD~1`.
@@ -1090,8 +1091,9 @@ from a fresh checkout, on demand only. Run it before the December refresh, and
 on a branch that changes fetching, Overpass or ingest, or bumps
 `@duckdb/node-api`: Actions → Rail data → Run workflow, or
 `gh workflow run rail.yml --ref <branch>`. It writes `pnpm diff:data` into the
-run's summary and uploads the artifacts, so a refresh can also be started from
-the Actions tab.
+run's summary and uploads the artifacts and the map's copy of the geometry, so a
+refresh can also be started from the Actions tab: unpack the download at the top
+of the repository, and every file lands in its place.
 
 ## Layout
 

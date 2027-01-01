@@ -47,3 +47,4 @@ jobs:
             rail/lines.json
             rail/lines.geojson
             rail/REPORT.md
+            public/rail/lines.geojson
