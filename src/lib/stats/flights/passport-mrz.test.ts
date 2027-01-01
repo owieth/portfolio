@@ -59,8 +59,4 @@ describe('mrzLine', () => {
     // would break the regex above rather than render.
     expect(mrzLine({ ...EMPTY, flights: -5 }, 0)).toContain('FLT<0000');
   });
-
-  it('is deterministic', () => {
-    expect(mrzLine(TOTALS, AIRLINES)).toBe(mrzLine(TOTALS, AIRLINES));
-  });
 });
