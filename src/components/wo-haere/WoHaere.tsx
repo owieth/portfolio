@@ -15,10 +15,10 @@ import Wandcharte, {
 } from '@/components/wo-haere/Wandcharte';
 import type { ZugStand } from '@/components/wo-haere/Wurfsteuerig';
 import Zieuhilf from '@/components/wo-haere/Zieuhilf';
+import { fragWurf } from '@/lib/wo-haere/fragWurf';
 import type { LatLon } from '@/lib/wo-haere/geo/ch';
 import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
-import { WURF_ENDPOINT } from '@/lib/wo-haere/routes';
 import { spurWurf } from '@/lib/wo-haere/spurWurf';
 import { gsammleteKantöne, useWoHaere } from '@/lib/wo-haere/store';
 import { useTeile } from '@/lib/wo-haere/useTeile';
@@ -122,25 +122,14 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
       // Read before the request so the result is classified by the throw that
       // made it, whatever a later throw does to the flag meanwhile.
       const replay = replayRef.current;
-      try {
-        const res = await fetch(WURF_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(ort),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        zeigResultat((await res.json()) as Wurf, ort, replay);
-      } catch (error) {
-        setFähler(true);
-        const status =
-          error instanceof Error ? Number.parseInt(error.message, 10) : NaN;
-        track({
-          name: 'throw_api_error',
-          status: Number.isNaN(status) ? null : status,
-        });
-      } finally {
-        setLaufend(false);
+      const antwort = await fragWurf(ort);
+      setLaufend(false);
+      if (antwort.wurf) {
+        zeigResultat(antwort.wurf, ort, replay);
+        return;
       }
+      setFähler(true);
+      track({ name: 'throw_api_error', status: antwort.status });
     },
     [zeigResultat],
   );
