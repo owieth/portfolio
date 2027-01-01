@@ -18,6 +18,16 @@ import { getSupabaseClient } from '@/lib/supabase/server';
  * the generated Supabase types.
  */
 
+const toFlight = (row: Tables<'flights'>): Flight => ({
+  flownOn: row.flown_on,
+  origin: row.origin,
+  destination: row.destination,
+  airline: row.airline,
+  flightNumber: row.flight_number,
+  aircraft: row.aircraft,
+  durationMinutes: row.duration_minutes,
+});
+
 /**
  * A result at build time, an exception at runtime.
  *
@@ -34,31 +44,17 @@ import { getSupabaseClient } from '@/lib/supabase/server';
  * makes that call, and logs on both sides of it.
  *
  * An unset env is neither case. It is a deploy without Supabase rather than a
- * failed read, so it answers `configured: false` at build and at runtime
- * alike, and says nothing.
+ * failed read, so it answers an empty list at build and at runtime alike, and
+ * says nothing.
  *
  * `@/app/(site)/design/page.tsx` needs no such split. It calls `notFound()` on
  * a failed fetch outright, because reading `headers()` opts it out of ISR
  * first, so its failure path is only ever a runtime one.
  */
-export type FlightsResult =
-  | { configured: false; flights: [] }
-  | { configured: true; error?: string; flights: Flight[] };
-
-const toFlight = (row: Tables<'flights'>): Flight => ({
-  flownOn: row.flown_on,
-  origin: row.origin,
-  destination: row.destination,
-  airline: row.airline,
-  flightNumber: row.flight_number,
-  aircraft: row.aircraft,
-  durationMinutes: row.duration_minutes,
-});
-
-export async function loadFlights(): Promise<FlightsResult> {
+export async function loadFlights(): Promise<{ flights: Flight[] }> {
   const supabase = getSupabaseClient();
 
-  if (!supabase) return { configured: false, flights: [] };
+  if (!supabase) return { flights: [] };
 
   let response: PostgrestResponse<Tables<'flights'>>;
   try {
@@ -76,15 +72,15 @@ export async function loadFlights(): Promise<FlightsResult> {
     // Rarely reached: `postgrest-js` answers even a refused connection as an
     // `error`. Whatever does land here is unexpected, so the log carries it.
     readFailed('stats/flights', String(thrown));
-    return { configured: true, error: 'unreachable', flights: [] };
+    return { flights: [] };
   }
 
   const { data, error } = response;
 
   if (error) {
     readFailed('stats/flights', error.message);
-    return { configured: true, error: error.message, flights: [] };
+    return { flights: [] };
   }
 
-  return { configured: true, flights: data.map(toFlight) };
+  return { flights: data.map(toFlight) };
 }

@@ -113,16 +113,16 @@ describe('loadRail', () => {
     vi.unstubAllEnvs();
   });
 
-  it('reports an unset env as unconfigured', async () => {
+  it('answers empty lists when the env is unset', async () => {
     vi.mocked(getSupabaseClient).mockReturnValue(null);
 
-    expect(await loadRail()).toEqual({ configured: false, ...empty });
+    expect(await loadRail()).toEqual(empty);
   });
 
   it('returns empty tables as an empty result', async () => {
     fakeClient({});
 
-    expect(await loadRail()).toEqual({ configured: true, ...empty });
+    expect(await loadRail()).toEqual(empty);
   });
 
   it('empties every table when one read fails', async () => {
@@ -133,11 +133,7 @@ describe('loadRail', () => {
       rail_rides: [ride],
     });
 
-    expect(await loadRail()).toEqual({
-      configured: true,
-      error: 'permission denied',
-      ...empty,
-    });
+    expect(await loadRail()).toEqual(empty);
     expect(consoleError).toHaveBeenCalledWith(
       '[stats/rail] read failed: permission denied',
     );
@@ -158,15 +154,11 @@ describe('loadRail', () => {
     ]);
   });
 
-  it('reports a thrown request as unreachable', async () => {
+  it('empties every table when a request throws', async () => {
     vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
     fakeClient({ rail_lines: new TypeError('fetch failed') });
 
-    expect(await loadRail()).toEqual({
-      configured: true,
-      error: 'unreachable',
-      ...empty,
-    });
+    expect(await loadRail()).toEqual(empty);
     expect(consoleError).toHaveBeenCalledWith(
       '[stats/rail] read failed: TypeError: fetch failed',
     );
@@ -191,7 +183,6 @@ describe('loadRail', () => {
     });
 
     expect(await loadRail()).toEqual({
-      configured: true,
       lines: [
         {
           id: 'fernverkehr:IR35',
