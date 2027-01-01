@@ -11,13 +11,13 @@
  * on same-origin requests so the server can tag its events too. localStorage
  * stays the client's source of truth.
  */
-const INTERNAL_TRAFFIC_KEY = 'ow_internal';
-const INTERNAL_TRAFFIC_PARAM = 'ow_internal';
-export const INTERNAL_TRAFFIC_COOKIE = 'ow_internal';
+
+/** The name of the query param, the localStorage key and the cookie alike. */
+export const INTERNAL_TRAFFIC_FLAG = 'ow_internal';
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 const writeInternalTrafficCookie = (maxAge: number): void => {
-  document.cookie = `${INTERNAL_TRAFFIC_COOKIE}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
+  document.cookie = `${INTERNAL_TRAFFIC_FLAG}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
 };
 
 /**
@@ -28,16 +28,16 @@ const writeInternalTrafficCookie = (maxAge: number): void => {
  * the cookie existed pick it up and its expiry keeps rolling forward.
  */
 export const syncInternalTrafficFlag = (search: string): void => {
-  const value = new URLSearchParams(search).get(INTERNAL_TRAFFIC_PARAM);
+  const value = new URLSearchParams(search).get(INTERNAL_TRAFFIC_FLAG);
 
   try {
     if (value === '1') {
-      window.localStorage.setItem(INTERNAL_TRAFFIC_KEY, '1');
+      window.localStorage.setItem(INTERNAL_TRAFFIC_FLAG, '1');
       writeInternalTrafficCookie(COOKIE_MAX_AGE_SECONDS);
     } else if (value === '0') {
-      window.localStorage.removeItem(INTERNAL_TRAFFIC_KEY);
+      window.localStorage.removeItem(INTERNAL_TRAFFIC_FLAG);
       writeInternalTrafficCookie(0);
-    } else if (window.localStorage.getItem(INTERNAL_TRAFFIC_KEY) === '1') {
+    } else if (window.localStorage.getItem(INTERNAL_TRAFFIC_FLAG) === '1') {
       writeInternalTrafficCookie(COOKIE_MAX_AGE_SECONDS);
     }
   } catch {
@@ -47,7 +47,7 @@ export const syncInternalTrafficFlag = (search: string): void => {
 
 export const isInternalTraffic = (): boolean => {
   try {
-    return window.localStorage.getItem(INTERNAL_TRAFFIC_KEY) === '1';
+    return window.localStorage.getItem(INTERNAL_TRAFFIC_FLAG) === '1';
   } catch {
     return false;
   }

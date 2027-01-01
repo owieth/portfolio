@@ -5,7 +5,7 @@ import {
 } from '@/lib/analytics/config';
 import { CONSENT_COOKIE } from '@/lib/analytics/consent';
 import { isValidEvent } from '@/lib/analytics/events';
-import { INTERNAL_TRAFFIC_COOKIE } from '@/lib/analytics/internal-traffic';
+import { INTERNAL_TRAFFIC_FLAG } from '@/lib/analytics/internal-traffic';
 
 /**
  * The server-side event contract, delivered to GA4 through the Measurement
@@ -163,7 +163,7 @@ export const buildPayload = (
     client_source: clientSource,
   };
   if (sessionId) params.session_id = sessionId;
-  if (parseCookieHeader(cookieHeader)[INTERNAL_TRAFFIC_COOKIE] === '1') {
+  if (parseCookieHeader(cookieHeader)[INTERNAL_TRAFFIC_FLAG] === '1') {
     params.traffic_type = 'internal';
   }
 
