@@ -84,7 +84,7 @@ export const OLD_ROUTES: OldRoute[] = [
   },
 ];
 
-/** The routes trains still took on `riddenOn`, oldest closure last. */
+/** The routes trains still took on `riddenOn`. */
 export const oldRoutesOn = (riddenOn: string, routes = OLD_ROUTES) =>
   routes.filter(({ until }) => riddenOn <= until);
 

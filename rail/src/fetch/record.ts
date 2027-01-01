@@ -66,7 +66,7 @@ export interface FeedRecord {
     bytes: number;
     sha256: string;
   };
-  /** Extraction manifest, so a later step can fail loudly on a missing member. */
+  /** Every member of the archive, as it was extracted. */
   entries: { name: string; bytes: number }[];
   /** When these bytes arrived. */
   fetchedAt: string;

@@ -29,27 +29,12 @@ const toFlight = (row: Tables<'flights'>): Flight => ({
 });
 
 /**
- * A result at build time, an exception at runtime.
- *
- * With a 1h revalidate and no dynamic APIs, /stats is prerendered at
- * `next build` — Next keeps the fetch cacheable rather than flipping the route
- * dynamic, because `autoNoCache` only trips at `revalidate === 0`. A throw
- * there would break the build rather than a request, so a failed read answers
- * a result and the page renders an empty state.
- *
- * The hourly regeneration needs the opposite. Next caches whatever a render
- * returns, so that same result would swap a good /stats for its empty state
- * for an hour; only a render that throws keeps the last good page. So at
- * runtime a failed read throws. `readFailed` in `@/lib/stats/read-failure`
- * makes that call, and logs on both sides of it.
+ * An empty list when a read fails at build time, an exception at runtime:
+ * `readFailed` says why.
  *
  * An unset env is neither case. It is a deploy without Supabase rather than a
  * failed read, so it answers an empty list at build and at runtime alike, and
  * says nothing.
- *
- * `@/app/(site)/design/page.tsx` needs no such split. It calls `notFound()` on
- * a failed fetch outright, because reading `headers()` opts it out of ISR
- * first, so its failure path is only ever a runtime one.
  */
 export async function loadFlights(): Promise<{ flights: Flight[] }> {
   const supabase = getSupabaseClient();

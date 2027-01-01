@@ -383,8 +383,6 @@ const Flights = ({ legs }: { legs: FlightLeg[] }) => {
         <Table
           head={['Date', 'Route', 'Flight', 'Aircraft', 'Duration']}
           rows={legs.map(({ flight, from, to }) => ({
-            // Not `flight.id`: React keys ship in the RSC payload, and the row
-            // id is the one value here the page has no reason to publish.
             id: `${flight.flownOn}-${flight.airline}${flight.flightNumber}-${from.iata}`,
             cells: [
               formatDay(flight.flownOn),

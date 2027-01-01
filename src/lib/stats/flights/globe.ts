@@ -6,8 +6,8 @@ import type { Airport, FlightLeg } from '@/lib/stats/flights/types';
  * What the flight globe draws, and nothing else.
  *
  * `FlightGlobe` is a client component, so React serializes its props into the
- * page's RSC payload. Handing it `FlightLeg[]` would ship every flight's date,
- * number and row id to the browser; none of them is drawn. These shapes are
+ * page's RSC payload. Handing it `FlightLeg[]` would ship every flight's date
+ * and number to the browser; neither is drawn. These shapes are
  * derived on the server instead, and each field is picked rather than spread,
  * so a field added to `Airport` or `Flight` later does not cross the boundary
  * by accident.

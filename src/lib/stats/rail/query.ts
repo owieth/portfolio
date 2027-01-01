@@ -18,10 +18,8 @@ import { getSupabaseClient } from '@/lib/supabase/server';
  */
 
 /**
- * Empty lists at build time, an exception at runtime, for the reasons
- * `loadFlights` gives: a throw at `next build` would break the build rather
- * than a request, and only a throw during the hourly regeneration keeps the
- * last good /stats. An unset env is still empty lists, silently.
+ * Empty lists when a read fails at build time, an exception at runtime:
+ * `readFailed` says why. An unset env is still empty lists, silently.
  *
  * All or nothing. A failed read of any one table empties all three, because
  * lines without their stops, or rides without their lines, would render as

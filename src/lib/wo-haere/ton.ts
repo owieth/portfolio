@@ -177,7 +177,7 @@ export function thwack() {
   src.start();
 }
 
-/** Two detuned square waves — a passable Chueglogge for a bullseye. */
+/** Three square waves — a passable Chueglogge for a bullseye. */
 export function chueglogge() {
   const ac = audio();
   if (!ac) return;

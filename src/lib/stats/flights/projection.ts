@@ -3,8 +3,8 @@
  *
  * `geo.ts` is about the sphere — how far apart two airports are, and the arc
  * between them. This is the other half: where a point on that sphere lands on
- * a rectangle. The globe on /stats never needs it, because MapLibre projects
- * for itself; an OG image has no renderer to delegate to.
+ * a rectangle. The globe on /stats never needs it, because cobe projects for
+ * itself; an OG image has no renderer to delegate to.
  *
  * Plate carrée, the simplest equirectangular there is: longitude and latitude
  * both map linearly. It distorts area badly towards the poles and every atlas

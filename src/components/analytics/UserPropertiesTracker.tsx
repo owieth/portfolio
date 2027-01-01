@@ -32,11 +32,7 @@ const UserPropertiesTrackerInner = () => {
   return null;
 };
 
-/**
- * `useSearchParams` opts a route into client-side rendering unless it sits under
- * a Suspense boundary, so the tracker is wrapped here to keep the rest of the
- * tree server-rendered (mirrors `PageViewTracker`).
- */
+/** In a Suspense boundary for the reason `PageViewTracker` gives. */
 const UserPropertiesTracker = () => (
   <Suspense fallback={null}>
     <UserPropertiesTrackerInner />

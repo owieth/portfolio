@@ -35,8 +35,7 @@ import { prefersReducedMotion } from '@/lib/wo-haere/motion';
  * cobe draws dots and arcs into one canvas and offers no hit testing, so the
  * targets are real buttons laid over it with CSS anchor positioning: every
  * marker and arc with an `id` gets an anchor that follows it around the
- * sphere. That also makes the globe reachable from the keyboard, which the
- * MapLibre version never was.
+ * sphere. That also makes the globe reachable from the keyboard.
  *
  * `prefersReducedMotion` is imported across the wo häre? boundary rather than
  * moved — promoting it into a shared `src/lib/` is its own change.
@@ -57,7 +56,7 @@ const DIMMED = 0.25;
  */
 const MARKER_SIZE_PER_PX = 0.008;
 
-/** How much a selected dot grows, matching the arcs' 1.8x of old. */
+/** How much a selected dot grows. */
 const SELECTED_MARKER_SCALE = 1.5;
 
 /**

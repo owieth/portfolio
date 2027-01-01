@@ -9,12 +9,6 @@
  * inlined at build time, so prefixing would mean a rebuild just to rotate the
  * key. Unprefixed, it is read at runtime on each revalidation.
  *
- * This module constructs nothing on purpose. `createClient` throws
- * `supabaseUrl is required.` from its constructor on an empty URL; at module
- * scope that fires during module evaluation, before any `isSupabaseEnabled`
- * check can run, and `next build` dies collecting page data. CI builds with no
- * env at all, so that is the default path, not an edge case.
- *
  * Unset ⇒ `isSupabaseEnabled` is false ⇒ `getSupabaseClient()` returns null and
  * every reader falls back, so dev and CI stay silent.
  */
