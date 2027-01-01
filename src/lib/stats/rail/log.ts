@@ -1,4 +1,4 @@
-import { formatTermini } from '@/lib/stats/rail/format';
+import { COLLATOR, formatTermini } from '@/lib/stats/rail/format';
 import type { RailRideLogEntry } from '@/lib/stats/rail/types';
 
 /**
@@ -34,13 +34,9 @@ export interface RailLogTable {
 export const WHOLE_LINE = 'Whole line';
 
 /**
- * Pinned like the map's (`map.ts`), so the order is the same whichever machine
- * renders the page, and numeric, so the IC6 comes before the IC21. The
- * code-unit fallback makes the order total: two strings the collator calls
+ * The code-unit fallback makes the order total: two strings the collator calls
  * equal still land in one order every time.
  */
-const COLLATOR = new Intl.Collator('de-CH', { numeric: true });
-
 const byText = (x: string, y: string) =>
   COLLATOR.compare(x, y) || (x < y ? -1 : x > y ? 1 : 0);
 

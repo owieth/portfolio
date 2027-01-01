@@ -1,3 +1,4 @@
+import type { MultiLineString } from 'geojson';
 import { describe, expect, it } from 'vitest';
 
 import { AIRPORTS } from '@/lib/stats/flights/airports';
@@ -5,7 +6,6 @@ import {
   greatCircleDistanceKm,
   greatCirclePath,
 } from '@/lib/stats/flights/geo';
-import type { MultiLineString } from '@/lib/stats/flights/types';
 
 /**
  * Ground truth: the haversine formula at R = 6371.0088 km over the registry's
@@ -79,7 +79,7 @@ describe('greatCircleDistanceKm', () => {
 /**
  * Tokyo and Los Angeles, the only pair here that crosses the date line.
  * Neither is in the registry — none of the 26 seeded flights leaves Europe
- * and the Atlantic — which is why `greatCirclePath` takes a bare `GeoPoint`
+ * and the Atlantic — which is why `greatCirclePath` takes a bare `LatLon`
  * rather than an `AirportCode`.
  */
 const NRT = { lat: 35.7647, lon: 140.3863 };

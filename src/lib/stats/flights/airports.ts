@@ -28,7 +28,6 @@ export const AIRPORTS = {
   ZRH: {
     iata: 'ZRH',
     city: 'Zurich',
-    country: 'Switzerland',
     countryCode: 'CH',
     lat: 47.4647,
     lon: 8.5492,
@@ -36,7 +35,6 @@ export const AIRPORTS = {
   GVA: {
     iata: 'GVA',
     city: 'Geneva',
-    country: 'Switzerland',
     countryCode: 'CH',
     lat: 46.2381,
     lon: 6.1089,
@@ -44,11 +42,8 @@ export const AIRPORTS = {
   BSL: {
     iata: 'BSL',
     city: 'Basel',
-    // France, not Switzerland — both fields. EuroAirport sits on French soil
-    // under joint operation, and the country count should say so rather than
-    // round it. Flipping one of these two and not the other is what
-    // `airports.test.ts` compares them against `COUNTRIES` to catch.
-    country: 'France',
+    // France, not Switzerland. EuroAirport sits on French soil under joint
+    // operation, and the country count should say so rather than round it.
     countryCode: 'FR',
     lat: 47.5896,
     lon: 7.5299,
@@ -56,7 +51,6 @@ export const AIRPORTS = {
   LHR: {
     iata: 'LHR',
     city: 'London',
-    country: 'United Kingdom',
     countryCode: 'GB',
     lat: 51.47,
     lon: -0.4543,
@@ -64,7 +58,6 @@ export const AIRPORTS = {
   OSL: {
     iata: 'OSL',
     city: 'Oslo',
-    country: 'Norway',
     countryCode: 'NO',
     lat: 60.1939,
     lon: 11.1004,
@@ -72,7 +65,6 @@ export const AIRPORTS = {
   BOS: {
     iata: 'BOS',
     city: 'Boston',
-    country: 'United States',
     countryCode: 'US',
     lat: 42.3656,
     lon: -71.0096,
@@ -80,7 +72,6 @@ export const AIRPORTS = {
   JFK: {
     iata: 'JFK',
     city: 'New York',
-    country: 'United States',
     countryCode: 'US',
     lat: 40.6413,
     lon: -73.7781,
@@ -88,7 +79,6 @@ export const AIRPORTS = {
   VIE: {
     iata: 'VIE',
     city: 'Vienna',
-    country: 'Austria',
     countryCode: 'AT',
     lat: 48.1103,
     lon: 16.5697,
@@ -96,7 +86,6 @@ export const AIRPORTS = {
   RHO: {
     iata: 'RHO',
     city: 'Rhodes',
-    country: 'Greece',
     countryCode: 'GR',
     lat: 36.4054,
     lon: 28.0862,
@@ -104,7 +93,6 @@ export const AIRPORTS = {
   AMS: {
     iata: 'AMS',
     city: 'Amsterdam',
-    country: 'Netherlands',
     countryCode: 'NL',
     lat: 52.3105,
     lon: 4.7683,
@@ -112,7 +100,6 @@ export const AIRPORTS = {
   BCN: {
     iata: 'BCN',
     city: 'Barcelona',
-    country: 'Spain',
     countryCode: 'ES',
     lat: 41.2971,
     lon: 2.0785,
@@ -120,7 +107,6 @@ export const AIRPORTS = {
   LIS: {
     iata: 'LIS',
     city: 'Lisbon',
-    country: 'Portugal',
     countryCode: 'PT',
     lat: 38.7756,
     lon: -9.1354,
@@ -128,7 +114,6 @@ export const AIRPORTS = {
   BER: {
     iata: 'BER',
     city: 'Berlin',
-    country: 'Germany',
     countryCode: 'DE',
     lat: 52.3667,
     lon: 13.5033,
@@ -136,7 +121,6 @@ export const AIRPORTS = {
   ARN: {
     iata: 'ARN',
     city: 'Stockholm',
-    country: 'Sweden',
     countryCode: 'SE',
     lat: 59.6519,
     lon: 17.9186,
@@ -144,7 +128,6 @@ export const AIRPORTS = {
   CPH: {
     iata: 'CPH',
     city: 'Copenhagen',
-    country: 'Denmark',
     countryCode: 'DK',
     lat: 55.6179,
     lon: 12.656,
@@ -152,7 +135,6 @@ export const AIRPORTS = {
   KRK: {
     iata: 'KRK',
     city: 'Krakow',
-    country: 'Poland',
     countryCode: 'PL',
     lat: 50.0777,
     lon: 19.7848,

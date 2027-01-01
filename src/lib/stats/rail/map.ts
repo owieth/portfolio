@@ -1,4 +1,4 @@
-import { formatShare, formatTermini } from '@/lib/stats/rail/format';
+import { COLLATOR, formatShare, formatTermini } from '@/lib/stats/rail/format';
 import type { RailLineProgress } from '@/lib/stats/rail/types';
 
 /**
@@ -17,13 +17,6 @@ export interface RailMapLine {
   /** `4 of 10 stops · 40%`, or that it has not been ridden. */
   detail: string;
 }
-
-/**
- * Pinned rather than left to the server's default locale, so the order is the
- * same whichever machine renders the page. Numeric, so the S2 comes before
- * the S10.
- */
-const COLLATOR = new Intl.Collator('de-CH', { numeric: true });
 
 /** A line with no stops can still be ridden, but has nothing to count. */
 function detailOf({ touched, covered, stops }: RailLineProgress) {

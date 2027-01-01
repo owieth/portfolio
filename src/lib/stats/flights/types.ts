@@ -11,17 +11,9 @@
  * inside Postgres and say nothing the page renders.
  */
 
-/**
- * GeoJSON geometry, straight from the spec types. `greatCirclePath` returns a
- * `MultiLineString` because a great circle crossing the antimeridian has to be
- * drawn as two lines; see the docblock in `geo.ts`.
- */
-export type { MultiLineString, Position } from 'geojson';
-
 export interface Airport {
   iata: string;
   city: string;
-  country: string;
   /** ISO 3166-1 alpha-2, and a key into `COUNTRIES`. */
   countryCode: string;
   lat: number;

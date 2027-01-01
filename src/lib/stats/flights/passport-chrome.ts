@@ -14,7 +14,7 @@
  */
 
 /** The same green the globe draws its routes in, on /stats. */
-const ACCENT = '#71BC92';
+export const ACCENT = '#71BC92';
 
 /** Slightly off the card's black, so a panel reads as a panel. */
 const GROUND = '#0B0B0B';

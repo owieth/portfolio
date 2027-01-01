@@ -13,6 +13,7 @@
  */
 
 import { greatCirclePath } from '@/lib/stats/flights/geo';
+import { ACCENT } from '@/lib/stats/flights/passport-chrome';
 import {
   MAP_SIZE,
   projectEquirectangular,
@@ -26,9 +27,6 @@ import {
 } from '@/lib/stats/flights/tiers';
 import type { FlightLeg } from '@/lib/stats/flights/types';
 import { WORLD_PATH } from '@/lib/stats/flights/world-path';
-
-/** The same green the globe draws its routes in. */
-const ACCENT = '#71BC92';
 
 /**
  * The card's own black, so the map has no edge: the continents float on the
@@ -81,6 +79,3 @@ export function passportMapSvg(legs: FlightLeg[]): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_SIZE.width}" height="${MAP_SIZE.height}" viewBox="0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}"><rect width="${MAP_SIZE.width}" height="${MAP_SIZE.height}" fill="${GROUND}"/><path d="${WORLD_PATH}" fill="${LAND}" fill-rule="evenodd"/>${arcs}${dots}</svg>`;
 }
-
-export const passportMapDataUri = (legs: FlightLeg[]): string =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(passportMapSvg(legs))}`;

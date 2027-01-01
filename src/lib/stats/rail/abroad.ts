@@ -86,8 +86,10 @@ export const swissStop = (lineId: string, didok: string) =>
 
 type Box = typeof RAIL_MAP_BOX;
 
+/** The precision of `lines.geojson`, so a cut point is no finer than the rest. */
 const PRECISION = 1e5;
-const round = (value: number) => Math.round(value * PRECISION) / PRECISION;
+export const round = (value: number) =>
+  Math.round(value * PRECISION) / PRECISION;
 
 const inside = ([lon, lat]: Position, box: Box) =>
   lon >= box.west && lon <= box.east && lat >= box.south && lat <= box.north;

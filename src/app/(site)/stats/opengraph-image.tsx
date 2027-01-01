@@ -3,8 +3,9 @@ import { ImageResponse } from 'next/og';
 import SiteImage from '@/app/(site)/opengraph-image';
 import { flagDataUri } from '@/lib/stats/flights/flag-data';
 import { formatDistanceKm, formatDuration } from '@/lib/stats/flights/format';
-import { passportMapDataUri } from '@/lib/stats/flights/passport-map';
+import { passportMapSvg } from '@/lib/stats/flights/passport-map';
 import {
+  ACCENT,
   chipSvg,
   circularArrowSvg,
   dataUri,
@@ -50,7 +51,6 @@ export const alt = 'Olivier Winkler — the flight log as a passport';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const ACCENT = '#71BC92';
 const PANEL = '#0B0B0B';
 
 const STRIP_HEIGHT = 40;
@@ -185,7 +185,7 @@ export default async function Image() {
       >
         <img
           alt=""
-          src={passportMapDataUri(legs)}
+          src={dataUri(passportMapSvg(legs))}
           width={MAP_SIZE.width}
           height={MAP_SIZE.height}
         />

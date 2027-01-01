@@ -13,7 +13,7 @@
  * projection only has to be consistent, not equal-area.
  */
 
-import type { GeoPoint } from '@/lib/stats/flights/geo';
+import type { LatLon } from '@/lib/geo/ch';
 
 export interface MapWindow {
   /** Degrees, `west < east`. */
@@ -56,7 +56,7 @@ export const MAP_WINDOW: MapWindow = {
 export const MAP_SIZE = { width: 880, height: 342 };
 
 export function projectEquirectangular(
-  point: GeoPoint,
+  point: LatLon,
   window: MapWindow = MAP_WINDOW,
   size: { width: number; height: number } = MAP_SIZE,
 ): [x: number, y: number] {
