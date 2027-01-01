@@ -41,9 +41,9 @@ import { mulberry32, type Rand } from '@/lib/wo-haere/throw/rng';
  * seed draws an arm that pulls a little, which is worth a few percent. Hence the
  * ±8% band rather than a pin.
  *
- * The case-study page publishes 23/40/57 km and 0.1%/1.6%/7.8%. Those came from
- * a run with a slightly wider map fit (~5.6% padding rather than the 3% that
- * `padding: 24` works out to), so the bands below are wide enough to hold both
+ * The case-study page publishes 23/40/57 km and 1.5%/8.1%/18.5% out of the
+ * country. Those come from `pnpm simulate:wo-haere`, which averages over 3,000
+ * arms where this draws one, so the bands below are wide enough to hold both
  * sets of numbers. The one that matters is the guard at full force: an
  * earlier calibration ran to 23% off the board, and that is what this file
  * exists to catch. At today's σ the border rate is about 2.4 times the board

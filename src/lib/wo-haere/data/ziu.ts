@@ -36,7 +36,7 @@ export interface Ziu {
 /** A dart within this radius of a Ziu counts as that destination. */
 export const NOECHI_KM = 8;
 
-/** A dart this close is a bullseye — cowbell and confetti. */
+/** A dart this close is a bullseye, and rings the cowbell. */
 export const PREICH_KM = 0.6;
 
 export const ZIU: Ziu[] = [
