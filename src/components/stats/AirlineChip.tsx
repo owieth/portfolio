@@ -2,10 +2,7 @@ import type { Airline } from '@/lib/stats/flights/types';
 
 /**
  * A carrier as its brand colour with the two-letter IATA code set in type on
- * it. Not a logo, and deliberately: airline logos are registered trademarks
- * and every free set either carries no licence or disclaims the marks it
- * ships — the full argument is in the docblock of `airlines.ts`. A colour and
- * a code infringe nothing and look intentional rather than broken.
+ * it. Why it is not a logo is in `airlines.ts`.
  *
  * A server component, like `CountryFlags`. Nothing here is interactive.
  *

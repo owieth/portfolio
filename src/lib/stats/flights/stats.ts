@@ -352,11 +352,6 @@ const beats = (leg: FlightLeg, best: FlightLeg, direction: 1 | -1): boolean => {
  * take opposite ends of the array for the two answers, which silently inverts
  * the tie-break at one of them: the first of a tied group and the last of it
  * are different flights.
- *
- * The seed's longest is the New York leg and not the Boston one, 6,309 km
- * against 6,010. That is the open jaw showing up in the numbers rather than a
- * rounding artefact — out to Boston and back from New York really are two
- * different distances.
  */
 export function flightSuperlatives(legs: FlightLeg[]): FlightSuperlatives {
   let longest: FlightLeg | null = null;

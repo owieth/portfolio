@@ -63,7 +63,6 @@ export const AIRLINES = {
     // share. The newsroom logo PNG samples #00A1E4, a hair off, which is the
     // PNG's colour profile rather than a second blue.
     colour: '#00A1DE',
-    // Black, not white. White is 2.94:1 here and fails AA outright.
     onColour: '#000000',
   },
   SK: {
