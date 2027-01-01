@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const MlMap = vi.hoisted(() => vi.fn());
+const MlMap = vi.hoisted(() => {
+  vi.stubEnv('MAPLIBRE_VERSION', '1.2.3');
+  return vi.fn();
+});
 
-vi.mock('/maplibre/maplibre-gl.mjs', () => ({ Map: MlMap }));
+vi.mock('/maplibre/1.2.3/maplibre-gl.mjs', () => ({ Map: MlMap }));
 
 /**
  * The memo lives at module scope, so each case re-imports the loader after
@@ -30,7 +33,7 @@ describe('loadMaplibre', () => {
     // Re-registered here because the hoisted mock has already loaded, and
     // vitest keeps a mocked module that loaded across `vi.resetModules()`.
     let imports = 0;
-    vi.doMock('/maplibre/maplibre-gl.mjs', () => {
+    vi.doMock('/maplibre/1.2.3/maplibre-gl.mjs', () => {
       imports += 1;
       if (imports === 1) throw new Error('module failed to load');
       return { Map: MlMap };
