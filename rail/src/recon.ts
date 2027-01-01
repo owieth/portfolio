@@ -22,7 +22,6 @@ import type { FetchOptions } from './fetch/options.ts';
 import { here } from './log.ts';
 import type { Log } from './log.ts';
 import { RAIL_DIR } from './paths.ts';
-import { probeMirror } from './recon/mirror.ts';
 import {
   CATEGORIES,
   CATEGORY_ONLY_SAMPLES,
@@ -47,8 +46,6 @@ import { render } from './recon/render.ts';
 import type { Findings, OperatorProbe } from './recon/render.ts';
 
 export const REPORT_FILE = 'RECON.md';
-
-const MIRROR_URL = 'https://gtfs.geops.ch/dl/gtfs_complete.zip';
 
 /**
  * Funiculars whose operator is a private company rather than a cantonal or
@@ -78,10 +75,6 @@ export async function recon(options: FetchOptions, log: Log): Promise<string> {
   const path = join(RAIL_DIR, REPORT_FILE);
 
   log(`profiling ${feed.id}`);
-
-  // The mirror probe is network and the queries are CPU and disk, so they overlap
-  // for free. The probe cannot throw, so there is nothing to lose to a race here.
-  const mirror = probeMirror(MIRROR_URL);
 
   const db = await openGtfs(feed.gtfsDir, ['agency', 'routes', 'trips']);
 
@@ -133,7 +126,6 @@ export async function recon(options: FetchOptions, log: Log): Promise<string> {
       variants,
       exceptions,
       operators,
-      mirror: await mirror,
     };
 
     await writeFile(path, render(findings), 'utf8');
