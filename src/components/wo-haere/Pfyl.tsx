@@ -18,6 +18,8 @@ interface PfylProps {
   ziel: { x: number; y: number } | null;
   sorte: PfylsorteId;
   stil: WurfStil;
+  /** Whether a marker on the map has taken the dart's place. */
+  übernoh: boolean;
   onGladet: () => void;
 }
 
@@ -144,9 +146,16 @@ const tempoFür = (bahn: Bahn, reduced: boolean, gladet: boolean) =>
         times: reduced ? undefined : bahn.times,
       };
 
-export default function Pfyl({ ziel, sorte, stil, onGladet }: PfylProps) {
+export default function Pfyl({
+  ziel,
+  sorte,
+  stil,
+  übernoh,
+  onGladet,
+}: PfylProps) {
   const reduced = useReducedMotion();
   const [gladet, setGladet] = useState(false);
+  const [ruhig, setRuhig] = useState(false);
 
   // Recomputed only per mount, so the wobble phase cannot reshuffle the path.
   const bahn = useMemo(
@@ -155,7 +164,9 @@ export default function Pfyl({ ziel, sorte, stil, onGladet }: PfylProps) {
     [],
   );
 
-  if (!ziel || !bahn) return null;
+  // The result can be there before the dart has stopped shivering. It goes only
+  // once it is still, or a quick answer would take it away as it lands.
+  if (!ziel || !bahn || (ruhig && übernoh)) return null;
 
   // No `will-change` class: Motion sets the hint for the duration of the
   // animation and drops it again, where a static one would keep the layer
@@ -167,6 +178,8 @@ export default function Pfyl({ ziel, sorte, stil, onGladet }: PfylProps) {
       animate={zuegFür(ziel, bahn, stil, Boolean(reduced), gladet)}
       transition={tempoFür(bahn, Boolean(reduced), gladet)}
       onAnimationComplete={() => {
+        // The second time is the end of the shiver, which reduced motion skips.
+        if (gladet || reduced) setRuhig(true);
         if (gladet) return;
         setGladet(true);
         onGladet();
