@@ -1070,8 +1070,9 @@ dry-run before applying it.
    own id, and write a migration that does the same to the live rows, like
    `20261231130000_move_rides_to_renumbered_lines.sql`. If the line has a
    crossing in `src/lib/stats/rail/abroad.ts`, change its id there too.
-7. **Commit the snapshot.** Commit the five artifacts, `supabase/seeds/rail.sql`,
-   the spot check and the moved rides together, as
+7. **Commit the snapshot.** Commit the five artifacts, the map's copy of the
+   geometry in `public/rail/lines.geojson`, `supabase/seeds/rail.sql`, the spot
+   check and the moved rides together, as
    `chore(rail): commit the 2027 snapshot`, and paste the output of
    `pnpm diff:data` into the pull request. `--base` repeats the diff against
    any other commit afterwards, for example `pnpm diff:data --base HEAD~1`.
