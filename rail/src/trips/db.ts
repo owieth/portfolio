@@ -31,8 +31,8 @@ export async function writeTrips(
 
   if (retired.length > 0) {
     const gone = [
-      await tx`delete from public.rail_rides where id in ${tx(retired)}`,
-      await tx`delete from public.flights where id in ${tx(retired)}`,
+      await tx`delete from public.rail_rides where id = any(${retired}::uuid[])`,
+      await tx`delete from public.flights where id = any(${retired}::uuid[])`,
     ];
 
     written.removed = gone[0].count + gone[1].count;

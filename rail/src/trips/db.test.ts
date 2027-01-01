@@ -1,6 +1,7 @@
 import type { Sql, TransactionSql } from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { stableId } from '../rides/sql.ts';
 import { connectWriter, writeTrips } from './db.ts';
 import type { FlightRow, RideRow, TripPlan } from './plan.ts';
 
@@ -101,6 +102,23 @@ describe.skipIf(DATABASE_URL === undefined)('the Trips job in Postgres', () => {
       `;
 
       expect([...rows]).toEqual([{ to_didok: '8503000' }]);
+    });
+  });
+
+  it('retires more rows than a statement can have parameters', async () => {
+    await asWriter(async tx => {
+      await writeTrips(tx, plan({ rides: [RIDE], flights: [FLIGHT] }));
+
+      const unused = Array.from({ length: 65_536 }, (_, index) =>
+        stableId(`unused:${index}`),
+      );
+
+      expect(
+        await writeTrips(
+          tx,
+          plan({ retired: [...unused, RIDE.id, FLIGHT.id] }),
+        ),
+      ).toEqual({ rides: 0, flights: 0, removed: 2 });
     });
   });
 
