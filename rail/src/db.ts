@@ -126,11 +126,12 @@ function columns(file: GtfsFile): string {
  * arrive as a sentence naming the file rather than as a binder error from inside
  * a query over millions of rows. Every missing column of every file is named at
  * once, in the order `required` lists the files, next to the columns it does
- * have, so a renamed one can be recognised.
+ * have, so a renamed one can be recognised. `hint` ends the message.
  */
 export async function assertColumns(
   db: Gtfs,
   required: Partial<Record<GtfsFile, readonly string[]>>,
+  hint?: string,
 ): Promise<void> {
   const files = Object.keys(required) as GtfsFile[];
 
@@ -151,7 +152,7 @@ export async function assertColumns(
   const sentences = missing.filter(sentence => sentence !== null);
 
   if (sentences.length > 0) {
-    throw new Error(sentences.join('; '));
+    throw new Error([...sentences, hint].filter(Boolean).join('; '));
   }
 }
 

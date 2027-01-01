@@ -216,7 +216,7 @@ describe('resolveStations', () => {
 
   it('names the missing column when the feed is not the official one', async () => {
     await expect(resolveStations(mirror, log)).rejects.toThrow(
-      /missing original_stop_id, didok/,
+      "stops.txt is missing original_stop_id, didok (it has stop_id, stop_name, stop_lat, stop_lon, location_type, parent_station, platform_code); original_stop_id and didok are opentransportdata's own columns, so a feed without them is probably the geOps mirror",
     );
   });
 });

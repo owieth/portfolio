@@ -14,28 +14,26 @@
  * in the same order on every run.
  */
 
+import type { GtfsFile } from '../db.ts';
+
 /**
  * The columns this step needs. `original_stop_id` and `didok` are Swiss-profile
  * extensions rather than core GTFS, so the step checks for them by name before
  * querying — the geOps mirror re-derives the feed with its own ids and a missing
  * column has to arrive as a sentence rather than as a SQL error.
  */
-export const REQUIRED_COLUMNS = [
-  'stop_id',
-  'stop_name',
-  'stop_lat',
-  'stop_lon',
-  'location_type',
-  'parent_station',
-  'original_stop_id',
-  'didok',
-] as const;
-
-export const COLUMNS = `select column_name from (describe stops)`;
-
-export interface ColumnRow {
-  column_name: string;
-}
+export const REQUIRED_COLUMNS = {
+  stops: [
+    'stop_id',
+    'stop_name',
+    'stop_lat',
+    'stop_lon',
+    'location_type',
+    'parent_station',
+    'original_stop_id',
+    'didok',
+  ],
+} as const satisfies Partial<Record<GtfsFile, readonly string[]>>;
 
 export interface StationRow {
   didok: string;
