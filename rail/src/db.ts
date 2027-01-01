@@ -125,7 +125,8 @@ function columns(file: GtfsFile): string {
  * The geOps mirror re-derives the feed, and a column it does not carry has to
  * arrive as a sentence naming the file rather than as a binder error from inside
  * a query over millions of rows. Every missing column of every file is named at
- * once, in the order `required` lists the files.
+ * once, in the order `required` lists the files, next to the columns it does
+ * have, so a renamed one can be recognised.
  */
 export async function assertColumns(
   db: Gtfs,
@@ -143,16 +144,14 @@ export async function assertColumns(
       );
       return absent.length === 0
         ? null
-        : `${file}.txt is missing ${absent.join(', ')}`;
+        : `${file}.txt is missing ${absent.join(', ')} (it has ${[...present].join(', ')})`;
     }),
   );
 
   const sentences = missing.filter(sentence => sentence !== null);
 
   if (sentences.length > 0) {
-    throw new Error(
-      `${sentences.join('; ')}; rerun pnpm recon:data to see what the feed does carry`,
-    );
+    throw new Error(sentences.join('; '));
   }
 }
 

@@ -323,7 +323,7 @@ describe('derivePatterns', () => {
     });
 
     await expect(derivePatterns(feedDir, log, INPUT)).rejects.toThrow(
-      'stops.txt is missing didok; rerun pnpm recon:data to see what the feed does carry',
+      'stops.txt is missing didok (it has stop_id, stop_name, stop_lat, stop_lon, location_type, parent_station)',
     );
   });
 

@@ -124,7 +124,7 @@ describe('openGtfs', () => {
 });
 
 describe('assertColumns', () => {
-  it('names every missing column of every file, then points at recon:data', async () => {
+  it('names every missing column of every file, and the ones it has', async () => {
     const db = await openGtfs(directory, ['routes', 'agency']);
 
     try {
@@ -134,7 +134,7 @@ describe('assertColumns', () => {
           agency: ['agency_id', 'agency_url'],
         }),
       ).rejects.toThrow(
-        'routes.txt is missing route_color; agency.txt is missing agency_url; rerun pnpm recon:data to see what the feed does carry',
+        'routes.txt is missing route_color (it has route_id, agency_id, route_short_name, route_desc, route_type); agency.txt is missing agency_url (it has agency_id, agency_name)',
       );
     } finally {
       db.close();
