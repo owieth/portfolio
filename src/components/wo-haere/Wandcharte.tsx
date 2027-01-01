@@ -73,6 +73,35 @@ interface MapCtx {
 const styleModeFor = (aasicht: Aasicht): StyleMode =>
   aasicht === 'charte' ? 'papier' : 'wäut';
 
+interface MapEvents {
+  onStyleLoad: () => void;
+  onEngage: () => void;
+  onLoad: () => void;
+}
+
+/** `map.remove()` releases the listeners along with the map. */
+function openMap(
+  container: HTMLDivElement,
+  aasicht: Aasicht,
+  { onStyleLoad, onEngage, onLoad }: MapEvents,
+): MapCtx {
+  const map = new MlMap({ container, ...wandcharteOptions(aasicht) });
+  const ctx: MapCtx = {
+    map,
+    styleMode: styleModeFor(aasicht),
+    styleZwaeg: false,
+  };
+  map.on('style.load', () => {
+    ctx.styleZwaeg = true;
+    onStyleLoad();
+  });
+  map.on('mousedown', onEngage);
+  map.on('touchstart', onEngage);
+  map.on('wheel', onEngage);
+  map.once('load', onLoad);
+  return ctx;
+}
+
 function ortAmPixel(map: MlMap, x: number, y: number): LatLon | null {
   const lngLat = map.unproject([x, y]);
   if (!Number.isFinite(lngLat.lat) || !Number.isFinite(lngLat.lng)) return null;
@@ -298,44 +327,19 @@ export default function Wandcharte({
     if (!container || ctxRef.current) return;
 
     ensureMaplibreWorker();
-    const map = new MlMap({
-      container,
-      ...wandcharteOptions(aasichtRef.current),
+    ctxRef.current = openMap(container, aasichtRef.current, {
+      onStyleLoad: syncStyle,
+      onEngage: engage,
+      onLoad: () => onZwaegRef.current?.(),
     });
-    const ctx: MapCtx = {
-      map,
-      styleMode: styleModeFor(aasichtRef.current),
-      styleZwaeg: false,
-    };
-    ctxRef.current = ctx;
-
-    const onStyleLoad = () => {
-      ctx.styleZwaeg = true;
-      syncStyle();
-    };
-    const onLoad = () => onZwaegRef.current?.();
-    map.on('style.load', onStyleLoad);
-    map.on('mousedown', engage);
-    map.on('touchstart', engage);
-    map.on('wheel', engage);
-    map.once('load', onLoad);
 
     return () => {
       stopRotation();
       for (const m of markerRef.current) m.remove();
       markerRef.current = [];
-      // `map.remove()` drops every listener with the instance, so the `off`
-      // calls are redundant at runtime — they are here so the effect visibly
-      // releases what it registered.
-      map.off('style.load', onStyleLoad);
-      map.off('mousedown', engage);
-      map.off('touchstart', engage);
-      map.off('wheel', engage);
-      map.off('load', onLoad);
-      map.remove();
+      ctxRef.current?.map.remove();
       ctxRef.current = null;
     };
-    // The map is created once; the view mode is read from a ref.
   }, [engage, stopRotation, syncStyle]);
 
   useEffect(() => {
