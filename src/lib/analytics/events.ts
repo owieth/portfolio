@@ -12,7 +12,6 @@ import type { WurfStil } from '@/lib/wo-haere/throw/mechanics';
 export type PageViewEvent = {
   name: 'page_view';
   page_path: string;
-  page_title?: string;
 };
 
 export type OutboundClickEvent = {

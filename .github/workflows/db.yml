@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - supabase/**
       - rail/src/reconcile/**
       - rail/src/reconcile.ts
@@ -26,21 +26,7 @@ on:
       - pnpm-lock.yaml
       - .github/workflows/db.yml
   pull_request:
-    paths:
-      - supabase/**
-      - rail/src/reconcile/**
-      - rail/src/reconcile.ts
-      - rail/src/trips/**
-      - rail/src/diff/csv.ts
-      - rail/src/emit/csv.ts
-      - rail/src/emit/rows.ts
-      - rail/src/merge/key.ts
-      - rail/src/dbseed/**
-      - rail/src/dbseed.ts
-      - rail/lines.csv
-      - rail/line_stops.csv
-      - pnpm-lock.yaml
-      - .github/workflows/db.yml
+    paths: *paths
 
 concurrency:
   group: db-${{ github.ref }}

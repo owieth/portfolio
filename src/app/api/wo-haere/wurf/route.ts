@@ -1,8 +1,6 @@
 import { trackServer } from '@/lib/analytics/server/track-server';
 import { resolveHit } from '@/lib/wo-haere/geo/resolveHit';
 
-export const runtime = 'nodejs';
-
 export async function POST(request: Request) {
   let body: unknown;
   try {

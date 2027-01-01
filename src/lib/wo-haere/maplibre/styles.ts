@@ -1,6 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
 import { CH_BOUNDS } from '@/lib/wo-haere/geo/ch';
-import { ATTRIBUTION } from '@/lib/wo-haere/data/bern';
 
 /**
  * swisstopo's national map. Public, no API key — verified with a plain GET
@@ -25,7 +24,6 @@ const SWISSTOPO_SOURCE = {
     CH_BOUNDS.east,
     CH_BOUNDS.north,
   ] as [number, number, number, number],
-  attribution: ATTRIBUTION.swisstopo,
 };
 
 export const SWISSTOPO_SOURCE_ID = 'swisstopo';

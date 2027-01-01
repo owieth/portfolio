@@ -13,15 +13,7 @@ const navigation = [
   { name: 'Stats', href: '/stats' },
 ];
 
-const NavItem = ({
-  href,
-  className,
-  children,
-}: {
-  href: string;
-  className?: string;
-  children: ReactNode;
-}) => {
+const NavItem = ({ href, children }: { href: string; children: ReactNode }) => {
   const pathname = usePathname();
   const prefetchProps = usePrefetchOnIntent(href);
   // A prefix match so /projects/wo-haere keeps Projects highlighted; '/' would
@@ -71,7 +63,7 @@ const NavItem = ({
   };
 
   return (
-    <li className={className}>
+    <li>
       <Link
         href={href}
         className={styles.link({ isActive })}
@@ -111,12 +103,10 @@ const Header = () => {
       'left-0',
       'right-0',
       'py-4',
-      'px-4',
       'z-50',
       'm-0',
       'grid',
       'w-full',
-      'grid-cols-2',
       'border-b',
       'border-line',
       'items-center',
@@ -128,11 +118,9 @@ const Header = () => {
   };
 
   return (
-    <>
-      <header className={styles.header}>
-        <Navigation />
-      </header>
-    </>
+    <header className={styles.header}>
+      <Navigation />
+    </header>
   );
 };
 

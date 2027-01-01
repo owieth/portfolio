@@ -9,8 +9,6 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 export const viewport: Viewport = {
   themeColor: '#1c1917',
-  width: 'device-width',
-  initialScale: 1,
 };
 
 /**

@@ -92,8 +92,7 @@ The six `*:data` scripts (`build`, `diff`, `recon`, `seed`, `reconcile` and
 `trips`) run the rail pipeline; [`rail/README.md`](rail/README.md) documents
 each one.
 
-To check formatting, run `pnpm exec prettier --check <paths>`. Do not run
-`pnpm prettier`: it is `prettier --write .` and rewrites the whole repo.
+To check formatting, run `pnpm prettier --check <paths>`.
 
 ## Tests
 
