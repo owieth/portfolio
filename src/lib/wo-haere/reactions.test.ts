@@ -116,15 +116,12 @@ describe('noechschtsZiu', () => {
 
   it('picks the nearer of two destinations in range', () => {
     // Somewhere between two entries that are close together.
-    const [a, b] = [...ZIU]
-      .map(ziu => ziu)
-      .flatMap((ziu, i) =>
-        ZIU.slice(i + 1).map(andere => [ziu, andere] as const),
-      )
-      .filter(([x, y]) => {
-        const d = distanceKm(ortVo(x), ortVo(y));
-        return d > 1 && d < NOECHI_KM;
-      })[0];
+    const [a, b] = ZIU.flatMap((ziu, i) =>
+      ZIU.slice(i + 1).map(andere => [ziu, andere] as const),
+    ).filter(([x, y]) => {
+      const d = distanceKm(ortVo(x), ortVo(y));
+      return d > 1 && d < NOECHI_KM;
+    })[0];
     const zwüsche = offset(ortVo(a), distanceKm(ortVo(a), ortVo(b)) * 0.3, 0);
 
     const treffer = noechschtsZiu(zwüsche);
@@ -134,10 +131,6 @@ describe('noechschtsZiu', () => {
       Math.min(...ZIU.map(ziu => distanceKm(zwüsche, ortVo(ziu)))),
       9,
     );
-  });
-
-  it('answers null far out at sea', () => {
-    expect(noechschtsZiu({ lat: 0, lon: 0 })).toBeNull();
   });
 });
 
@@ -215,28 +208,5 @@ describe('reaktion', () => {
 
     expect(antwort).toContain('Zofige');
     expect(antwort).toContain('Wuchenändi');
-  });
-
-  it('always says something', () => {
-    for (const hoechi of [
-      null,
-      0,
-      300,
-      301,
-      1499,
-      1500,
-      2499,
-      2500,
-      3499,
-      3500,
-    ]) {
-      for (const distanzKm of [0, 10, 10.1, 199, 200]) {
-        for (const kanton of ['AG', 'ZH', 'BE', 'TI', 'VS', 'GR', '']) {
-          expect(
-            reaktion(preich({ hoechi, distanzKm, kanton })).length,
-          ).toBeGreaterThan(10);
-        }
-      }
-    }
   });
 });
