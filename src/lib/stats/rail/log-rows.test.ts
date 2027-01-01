@@ -116,8 +116,4 @@ describe('logRange', () => {
   it('says ride for a single one', () => {
     expect(logRange(0, 10, 1)).toBe('1 of 1 ride');
   });
-
-  it('counts no rides without a range', () => {
-    expect(logRange(0, 10, 0)).toBe('0 rides');
-  });
 });

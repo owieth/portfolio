@@ -34,10 +34,6 @@ const HaulMix = ({ legs }: { legs: FlightLeg[] }) => {
   const bands = haulMix(legs).filter(({ flights }) => flights > 0);
   const total = bands.reduce((sum, { flights }) => sum + flights, 0);
 
-  if (total === 0) {
-    return null;
-  }
-
   return (
     <div>
       {/*
