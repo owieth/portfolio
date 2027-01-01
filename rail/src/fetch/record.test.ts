@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   assertSafeFeedId,
   decideCache,
-  geopsFeedId,
   officialFeedId,
   readRecord,
   recordPath,
@@ -64,28 +63,6 @@ describe('feed ids', () => {
     expect(officialFeedId(2027, '20260919')).toBe('otd-fp2027-20260919');
   });
 
-  it('derives a geops id from the validators, which are its only version', () => {
-    const id = geopsFeedId(
-      'complete',
-      'Mon, 21 Sep 2026 01:01:45 GMT',
-      '"6ab081f9-b8dc69d"',
-      new Date('2026-09-22T14:00:00Z'),
-    );
-
-    expect(id).toMatch(/^geops-complete-20260921-[0-9a-f]{8}$/);
-  });
-
-  it('falls back to the fetch time when the mirror sends no validators', () => {
-    const id = geopsFeedId(
-      'complete',
-      null,
-      null,
-      new Date('2026-09-22T14:00:00Z'),
-    );
-
-    expect(id).toBe('geops-complete-20260922140000');
-  });
-
   // A feed id becomes a directory name and is derived from remote input.
   const UNSAFE = ['../escape', 'otd/2026', 'OTD-2026', 'otd 2026', ''];
 
@@ -105,13 +82,7 @@ describe('withoutQuery', () => {
 });
 
 describe('decideCache', () => {
-  const CASES: [
-    string,
-    FeedRecord | null,
-    string | null,
-    CacheState,
-    string,
-  ][] = [
+  const CASES: [string, FeedRecord | null, string, CacheState, string][] = [
     [
       'a matching resource id and a complete directory',
       record(),

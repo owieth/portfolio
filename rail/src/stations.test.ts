@@ -41,7 +41,7 @@ const AGREEING = `stop_id,stop_name,stop_lat,stop_lon,location_type,parent_stati
 "Parentch:1:sloid:3000","Zürich HB","47.37817620","8.54021154","1","","","ch:1:sloid:3000","8503000"
 `;
 
-/** The shape a mirror that does not carry opentransportdata's own columns would have. */
+/** A feed without the two columns that are opentransportdata's own. */
 const NO_DIDOK = `stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
 "Parentch:1:sloid:3000","Zürich HB","47.37817620","8.54021154","1","",""
 `;
@@ -49,7 +49,7 @@ const NO_DIDOK = `stop_id,stop_name,stop_lat,stop_lon,location_type,parent_stati
 let directory: string;
 let foreignOnly: string;
 let agreeing: string;
-let mirror: string;
+let coreOnly: string;
 const logged: string[] = [];
 
 const log = (message: string): void => {
@@ -57,24 +57,24 @@ const log = (message: string): void => {
 };
 
 beforeAll(async () => {
-  [directory, foreignOnly, agreeing, mirror] = await Promise.all([
+  [directory, foreignOnly, agreeing, coreOnly] = await Promise.all([
     mkdtemp(join(tmpdir(), 'rail-stations-')),
     mkdtemp(join(tmpdir(), 'rail-stations-foreign-')),
     mkdtemp(join(tmpdir(), 'rail-stations-agreeing-')),
-    mkdtemp(join(tmpdir(), 'rail-stations-mirror-')),
+    mkdtemp(join(tmpdir(), 'rail-stations-core-')),
   ]);
 
   await Promise.all([
     writeFile(join(directory, 'stops.txt'), STOPS, 'utf8'),
     writeFile(join(foreignOnly, 'stops.txt'), ONLY_FOREIGN, 'utf8'),
     writeFile(join(agreeing, 'stops.txt'), AGREEING, 'utf8'),
-    writeFile(join(mirror, 'stops.txt'), NO_DIDOK, 'utf8'),
+    writeFile(join(coreOnly, 'stops.txt'), NO_DIDOK, 'utf8'),
   ]);
 });
 
 afterAll(async () => {
   await Promise.all(
-    [directory, foreignOnly, agreeing, mirror].map(path =>
+    [directory, foreignOnly, agreeing, coreOnly].map(path =>
       rm(path, { force: true, recursive: true }),
     ),
   );
@@ -214,9 +214,9 @@ describe('resolveStations', () => {
     );
   });
 
-  it('names the missing column when the feed is not the official one', async () => {
-    await expect(resolveStations(mirror, log)).rejects.toThrow(
-      "stops.txt is missing original_stop_id, didok (it has stop_id, stop_name, stop_lat, stop_lon, location_type, parent_station, platform_code); original_stop_id and didok are opentransportdata's own columns, so a feed without them is probably the geOps mirror",
+  it('names the columns stops.txt is missing', async () => {
+    await expect(resolveStations(coreOnly, log)).rejects.toThrow(
+      'stops.txt is missing original_stop_id, didok (it has stop_id, stop_name, stop_lat, stop_lon, location_type, parent_station, platform_code)',
     );
   });
 });

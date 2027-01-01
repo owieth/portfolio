@@ -7,11 +7,8 @@
  * the archive is 256 MB, so a second run must cost nothing — otherwise every
  * later step is unaffordable to iterate on.
  *
- * The official source and the mirror are never mixed automatically. geOps
- * re-derives GTFS from the same publication with its own ids, so silently
- * switching would rewrite the committed artifacts and the December diff would
- * show a wall of changes that look like timetable changes and are not. A failure
- * on the official source names `--source geops` and stops.
+ * There is no second source to fall back on. geOps converts the same publication,
+ * but without the categories and the Didok numbers every later step is built on.
  */
 
 import { mkdir, readdir, stat } from 'node:fs/promises';
@@ -30,9 +27,7 @@ import type { Entry } from './fetch/extract.ts';
 import type { FetchOptions } from './fetch/options.ts';
 import {
   archivePath,
-  assertSafeFeedId,
   decideCache,
-  geopsFeedId,
   gtfsPath,
   officialFeedId,
   readRecord,
@@ -43,8 +38,6 @@ import {
 import type { CacheState, FeedRecord } from './fetch/record.ts';
 
 const PORTAL = 'https://data.opentransportdata.swiss';
-const GEOPS_VARIANT = 'complete';
-const GEOPS_URL = `https://gtfs.geops.ch/dl/gtfs_${GEOPS_VARIANT}.zip`;
 
 /** The catalogue is 300 KB and should never hang; the archive legitimately takes minutes. */
 const CATALOGUE_TIMEOUT_MS = 30_000;
@@ -106,10 +99,8 @@ async function fetchFromPortal(
     return await fetchWithRetry(url, headers, signal);
   } catch (error) {
     throw new Error(
-      `${url} failed; retry, or rerun with --source geops to use the mirror`,
-      {
-        cause: error,
-      },
+      `${url} failed; the portal may be down, so try again later`,
+      { cause: error },
     );
   }
 }
@@ -207,17 +198,11 @@ async function reportStaleFeeds(current: string, log: Log): Promise<void> {
   );
 }
 
-async function fetchOfficial(
-  options: FetchOptions,
+export async function fetchFeed(
+  { year, dataset }: FetchOptions,
   log: Log,
-  now: Date,
+  now: Date = new Date(),
 ): Promise<FetchedFeed> {
-  const { dataset } = options;
-
-  if (dataset === null) {
-    throw new Error('the official source needs a timetable year');
-  }
-
   const page = `${PORTAL}/en/dataset/${dataset}`;
 
   // The .jsonld rendering rather than /api/3/action/package_show, which answers
@@ -235,7 +220,7 @@ async function fetchOfficial(
 
   if (!response.ok) {
     throw new Error(
-      `${catalogUrl} answered ${response.status}; no such timetable year, or the portal is down — rerun with --source geops to use the mirror`,
+      `${catalogUrl} answered ${response.status}; no such timetable year, or the portal is down and worth trying again later`,
     );
   }
 
@@ -273,7 +258,7 @@ async function fetchOfficial(
 
   if (!download.ok) {
     throw new Error(
-      `${newest.downloadUrl} answered ${download.status}; retry, or rerun with --source geops to use the mirror`,
+      `${newest.downloadUrl} answered ${download.status}; try again later`,
     );
   }
 
@@ -283,7 +268,7 @@ async function fetchOfficial(
   const record = await writeRecord(dir, {
     feedId,
     source: 'opentransportdata',
-    timetableYear: options.year,
+    timetableYear: year,
     dataset: {
       id: dataset,
       page,
@@ -314,160 +299,4 @@ async function fetchOfficial(
   });
 
   return { id: feedId, dir, gtfsDir: gtfsPath(dir), record, cached: false };
-}
-
-/**
- * The mirror serves one mutable, undated URL, so unlike the official source its
- * identity only arrives with the response. That inverts the order: ask the
- * server first with the validators from the newest cached record, and let a 304
- * be the cache hit.
- */
-async function fetchGeops(log: Log, now: Date): Promise<FetchedFeed> {
-  const previous = await newestGeopsRecord();
-  const headers: Record<string, string> = {};
-
-  if (previous !== null) {
-    if (previous.record.download.etag !== null) {
-      headers['if-none-match'] = previous.record.download.etag;
-    }
-
-    if (previous.record.download.lastModified !== null) {
-      headers['if-modified-since'] = previous.record.download.lastModified;
-    }
-  }
-
-  log(`asking ${GEOPS_URL} whether the cached feed is still current`);
-
-  let response = await fetchWithRetry(GEOPS_URL, headers);
-
-  if (response.status === 304 && previous !== null) {
-    const state = await readCacheState(previous.dir);
-
-    // A 304 only says the remote is unchanged. If the local copy went away since
-    // the record was written, ask again without the validators.
-    if (
-      state.archiveBytes === previous.record.archive.bytes &&
-      state.gtfsPresent
-    ) {
-      log(
-        `cache hit ${previous.record.feedId} — the mirror answered 304 Not Modified`,
-      );
-      return {
-        id: previous.record.feedId,
-        dir: previous.dir,
-        gtfsDir: gtfsPath(previous.dir),
-        record: await touchRecord(previous.dir, previous.record, now),
-        cached: true,
-      };
-    }
-
-    log(
-      `the cached archive for ${previous.record.feedId} is gone; downloading again`,
-    );
-    response = await fetchWithRetry(GEOPS_URL);
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      `${GEOPS_URL} answered ${response.status} ${response.statusText}`,
-    );
-  }
-
-  return storeGeops(response, log, now);
-}
-
-async function storeGeops(
-  response: Response,
-  log: Log,
-  now: Date,
-): Promise<FetchedFeed> {
-  const etag = response.headers.get('etag');
-  const lastModified = response.headers.get('last-modified');
-
-  if (etag === null && lastModified === null) {
-    log(
-      'the mirror sent neither ETag nor Last-Modified; this feed cannot be cached',
-    );
-  }
-
-  const feedId = geopsFeedId(GEOPS_VARIANT, lastModified, etag, now);
-  const dir = join(RAW_DIR, feedId);
-  const stored = await store(dir, response, null, log);
-  const timestamp = now.toISOString();
-
-  const record = await writeRecord(dir, {
-    feedId,
-    source: 'geops',
-    timetableYear: null,
-    dataset: {
-      id: null,
-      page: 'https://gtfs.geops.ch/',
-      catalogUrl: null,
-      uuid: null,
-      validFrom: null,
-      validTo: null,
-    },
-    resource: {
-      id: null,
-      filename: `gtfs_${GEOPS_VARIANT}.zip`,
-      issued: null,
-      modified: lastModified,
-      declaredBytes: null,
-      license: null,
-    },
-    download: {
-      url: GEOPS_URL,
-      finalUrl: withoutQuery(response.url || GEOPS_URL),
-      etag,
-      lastModified,
-      contentLength: Number(response.headers.get('content-length')) || null,
-    },
-    archive: { file: 'gtfs.zip', bytes: stored.bytes, sha256: stored.sha256 },
-    entries: stored.entries,
-    fetchedAt: timestamp,
-    checkedAt: timestamp,
-  });
-
-  return { id: feedId, dir, gtfsDir: gtfsPath(dir), record, cached: false };
-}
-
-/**
- * The newest geops feed already on disk. A directory scan rather than a pointer
- * file, so there is one source of truth about what is cached and nothing to keep
- * in sync when a feed is deleted by hand.
- */
-async function newestGeopsRecord(): Promise<{
-  dir: string;
-  record: FeedRecord;
-} | null> {
-  const names = await readdir(RAW_DIR).catch(() => []);
-
-  const dirs = names
-    .filter(name => name.startsWith(`geops-${GEOPS_VARIANT}-`))
-    .map(name => join(RAW_DIR, assertSafeFeedId(name)));
-
-  const records = await Promise.all(dirs.map(dir => readRecord(dir)));
-
-  const candidates = dirs
-    .map((dir, index) => ({ dir, record: records[index] }))
-    .filter(candidate => candidate.record?.source === 'geops')
-    .map(candidate => ({
-      dir: candidate.dir,
-      record: candidate.record as FeedRecord,
-    }));
-
-  candidates.sort((a, b) =>
-    b.record.fetchedAt.localeCompare(a.record.fetchedAt),
-  );
-  return candidates[0] ?? null;
-}
-
-export async function fetchFeed(
-  options: FetchOptions,
-  log: Log,
-  now: Date = new Date(),
-): Promise<FetchedFeed> {
-  return options.source === 'geops'
-    ? fetchGeops(log, now)
-    : fetchOfficial(options, log, now);
 }

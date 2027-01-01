@@ -56,11 +56,10 @@ describe('timetableYearOn', () => {
 describe('parseFetchOptions', () => {
   const NOW = new Date(2026, 8, 22);
 
-  it('defaults to the official source and the current timetable year', () => {
+  it('defaults to the current timetable year', () => {
     expect(parseFetchOptions({}, NOW)).toEqual({
       ok: true,
       value: {
-        source: 'opentransportdata',
         year: 2026,
         dataset: 'timetable-2026-gtfs2020',
       },
@@ -71,17 +70,9 @@ describe('parseFetchOptions', () => {
     expect(parseFetchOptions({ year: '2027' }, NOW)).toEqual({
       ok: true,
       value: {
-        source: 'opentransportdata',
         year: 2027,
         dataset: 'timetable-2027-gtfs2020',
       },
-    });
-  });
-
-  it('carries no year for the mirror, which has no year selector', () => {
-    expect(parseFetchOptions({ source: 'geops' }, NOW)).toEqual({
-      ok: true,
-      value: { source: 'geops', year: null, dataset: null },
     });
   });
 
@@ -94,9 +85,6 @@ describe('parseFetchOptions', () => {
     // 2025 and earlier exist only as HRDF, which this pipeline does not read.
     ['--year before the first published one', { year: '2025' }],
     ['--year too far ahead', { year: '2030' }],
-    ['an unknown source', { source: 'sbb' }],
-    // Accepting this would imply the mirror has a selector it does not have.
-    ['--year against the mirror', { source: 'geops', year: '2026' }],
   ];
 
   it.each(REJECTED)('rejects %s', (_label, values) => {

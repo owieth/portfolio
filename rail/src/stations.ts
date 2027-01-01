@@ -87,11 +87,7 @@ export async function resolveStations(
   const db = await openGtfs(gtfsDir, ['stops']);
 
   try {
-    await assertColumns(
-      db,
-      REQUIRED_COLUMNS,
-      "original_stop_id and didok are opentransportdata's own columns, so a feed without them is probably the geOps mirror",
-    );
+    await assertColumns(db, REQUIRED_COLUMNS);
 
     const rows = await db.query<StationRow>(STATIONS);
 

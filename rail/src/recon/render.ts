@@ -29,8 +29,8 @@ export interface FeedIdentity {
   id: string;
   source: string;
   page: string;
-  filename: string | null;
-  issued: string | null;
+  filename: string;
+  issued: string;
   sha256: string;
   bytes: number;
   members: string[];
@@ -108,8 +108,8 @@ function heading(findings: Findings): string {
       [
         ['Feed', `\`${feed.id}\``],
         ['Source', `[${feed.source}](${feed.page})`],
-        ['Archive', feed.filename === null ? null : `\`${feed.filename}\``],
-        ['Published', feed.issued === null ? null : feed.issued.slice(0, 10)],
+        ['Archive', `\`${feed.filename}\``],
+        ['Published', feed.issued.slice(0, 10)],
         ['Size', `${(feed.bytes / 1_000_000).toFixed(1)} MB`],
         ['sha256', `\`${feed.sha256}\``],
       ],

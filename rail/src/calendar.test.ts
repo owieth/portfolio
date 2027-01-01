@@ -203,7 +203,7 @@ describe('expandCalendar', () => {
     expect(second.serviceDays).toBe(first.serviceDays);
   });
 
-  it('names the file and the column a mirror does not carry', async () => {
+  it('names the file and the column a feed does not carry', async () => {
     const feedDir = await writeFeed({
       calendar: `service_id,monday,tuesday,wednesday,thursday,friday,saturday,start_date,end_date
 "TA","1","1","1","1","1","1","20251214","20261212"

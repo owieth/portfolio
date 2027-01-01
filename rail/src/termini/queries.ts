@@ -15,8 +15,8 @@ import { STORE } from '../db.ts';
 import type { GtfsFile } from '../db.ts';
 
 /**
- * Checked by name before anything runs, so a mirror that re-derives the feed
- * without one of them arrives as a sentence rather than as a binder error.
+ * Checked by name before anything runs, so a feed without one of them is
+ * reported as a sentence rather than as a binder error.
  */
 export const REQUIRED_COLUMNS = {
   trips: ['trip_id', 'route_id', 'service_id'],

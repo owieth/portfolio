@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchFeed } from './fetch.ts';
 import type { FetchOptions } from './fetch/options.ts';
 
-// Every case fails at the catalogue, before fetchOfficial reads or writes
+// Every case fails at the catalogue, before fetchFeed reads or writes
 // anything under rail/data/raw. A case that reaches the download would write
 // into the real cache directory.
 const OFFICIAL: FetchOptions = {
-  source: 'opentransportdata',
   year: 2026,
   dataset: 'timetable-2026-gtfs2020',
 };
@@ -21,7 +20,7 @@ function stubFetch(answer: () => Promise<Response>) {
   vi.stubGlobal('fetch', fetchMock);
 }
 
-describe('fetchFeed from the official source', () => {
+describe('fetchFeed', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
   });
@@ -40,7 +39,7 @@ describe('fetchFeed from the official source', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('names the mirror when the portal answers 5xx', async () => {
+  it('says to try later when the portal answers 5xx', async () => {
     stubFetch(() =>
       Promise.resolve(
         new Response('down', {
@@ -52,7 +51,7 @@ describe('fetchFeed from the official source', () => {
 
     const failure = expect(fetchFeed(OFFICIAL, silent)).rejects.toThrow(
       expect.objectContaining({
-        message: expect.stringMatching(/--source geops/),
+        message: expect.stringMatching(/try again later/),
         cause: expect.objectContaining({
           message: expect.stringContaining('answered 503'),
         }),
@@ -64,11 +63,11 @@ describe('fetchFeed from the official source', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('names the mirror when the portal cannot be reached', async () => {
+  it('says to try later when the portal cannot be reached', async () => {
     stubFetch(() => Promise.reject(new TypeError('fetch failed')));
 
     const failure = expect(fetchFeed(OFFICIAL, silent)).rejects.toThrow(
-      /--source geops/,
+      /try again later/,
     );
     await vi.advanceTimersByTimeAsync(2_000);
 

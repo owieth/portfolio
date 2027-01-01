@@ -315,7 +315,7 @@ describe('derivePatterns', () => {
     }
   });
 
-  it('names the column a mirror does not carry', async () => {
+  it('names the column a feed does not carry', async () => {
     const feedDir = await writeFeed({
       stops: `stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station
 "Parentch:1:sloid:309","Brugg AG","47.48086045","8.20884100","1",""

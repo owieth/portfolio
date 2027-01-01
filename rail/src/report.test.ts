@@ -18,7 +18,8 @@ const RECORD: FeedRecord = {
   dataset: {
     id: 'timetable-2026-gtfs2020',
     page: 'https://data.opentransportdata.swiss/en/dataset/timetable-2026-gtfs2020',
-    catalogUrl: null,
+    catalogUrl:
+      'https://data.opentransportdata.swiss/en/dataset/timetable-2026-gtfs2020.jsonld',
     uuid: null,
     validFrom: '2025-12-14',
     validTo: '2026-12-12',

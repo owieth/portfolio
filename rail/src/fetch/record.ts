@@ -12,11 +12,8 @@
  * directory containing `feed.json` contains a complete, checksummed archive.
  */
 
-import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-
-import type { Source } from './options.ts';
 
 export const ARCHIVE_FILE = 'gtfs.zip';
 export const GTFS_DIR = 'gtfs';
@@ -34,25 +31,24 @@ const SAFE_ID = /^[a-z0-9-]+$/;
 export interface FeedRecord {
   version: number;
   feedId: string;
-  source: Source;
-  /** null for geops, which publishes one current feed and has no year selector. */
-  timetableYear: number | null;
+  source: 'opentransportdata';
+  timetableYear: number;
   dataset: {
-    id: string | null;
+    id: string;
     /** The human page, so a reader can go and look. */
     page: string;
     /** The DCAT URL actually requested, after the redirect. */
-    catalogUrl: string | null;
+    catalogUrl: string;
     uuid: string | null;
     validFrom: string | null;
     validTo: string | null;
   };
   resource: {
     /** CKAN resource uuid — immutable per publication, and the cache key. */
-    id: string | null;
-    filename: string | null;
+    id: string;
+    filename: string;
     /** Verbatim, including the +02:00: the offset is evidence of who published it. */
-    issued: string | null;
+    issued: string;
     modified: string | null;
     declaredBytes: number | null;
     license: string | null;
@@ -94,32 +90,6 @@ export function assertSafeFeedId(feedId: string): string {
  */
 export function officialFeedId(feedYear: number, feedDate: string): string {
   return assertSafeFeedId(`otd-fp${feedYear}-${feedDate}`);
-}
-
-/**
- * `geops-complete-20260921-4f2a1c9d`. The mirror publishes no version anywhere —
- * one mutable URL, rebuilt daily — so the id comes from the cache validators.
- * The Last-Modified date is the readable part; the ETag digest is the tiebreak
- * for two rebuilds in one day. Digested rather than used raw because an nginx
- * ETag is quoted and is not something to put in a path.
- */
-export function geopsFeedId(
-  variant: string,
-  lastModified: string | null,
-  etag: string | null,
-  now: Date,
-): string {
-  const day = lastModified ? new Date(lastModified) : null;
-  const stamp =
-    day && !Number.isNaN(day.getTime())
-      ? day.toISOString().slice(0, 10).replaceAll('-', '')
-      : now.toISOString().slice(0, 19).replaceAll(/[-:T]/g, '');
-
-  const suffix = etag
-    ? `-${createHash('sha256').update(etag).digest('hex').slice(0, 8)}`
-    : '';
-
-  return assertSafeFeedId(`geops-${variant}-${stamp}${suffix}`);
 }
 
 /** Strips the presigned query, which expires in 60 seconds and is not reusable. */
@@ -189,13 +159,12 @@ export interface CacheState {
 }
 
 /**
- * The cache decision for the official feed, kept pure so the interesting part is
- * testable without a filesystem. The geops mirror has none to make: its URL is
- * mutable and carries no version, so the server has to be asked.
+ * The cache decision, kept pure so the interesting part is
+ * testable without a filesystem.
  */
 export function decideCache(
   record: FeedRecord | null,
-  expectedResourceId: string | null,
+  expectedResourceId: string,
   state: CacheState,
 ): 'hit' | 'download' {
   if (record === null) {
@@ -209,8 +178,5 @@ export function decideCache(
   // The CKAN resource uuid is immutable per publication — a new zip is always a
   // new resource, never a new body behind the same id — so matching it is a
   // strictly stronger check than an ETag, and it costs no request.
-  return record.resource.id !== null &&
-    record.resource.id === expectedResourceId
-    ? 'hit'
-    : 'download';
+  return record.resource.id === expectedResourceId ? 'hit' : 'download';
 }

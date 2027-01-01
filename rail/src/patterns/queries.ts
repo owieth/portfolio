@@ -14,8 +14,8 @@ import { literal, STORE } from '../db.ts';
 import type { GtfsFile } from '../db.ts';
 
 /**
- * Checked by name before anything runs, so a mirror that re-derives the feed
- * without one of them arrives as a sentence rather than as a binder error.
+ * Checked by name before anything runs, so a feed without one of them is
+ * reported as a sentence rather than as a binder error.
  * `didok` is a Swiss-profile extension, which is why the stations step checks
  * for it too.
  */

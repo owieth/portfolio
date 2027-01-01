@@ -16,8 +16,6 @@ const DATASET_TEMPLATE = (year: number) => `timetable-${year}-gtfs2020`;
  */
 const FIRST_PUBLISHED_YEAR = 2026;
 
-const SOURCES = ['opentransportdata', 'geops'] as const;
-
 /**
  * Declared for `parseArgs` so that `--year 2027` consumes its value rather than
  * reading as a boolean and leaving 2027 as a positional. The declaration lives
@@ -25,16 +23,11 @@ const SOURCES = ['opentransportdata', 'geops'] as const;
  */
 export const FETCH_FLAGS = {
   year: { type: 'string' },
-  source: { type: 'string' },
 } as const;
 
-export type Source = (typeof SOURCES)[number];
-
 export interface FetchOptions {
-  source: Source;
-  /** null for geops, which publishes one current feed and has no year selector. */
-  year: number | null;
-  dataset: string | null;
+  year: number;
+  dataset: string;
 }
 
 /** `parseArgs` in permissive mode hands back a string, a boolean or an array. */
@@ -63,10 +56,6 @@ export function timetableYearOn(date: Date): number {
   return date >= timetableSwitch(year) ? year + 1 : year;
 }
 
-function isSource(value: string): value is Source {
-  return SOURCES.includes(value as Source);
-}
-
 /** Rejects a repeated or value-less flag rather than silently coercing it. */
 export function single(
   name: string,
@@ -91,36 +80,9 @@ export function parseFetchOptions(
   values: Record<string, FlagValue>,
   now: Date = new Date(),
 ): ParsedOptions {
-  const rawSource = single('source', values.source);
-  if (!rawSource.ok) {
-    return rawSource;
-  }
-
-  const source = rawSource.value ?? 'opentransportdata';
-  if (!isSource(source)) {
-    return {
-      ok: false,
-      error: `unknown --source ${source}; expected ${SOURCES.join(' or ')}`,
-    };
-  }
-
   const rawYear = single('year', values.year);
   if (!rawYear.ok) {
     return rawYear;
-  }
-
-  // The mirror serves one current feed under a fixed URL. Accepting --year there
-  // would imply a selector that does not exist.
-  if (source === 'geops') {
-    if (rawYear.value !== null) {
-      return {
-        ok: false,
-        error:
-          '--year does not apply to --source geops; the mirror publishes one current feed',
-      };
-    }
-
-    return { ok: true, value: { source, year: null, dataset: null } };
   }
 
   let year: number;
@@ -148,5 +110,5 @@ export function parseFetchOptions(
     };
   }
 
-  return { ok: true, value: { source, year, dataset: DATASET_TEMPLATE(year) } };
+  return { ok: true, value: { year, dataset: DATASET_TEMPLATE(year) } };
 }

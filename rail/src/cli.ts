@@ -61,9 +61,9 @@ const COMMANDS = [
 
 type Command = (typeof COMMANDS)[number];
 
-const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdata|geops] [--force]
+const USAGE = `usage: pnpm build:data [--year <year>] [--force]
        pnpm diff:data [--base <git ref>]
-       pnpm recon:data [--year <year>] [--source opentransportdata|geops]
+       pnpm recon:data [--year <year>]
        pnpm seed:data
        pnpm reconcile:data [--apply] [--dir <path>]
        pnpm trips:data [--apply]
@@ -77,7 +77,6 @@ const USAGE = `usage: pnpm build:data [--year <year>] [--source opentransportdat
   trips      plan, or with --apply write, the rides and flights in the Trips calendar
 
   --year    timetable year to build; defaults to the one in force today
-  --source  where to get the feed; the geops mirror is opt-in, never automatic
   --force   re-read stop_times.txt even when the feed's store already answers for it
   --base    the commit diff reads the committed files at; defaults to HEAD
   --apply   write the reconcile's or the trips' plan; without it neither writes anything
