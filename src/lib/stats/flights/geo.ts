@@ -138,10 +138,5 @@ export function greatCirclePath(a: LatLon, b: LatLon): MultiLineString {
 
   coordinates.push(current);
 
-  // A crossing on the very first or last chord would otherwise leave a
-  // one-point line behind, which is not a valid LineString.
-  return {
-    type: 'MultiLineString',
-    coordinates: coordinates.filter(line => line.length >= 2),
-  };
+  return { type: 'MultiLineString', coordinates };
 }
