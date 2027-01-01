@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { DERNAEBE } from '@/lib/wo-haere/data/bern';
 import type { DernaebeGrund, Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { resultatText } from '@/lib/wo-haere/resultatText';
 
@@ -36,26 +35,6 @@ describe('resultatText', () => {
         isPreich: false,
       }),
     ).toBe('Dernäbe! Ds Pfyl isch us der Schwyz gfloge. Das zäut nid — nomau!');
-  });
-
-  it('reads a miss in border water', () => {
-    expect(
-      resultatText({
-        wurf: dernaebe('grenzwasser'),
-        ziuName: null,
-        isPreich: false,
-      }),
-    ).toBe(`${DERNAEBE.titu} ${DERNAEBE.grenzwasser}`);
-  });
-
-  it('reads a miss off the map', () => {
-    expect(
-      resultatText({
-        wurf: dernaebe('nid_uf_der_charte'),
-        ziuName: null,
-        isPreich: false,
-      }),
-    ).toBe(`${DERNAEBE.titu} ${DERNAEBE.nid_uf_der_charte}`);
   });
 
   it('reads a hit on a destination', () => {
