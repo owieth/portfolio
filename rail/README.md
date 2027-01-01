@@ -1091,8 +1091,9 @@ from a fresh checkout, on demand only. Run it before the December refresh, and
 on a branch that changes fetching, Overpass or ingest, or bumps
 `@duckdb/node-api`: Actions → Rail data → Run workflow, or
 `gh workflow run rail.yml --ref <branch>`. It writes `pnpm diff:data` into the
-run's summary and uploads the artifacts, so a refresh can also be started from
-the Actions tab.
+run's summary and uploads the artifacts and the map's copy of the geometry, so a
+refresh can also be started from the Actions tab: unpack the download at the top
+of the repository, and every file lands in its place.
 
 ## Layout
 
