@@ -1,10 +1,10 @@
 /**
  * Step thirteen: get the OSM route relations the geometry is drawn from.
  *
- * Neither the official feed nor the mirror ships a `shapes.txt`, so every line's
- * shape comes from OpenStreetMap, through the public Overpass API: every
- * `route=train` and `route=funicular` relation with a member in Switzerland,
- * with its members' coordinates inline.
+ * The feed ships no `shapes.txt`, so every line's shape comes from
+ * OpenStreetMap, through the public Overpass API: every `route=train` and
+ * `route=funicular` relation with a member in Switzerland, with its members'
+ * coordinates inline.
  *
  * Overpass is a shared, rationed service, and the train query runs for minutes.
  * So a response is fetched once and kept: the raw body goes to

@@ -18,8 +18,8 @@ import type { GtfsFile } from '../db.ts';
 import type { DateRange } from './week.ts';
 
 /**
- * Checked by name before anything is expanded, so a mirror that re-derives the
- * feed without one of them arrives as a sentence rather than as a binder error.
+ * Checked by name before anything is expanded, so a feed without one of them is
+ * reported as a sentence rather than as a binder error.
  */
 export const REQUIRED_COLUMNS = {
   feed_info: ['feed_start_date', 'feed_end_date'],
@@ -41,10 +41,8 @@ export const REQUIRED_COLUMNS = {
 
 /**
  * The feed year is what `feed_info.txt` says it is, not the span of the calendar
- * rows. It is the one statement of the period both the official feed and the
- * geOps mirror carry — the DCAT `dct:temporal` in `feed.json` is null for the
- * mirror — and a service row reaching past it is describing a timetable this
- * feed does not publish.
+ * rows: a service row reaching past it is describing a timetable this feed does
+ * not publish.
  *
  * `try_strptime`, so a malformed date arrives as `null` for the step to name,
  * rather than as a conversion error with no file attached.

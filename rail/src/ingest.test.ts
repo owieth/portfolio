@@ -33,7 +33,7 @@ const STOP_TIMES = `trip_id,arrival_time,departure_time,stop_id,stop_sequence,pi
 "2.TA.91-10-A-j26-1.1.R","06:47:00","","0085030","2","0","0"
 `;
 
-/** The shape a mirror that re-derives the feed with fewer columns would have. */
+/** A feed with one of the kept columns gone. */
 const NO_SEQUENCE = `trip_id,arrival_time,departure_time,stop_id,pickup_type,drop_off_type
 "1.TA.91-10-A-j26-1.1.H","","06:04:00","0085030","0","0"
 `;
@@ -181,16 +181,16 @@ describe('ingestStopTimes', () => {
   });
 
   it('names the column a feed is missing rather than failing inside the load', async () => {
-    const mirror = await writeFeed(NO_SEQUENCE);
+    const narrow = await writeFeed(NO_SEQUENCE);
 
     try {
       await expect(
-        ingestStopTimes(mirror, log, { force: false }),
+        ingestStopTimes(narrow, log, { force: false }),
       ).rejects.toThrow(
         'stop_times.txt is missing stop_sequence (it has trip_id, arrival_time, departure_time, stop_id, pickup_type, drop_off_type)',
       );
     } finally {
-      await rm(mirror, { force: true, recursive: true });
+      await rm(narrow, { force: true, recursive: true });
     }
   });
 

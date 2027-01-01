@@ -122,9 +122,8 @@ function columns(file: GtfsFile): string {
 }
 
 /**
- * The geOps mirror re-derives the feed, and a column it does not carry has to
- * arrive as a sentence naming the file rather than as a binder error from inside
- * a query over millions of rows. Every missing column of every file is named at
+ * A column the feed stops carrying has to arrive as a sentence naming the file
+ * rather than as a binder error from inside a query over millions of rows. Every missing column of every file is named at
  * once, in the order `required` lists the files, next to the columns it does
  * have, so a renamed one can be recognised.
  */
