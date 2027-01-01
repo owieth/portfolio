@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { referenceWeek } from './week.ts';
 
-/** Each real timetable year: second Sunday of December to the Saturday before the next. */
+/** Each real timetable year: the day after December's second Saturday, up to the next one. */
 const FP2025 = { first: '2024-12-15', last: '2025-12-13' };
 const FP2026 = { first: '2025-12-14', last: '2026-12-12' };
 const FP2027 = { first: '2026-12-13', last: '2027-12-11' };
