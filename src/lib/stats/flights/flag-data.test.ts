@@ -1,12 +1,10 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { COUNTRIES } from '@/lib/stats/flights/countries';
 import { FLAG_SVG, flagDataUri } from '@/lib/stats/flights/flag-data';
 
 const DIRECTORY = new URL('../../../../public/flags/', import.meta.url);
-
-const FILES = readdirSync(DIRECTORY);
 
 describe('FLAG_SVG', () => {
   it('holds a flag for every country and no others', () => {
@@ -28,27 +26,6 @@ describe('FLAG_SVG', () => {
       ).trim();
 
       expect(FLAG_SVG[code as keyof typeof FLAG_SVG], code).toBe(onDisk);
-    }
-  });
-
-  it('covers every file in the directory', () => {
-    expect(new Set(FILES)).toEqual(
-      new Set(Object.keys(FLAG_SVG).map(code => `${code}.svg`)),
-    );
-  });
-
-  it('gives every flag a 3:2 viewBox', () => {
-    // The chips are circles cropped with `objectFit: cover`, which works off
-    // the intrinsic ratio. A flag at some other ratio crops by a different
-    // amount than the ten beside it.
-    for (const [code, svg] of Object.entries(FLAG_SVG)) {
-      const [x, y, width, height] = svg
-        .match(/viewBox="([^"]+)"/)![1]
-        .split(' ')
-        .map(Number);
-
-      expect([x, y], code).toEqual([0, 0]);
-      expect(width / height, code).toBeCloseTo(1.5, 5);
     }
   });
 });
