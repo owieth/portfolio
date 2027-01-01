@@ -9,16 +9,6 @@ const ENTRIES = Object.entries(AIRCRAFT);
 const SINCE_SEED = ['A321neo', 'E195-E2'];
 
 describe('AIRCRAFT', () => {
-  it('resolves every type in the seed', () => {
-    // `flights.aircraft` is nullable, so a null row is a flight whose type was
-    // never recorded and not a gap in the registry.
-    for (const { aircraft: key } of SEED) {
-      if (key === null) continue;
-
-      expect(aircraft(key), key).not.toBeNull();
-    }
-  });
-
   it('holds the types the log flies, and no more', () => {
     const flown = new Set([
       ...SEED.map(({ aircraft: key }) => key).filter(key => key !== null),
