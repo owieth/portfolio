@@ -276,10 +276,6 @@ export default function RailMap({
     () => new Map(lines.map(line => [line.id, line])),
     [lines],
   );
-  const riddenIds = useMemo(
-    () => lines.filter(({ touched }) => touched).map(({ id }) => id),
-    [lines],
-  );
   const sources = useMemo(() => sourcesFor(stations), [stations]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Read inside map handlers, which outlive the render that registered them.
@@ -294,7 +290,6 @@ export default function RailMap({
     // Set first in the cleanup, so a build still waiting on the library
     // stands down rather than opening a map nothing will remove.
     let disposed = false;
-    const ridden = new Set(riddenIds);
 
     // Read here and never during render: dark mode is pure `@media`, so there
     // is no class or cookie the server could match and a branch in JSX would
@@ -364,8 +359,9 @@ export default function RailMap({
         // Lines share track, so a tap routinely catches several. One that
         // was ridden is the likelier subject than the grey under it.
         const feature =
-          features.find(({ properties }) => ridden.has(properties.id)) ??
-          features[0];
+          features.find(
+            ({ properties }) => lineById.get(properties.id)?.touched,
+          ) ?? features[0];
         const id = feature?.properties.id;
         if (typeof id !== 'string' || !lineById.has(id)) return;
 
@@ -439,7 +435,7 @@ export default function RailMap({
       map = null;
       mapRef.current = null;
     };
-  }, [sources, riddenIds, wholeIds, lineById]);
+  }, [sources, wholeIds, lineById]);
 
   useEffect(() => {
     selectedIdRef.current = selectedId;
