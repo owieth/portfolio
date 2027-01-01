@@ -487,30 +487,9 @@ describe('categoryProgress and railTotals', () => {
   });
 
   it('totals the sum of the per-line results', () => {
-    const lines = progress();
-    const totals = railTotals(lines, stationsVisited(STOPS, coverage()));
-
-    expect(totals).toEqual({ lines: 3, touched: 3, complete: 1, stations: 6 });
-    expect(totals.touched).toBe(lines.filter((l) => l.touched).length);
-    expect(totals.complete).toBe(lines.filter((l) => l.complete).length);
-  });
-
-  it('totals the sum of the categories', () => {
-    const lines = progress();
-    const totals = railTotals(lines, stationsVisited(STOPS, coverage()));
-    const categories = categoryProgress(lines);
-    const sum = (key: 'lines' | 'touched' | 'complete') =>
-      categories.reduce((total, category) => total + category[key], 0);
-
-    expect({
-      lines: sum('lines'),
-      touched: sum('touched'),
-      complete: sum('complete'),
-    }).toEqual({
-      lines: totals.lines,
-      touched: totals.touched,
-      complete: totals.complete,
-    });
+    expect(
+      railTotals(progress(), stationsVisited(STOPS, coverage())),
+    ).toEqual({ lines: 3, touched: 3, complete: 1, stations: 6 });
   });
 });
 

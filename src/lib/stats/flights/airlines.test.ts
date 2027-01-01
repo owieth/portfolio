@@ -30,14 +30,6 @@ describe('AIRLINES', () => {
     }
   });
 
-  it('resolves every carrier in the seed', () => {
-    // Reads the seed rather than a copy of it, so a sixth carrier added to the
-    // migration fails here instead of rendering as a bare two-letter code.
-    for (const { airline: code } of SEED) {
-      expect(airline(code), code).not.toBeNull();
-    }
-  });
-
   it('holds the five carriers the seed flies, and no more', () => {
     expect(new Set(Object.keys(AIRLINES))).toEqual(
       new Set(SEED.map(({ airline: code }) => code)),

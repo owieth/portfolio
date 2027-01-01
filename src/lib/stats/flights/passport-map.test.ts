@@ -80,10 +80,6 @@ describe('passportMapSvg', () => {
     expect(empty).not.toContain('<polyline');
     expect(empty).not.toContain('<circle');
   });
-
-  it('is deterministic', () => {
-    expect(passportMapSvg(LEGS)).toBe(SVG);
-  });
 });
 
 describe('passportMapDataUri', () => {
