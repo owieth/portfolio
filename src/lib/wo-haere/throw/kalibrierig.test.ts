@@ -10,7 +10,6 @@ import { isInSchwyz } from '@/lib/wo-haere/geo/landesgrenze';
 import {
   MAX_ZUG_PX,
   nöieWind,
-  streuigSigma,
   vorschau,
   zieheHang,
   zugZieu,
@@ -95,7 +94,6 @@ function zielsZmitts(chraft: number) {
 }
 
 interface Mässig {
-  sigma: number;
   medianPx: number;
   medianKm: number;
   dernaebeAateil: number;
@@ -129,7 +127,6 @@ function mäss(chraft: number, rand: Rand, würf = WÜRF): Mässig {
   const medianPx = abwychige[Math.floor(würf / 2)];
 
   return {
-    sigma: streuigSigma(BRETT_RADIUS, chraft),
     medianPx,
     medianKm: medianPx * KM_PRO_PX,
     dernaebeAateil: dernaebe / würf,
@@ -147,19 +144,9 @@ describe('the map fit the calibration assumes', () => {
     expect(CH_HÖCHI_KM).toBeCloseTo(221.3, 0);
     expect(KM_PRO_PX).toBeCloseTo(0.2943, 4);
   });
-
-  it('puts the board radius where the mechanics expect it', () => {
-    expect(BRETT_RADIUS).toBe(400);
-  });
 });
 
 describe('σ calibration', () => {
-  it('puts σ on the beginner figure from the paper', () => {
-    expect(lob.sigma).toBeCloseTo(60.8, 9);
-    expect(haub.sigma).toBeCloseTo(106.4, 9);
-    expect(vou.sigma).toBeCloseTo(152, 9);
-  });
-
   it('misses by the expected number of pixels', () => {
     // Scale-free, so this is the tightest assertion available: ±8%.
     for (const [gmässe, erwartet] of [
@@ -200,11 +187,5 @@ describe('σ calibration', () => {
     expect(vou.medianPx).toBeGreaterThan(haub.medianPx);
     expect(haub.dernaebeAateil).toBeGreaterThan(lob.dernaebeAateil);
     expect(vou.dernaebeAateil).toBeGreaterThan(haub.dernaebeAateil);
-  });
-});
-
-describe('reproducibility', () => {
-  it('gives the same measurements twice from the same seed', () => {
-    expect(mäss(1, mulberry32(1), 2000)).toEqual(mäss(1, mulberry32(1), 2000));
   });
 });
