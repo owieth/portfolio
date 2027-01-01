@@ -793,9 +793,9 @@ pnpm reconcile:data             # what a refresh would write to Supabase, as a d
 pnpm reconcile:data --apply     # write it
 ```
 
-A run writes the five committed artifacts at the top of this directory, and the
-download cache under `data/raw/`, which is gitignored. A run never writes to
-Supabase.
+A run writes the five committed artifacts at the top of this directory, the
+map's copy of the geometry in `public/rail/lines.geojson`, and the download
+cache under `data/raw/`, which is gitignored. A run never writes to Supabase.
 
 ### Caching
 
