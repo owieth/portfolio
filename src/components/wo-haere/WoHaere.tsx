@@ -85,11 +85,6 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         isPreich,
       });
 
-      // A landed dart is taken over by a map marker, which stays pinned to the
-      // coordinate while the map moves. A dart that missed has no marker, so it
-      // stays on screen to show it hit the wall.
-      if (wurf.art === 'preich') setZiel(null);
-
       if (yschtellige.ton) {
         if (wurf.art === 'dernaebe') tonDernaebe();
         else if (isPreich) chueglogge();
@@ -265,6 +260,10 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
             ziel={ziel}
             sorte={yschtellige.pfylsorte}
             stil={stil}
+            // A marker stays pinned to the coordinate while the map moves. A
+            // dart that missed has none, so it stays on screen to show it hit
+            // the wall.
+            übernoh={resultat?.wurf.art === 'preich'}
             onGladet={gladet}
           />
         </div>
