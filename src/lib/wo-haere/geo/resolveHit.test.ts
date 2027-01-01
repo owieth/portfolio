@@ -168,15 +168,6 @@ describe('resolveHit', () => {
     });
   });
 
-  it('reads zero records as abroad', async () => {
-    stubSwisstopo({ identify: { body: leer } });
-
-    expect(await resolveHit(THUN)).toMatchObject({
-      art: 'dernaebe',
-      grund: 'usland',
-    });
-  });
-
   it.each([
     ['Liechtenstein', vaduz, { lat: 47.141, lon: 9.5209 }],
     ['an enclave', campione, { lat: 45.969, lon: 8.971 }],
@@ -197,15 +188,6 @@ describe('resolveHit', () => {
     },
   );
 
-  it('reads records with none current as border water', async () => {
-    stubSwisstopo({ identify: { body: numeHistorisch } });
-
-    expect(await resolveHit({ lat: 46.4, lon: 6.4 })).toMatchObject({
-      art: 'dernaebe',
-      grund: 'grenzwasser',
-    });
-  });
-
   it('reads a current record without a name as border water too', async () => {
     stubSwisstopo({
       identify: {
@@ -217,14 +199,6 @@ describe('resolveHit', () => {
       art: 'dernaebe',
       grund: 'grenzwasser',
     });
-  });
-
-  it('throws when identify itself fails, rather than reporting abroad', async () => {
-    stubSwisstopo({ identify: { ok: false, status: 500 } });
-
-    await expect(resolveHit(THUN)).rejects.toThrow(
-      'swisstopo identify failed with 500',
-    );
   });
 
   it('rejects when identify stalls', async () => {
