@@ -126,7 +126,6 @@ export interface RailCategoryProgress {
 /** A station, once however many lines it is on. */
 export interface RailStation {
   didok: string;
-  stopName: string;
   lat: number | null;
   lon: number | null;
 }
