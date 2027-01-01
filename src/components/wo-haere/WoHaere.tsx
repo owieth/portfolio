@@ -15,7 +15,7 @@ import Wandcharte, {
 } from '@/components/wo-haere/Wandcharte';
 import type { ZugStand } from '@/components/wo-haere/Wurfsteuerig';
 import Zieuhilf from '@/components/wo-haere/Zieuhilf';
-import { fragWurf } from '@/lib/wo-haere/fragWurf';
+import { fragWurf, type Antwort } from '@/lib/wo-haere/fragWurf';
 import type { LatLon } from '@/lib/wo-haere/geo/ch';
 import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
@@ -35,6 +35,21 @@ interface WoHaereProps {
   startWurf: LatLon | null;
 }
 
+/** A dart in the air, from the throw until it lands. */
+interface Flug {
+  ort: LatLon;
+  /** Whether it replays a shared ?wurf= link instead of a throw of the visitor. */
+  replay: boolean;
+  /** Asked for at the throw, so that the flight hides the wait. */
+  antwort: Promise<Antwort>;
+}
+
+const flugUf = (ort: LatLon, replay: boolean): Flug => ({
+  ort,
+  replay,
+  antwort: fragWurf(ort),
+});
+
 function mitti(el: HTMLElement | null) {
   if (!el) return { x: 0, y: 0 };
   const rect = el.getBoundingClientRect();
@@ -52,13 +67,11 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
   // The throw's own style, captured at launch so the completion event can carry
   // it once the API resolves — a ref so `zeigResultat` need not depend on it.
   const stilRef = useRef<WurfStil>('sufer');
-  // Where the dart is headed, captured at launch and read back once the flight
-  // animation completes — a ref for the same reason as `stilRef`: nothing
-  // renders it, so committing it would only re-render the whole game.
-  const wartendOrtRef = useRef<LatLon | null>(null);
-  // Whether the dart in flight replays a shared ?wurf= link rather than being
-  // the visitor's own throw — a ref for the same reason as `stilRef`.
-  const replayRef = useRef(false);
+  // The dart in flight, or null when it is headed off the map. Captured at
+  // launch and read back once the flight animation completes — a ref for the
+  // same reason as `stilRef`: nothing renders it, so committing it would only
+  // re-render the whole game.
+  const flugRef = useRef<Flug | null>(null);
   // A replayed throw leaves its hole on the map but never joins the log, so it
   // lives here rather than in the store.
   const [replayEintrag, setReplayEintrag] = useState<WurfEintrag | null>(null);
@@ -112,15 +125,12 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
     [merkWurf, wurfbuech, yschtellige.ton],
   );
 
-  const holResultat = useCallback(
-    async (ort: LatLon) => {
-      // Read before the request so the result is classified by the throw that
-      // made it, whatever a later throw does to the flag meanwhile.
-      const replay = replayRef.current;
-      const antwort = await fragWurf(ort);
+  const zeigAntwort = useCallback(
+    async (flug: Flug) => {
+      const antwort = await flug.antwort;
       setLaufend(false);
       if (antwort.wurf) {
-        zeigResultat(antwort.wurf, ort, replay);
+        zeigResultat(antwort.wurf, flug.ort, flug.replay);
         return;
       }
       setFähler(true);
@@ -135,7 +145,6 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
       const handle = charteRef.current;
       if (!handle) return;
 
-      replayRef.current = false;
       setResultat(null);
       setFähler(false);
       teiletextZrugg();
@@ -147,7 +156,7 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
 
       if (zieu.kind === 'pixel') {
         const ort = handle.pixelZuOrt(zieu.x, zieu.y);
-        wartendOrtRef.current = ort;
+        flugRef.current = ort && flugUf(ort, false);
         setZiel({ x: zieu.x, y: zieu.y });
         setLaufend(true);
         return;
@@ -167,7 +176,7 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         p.y <= rect.height;
 
       if (!sichtbar) handle.zeigOrt(zieu.ort);
-      wartendOrtRef.current = zieu.ort;
+      flugRef.current = flugUf(zieu.ort, false);
       setZiel(sichtbar ? p : mitti(container));
       setLaufend(true);
     },
@@ -177,9 +186,9 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
   const gladet = useCallback(() => {
     if (yschtellige.ton) thwack();
 
-    const ort = wartendOrtRef.current;
+    const flug = flugRef.current;
 
-    if (!ort) {
+    if (!flug) {
       setResultat({
         wurf: { art: 'dernaebe', grund: 'nid_uf_der_charte', lat: 0, lon: 0 },
         ziu: null,
@@ -192,8 +201,8 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
       return;
     }
 
-    void holResultat(ort);
-  }, [holResultat, yschtellige.ton]);
+    void zeigAntwort(flug);
+  }, [zeigAntwort, yschtellige.ton]);
 
   /**
    * A shared ?wurf= link replays that throw once the map is able to project
@@ -210,8 +219,7 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
     const handle = charteRef.current;
     handle?.zeigOrt(startWurf);
     setWurfNr(n => n + 1);
-    wartendOrtRef.current = startWurf;
-    replayRef.current = true;
+    flugRef.current = flugUf(startWurf, true);
     setZiel(mitti(handle?.container() ?? null));
     setLaufend(true);
   }, [laufend, startWurf]);
@@ -303,7 +311,7 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
           onNomau={() => {
             setResultat(null);
             setZiel(null);
-            wartendOrtRef.current = null;
+            flugRef.current = null;
           }}
           onTeile={teile}
           onZeig={() => {
