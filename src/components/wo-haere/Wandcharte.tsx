@@ -86,6 +86,7 @@ export default function Wandcharte({
   );
   // Read inside map callbacks, which outlive any single render.
   const aasichtRef = useRef<Aasicht>(aasicht);
+  const wuerfRef = useRef<WurfEintrag[]>(wuerf);
   const ctxRef = useRef<MapCtx | null>(null);
   // Held in a ref so the map is never rebuilt just because the callback changed.
   const onZwaegRef = useRef(onZwaeg);
@@ -210,57 +211,12 @@ export default function Wandcharte({
     }
   }, []);
 
-  // One map instance for the component's lifetime; the view mode only swaps
-  // the style and projection, which keeps the dart holes and camera alive.
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current) return;
-
-    ensureMaplibreWorker();
-    const map = new MlMap({
-      container,
-      ...wandcharteOptions(aasichtRef.current),
-    });
-    mapRef.current = map;
-    const ctx: MapCtx = { map, styleZwaeg: false };
-    ctxRef.current = ctx;
-
-    const onStyleLoad = () => {
-      ctx.styleZwaeg = true;
-      syncStyle();
-    };
-    const onLoad = () => onZwaegRef.current?.();
-    map.on('style.load', onStyleLoad);
-    map.on('mousedown', engage);
-    map.on('touchstart', engage);
-    map.on('wheel', engage);
-    map.once('load', onLoad);
-
-    return () => {
-      stopRotation();
-      for (const m of markerRef.current) m.remove();
-      markerRef.current = [];
-      // `map.remove()` drops every listener with the instance, so the `off`
-      // calls are redundant at runtime — they are here so the effect visibly
-      // releases what it registered.
-      map.off('style.load', onStyleLoad);
-      map.off('mousedown', engage);
-      map.off('touchstart', engage);
-      map.off('wheel', engage);
-      map.off('load', onLoad);
-      map.remove();
-      mapRef.current = null;
-      if (ctxRef.current === ctx) ctxRef.current = null;
-    };
-    // The map is created once; the view mode is read from a ref.
-  }, [engage, stopRotation, syncStyle]);
-
-  // Move the camera when the view mode changes.
-  useEffect(() => {
+  /** Moves the camera to what the view mode shows, on the style it needs. */
+  const richtUus = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    aasichtRef.current = aasicht;
+    const aasicht = aasichtRef.current;
     stopRotation();
 
     const styleMode: StyleMode = aasicht === 'charte' ? 'papier' : 'wäut';
@@ -311,15 +267,15 @@ export default function Wandcharte({
       duration: 4200,
       essential: true,
     });
-  }, [aasicht, startRotation, stopRotation, syncStyle]);
+  }, [startRotation, stopRotation, syncStyle]);
 
-  // Past throws stay pinned to the map as little dart holes.
-  useEffect(() => {
+  /** Past throws stay pinned to the map as little dart holes. */
+  const steckLöcher = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
 
     for (const m of markerRef.current) m.remove();
-    markerRef.current = wuerf.map(eintrag => {
+    markerRef.current = wuerfRef.current.map(eintrag => {
       const el = document.createElement('div');
       el.className = 'pfyl-loch';
       el.setAttribute('aria-hidden', 'true');
@@ -328,7 +284,62 @@ export default function Wandcharte({
         .setLngLat([eintrag.wurf.lon, eintrag.wurf.lat])
         .addTo(map);
     });
-  }, [wuerf]);
+  }, []);
+
+  // One map instance for the component's lifetime; the view mode only swaps
+  // the style and projection, which keeps the dart holes and camera alive.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || mapRef.current) return;
+
+    ensureMaplibreWorker();
+    const map = new MlMap({
+      container,
+      ...wandcharteOptions(aasichtRef.current),
+    });
+    mapRef.current = map;
+    const ctx: MapCtx = { map, styleZwaeg: false };
+    ctxRef.current = ctx;
+
+    const onStyleLoad = () => {
+      ctx.styleZwaeg = true;
+      syncStyle();
+    };
+    const onLoad = () => onZwaegRef.current?.();
+    map.on('style.load', onStyleLoad);
+    map.on('mousedown', engage);
+    map.on('touchstart', engage);
+    map.on('wheel', engage);
+    map.once('load', onLoad);
+
+    return () => {
+      stopRotation();
+      for (const m of markerRef.current) m.remove();
+      markerRef.current = [];
+      // `map.remove()` drops every listener with the instance, so the `off`
+      // calls are redundant at runtime — they are here so the effect visibly
+      // releases what it registered.
+      map.off('style.load', onStyleLoad);
+      map.off('mousedown', engage);
+      map.off('touchstart', engage);
+      map.off('wheel', engage);
+      map.off('load', onLoad);
+      map.remove();
+      mapRef.current = null;
+      if (ctxRef.current === ctx) ctxRef.current = null;
+    };
+    // The map is created once; the view mode is read from a ref.
+  }, [engage, stopRotation, syncStyle]);
+
+  useEffect(() => {
+    aasichtRef.current = aasicht;
+    richtUus();
+  }, [aasicht, richtUus]);
+
+  useEffect(() => {
+    wuerfRef.current = wuerf;
+    steckLöcher();
+  }, [wuerf, steckLöcher]);
 
   // Sized explicitly rather than with `absolute inset-0`: maplibre's own
   // stylesheet forces `position: relative` on .maplibregl-map, which would
