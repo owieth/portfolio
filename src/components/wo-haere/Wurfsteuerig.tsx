@@ -205,8 +205,7 @@ export default function Wurfsteuerig({
     );
   }
 
-  const hiuf =
-    wurfart === 'schlüder' ? WURFARTE.schlüder.hiuf : WURFARTE.zieh.hiuf;
+  const { name, hiuf } = WURFARTE[wurfart];
 
   return (
     <div className="pointer-events-auto flex flex-col items-center gap-2">
@@ -263,7 +262,7 @@ export default function Wurfsteuerig({
       <div
         className="h-2 w-40 overflow-hidden rounded-full bg-stone-300/80 dark:bg-stone-700/80"
         role="progressbar"
-        aria-label={WURFARTE.zieh.name}
+        aria-label={name}
         aria-valuenow={Math.round(chraft * 100)}
         aria-valuemin={0}
         aria-valuemax={100}
