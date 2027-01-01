@@ -40,7 +40,7 @@ describe('fetchFeed from the official source', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('names the mirror when the portal answers 5xx', async () => {
+  it('says to try later when the portal answers 5xx', async () => {
     stubFetch(() =>
       Promise.resolve(
         new Response('down', {
@@ -52,7 +52,7 @@ describe('fetchFeed from the official source', () => {
 
     const failure = expect(fetchFeed(OFFICIAL, silent)).rejects.toThrow(
       expect.objectContaining({
-        message: expect.stringMatching(/--source geops/),
+        message: expect.stringMatching(/try again later/),
         cause: expect.objectContaining({
           message: expect.stringContaining('answered 503'),
         }),
@@ -64,11 +64,11 @@ describe('fetchFeed from the official source', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('names the mirror when the portal cannot be reached', async () => {
+  it('says to try later when the portal cannot be reached', async () => {
     stubFetch(() => Promise.reject(new TypeError('fetch failed')));
 
     const failure = expect(fetchFeed(OFFICIAL, silent)).rejects.toThrow(
-      /--source geops/,
+      /try again later/,
     );
     await vi.advanceTimersByTimeAsync(2_000);
 

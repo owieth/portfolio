@@ -11,7 +11,7 @@
  * re-derives GTFS from the same publication with its own ids, so silently
  * switching would rewrite the committed artifacts and the December diff would
  * show a wall of changes that look like timetable changes and are not. A failure
- * on the official source names `--source geops` and stops.
+ * on the official source stops.
  */
 
 import { mkdir, readdir, stat } from 'node:fs/promises';
@@ -106,10 +106,8 @@ async function fetchFromPortal(
     return await fetchWithRetry(url, headers, signal);
   } catch (error) {
     throw new Error(
-      `${url} failed; retry, or rerun with --source geops to use the mirror`,
-      {
-        cause: error,
-      },
+      `${url} failed; the portal may be down, so try again later`,
+      { cause: error },
     );
   }
 }
@@ -235,7 +233,7 @@ async function fetchOfficial(
 
   if (!response.ok) {
     throw new Error(
-      `${catalogUrl} answered ${response.status}; no such timetable year, or the portal is down — rerun with --source geops to use the mirror`,
+      `${catalogUrl} answered ${response.status}; no such timetable year, or the portal is down and worth trying again later`,
     );
   }
 
@@ -273,7 +271,7 @@ async function fetchOfficial(
 
   if (!download.ok) {
     throw new Error(
-      `${newest.downloadUrl} answered ${download.status}; retry, or rerun with --source geops to use the mirror`,
+      `${newest.downloadUrl} answered ${download.status}; try again later`,
     );
   }
 
