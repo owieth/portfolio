@@ -28,26 +28,20 @@ export interface Project {
 
 /**
  * Screenshots live at /public/projects/<slug>-<name>.webp and are served at their
- * export size. Most shots in a project share one size, so it binds per project and
- * is overridden only for the odd one out — a menu bar popover is portrait where a
- * map is landscape.
+ * export size. Most share one size, which is overridden only for the odd one out:
+ * a menu bar popover is portrait where a map is landscape.
  */
 const shots =
-  (slug: string, width: number, height: number) =>
+  (slug: string) =>
   (
     name: string,
     alt: string,
-    size?: { width: number; height: number },
-  ): Screenshot => ({
-    src: `/projects/${slug}-${name}.webp`,
-    width: size?.width ?? width,
-    height: size?.height ?? height,
-    alt,
-  });
+    size = { width: 1280, height: 800 },
+  ): Screenshot => ({ src: `/projects/${slug}-${name}.webp`, ...size, alt });
 
-const woHaere = shots('wo-haere', 1280, 800);
-const macVitals = shots('macvitals', 1280, 800);
-const inputMetrics = shots('inputmetrics', 1280, 800);
+const woHaere = shots('wo-haere');
+const macVitals = shots('macvitals');
+const inputMetrics = shots('inputmetrics');
 
 /** Array order is listing order — curated, not chronological. */
 export const projects: Project[] = [
