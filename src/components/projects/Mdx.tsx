@@ -1,4 +1,12 @@
 import { A, P, Section, Shot as ProseShot } from '@/components/projects/Prose';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import type { Project } from '@/data/projects';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -6,9 +14,8 @@ import type { ComponentProps, ReactNode } from 'react';
  * The element map handed to MDXRemote for the case studies.
  *
  * Every className here is the one the hand-written JSX carried before the prose
- * moved into `src/content/projects`, so the rendered markup is unchanged. The
- * row borders sit on `[&>tr]:` variants because a GFM table gives thead and
- * tbody the same `tr` element and they need different weights.
+ * moved into `src/content/projects`. Tables are built from `ui/table`, like the
+ * ones on /stats.
  */
 
 /** Every link in a case study is an outbound citation, so they all get `A`. */
@@ -25,32 +32,8 @@ const Ul = ({ children }: { children?: ReactNode }) => (
   </ul>
 );
 
-const Table = ({ children }: { children?: ReactNode }) => (
-  <div className="overflow-x-auto">
-    <table className="w-full min-w-md border-collapse text-left text-sm">
-      {children}
-    </table>
-  </div>
-);
-
-const Thead = ({ children }: { children?: ReactNode }) => (
-  <thead className="[&>tr]:border-foreground/20 [&>tr]:border-b">
-    {children}
-  </thead>
-);
-
-const Tbody = ({ children }: { children?: ReactNode }) => (
-  <tbody className="text-muted [&>tr]:border-foreground/10 tabular-nums [&>tr]:border-b">
-    {children}
-  </tbody>
-);
-
-const Th = ({ children }: { children?: ReactNode }) => (
-  <th className="py-2 pr-4 font-medium">{children}</th>
-);
-
-const Td = ({ children }: { children?: ReactNode }) => (
-  <td className="py-2 pr-4 align-top">{children}</td>
+const MdxTable = ({ children }: { children?: ReactNode }) => (
+  <Table className="min-w-md">{children}</Table>
 );
 
 /**
@@ -72,11 +55,12 @@ export const mdxComponents = (project: Project) => ({
   a: Anchor,
   strong: Strong,
   ul: Ul,
-  table: Table,
-  thead: Thead,
-  tbody: Tbody,
-  th: Th,
-  td: Td,
+  table: MdxTable,
+  thead: TableHeader,
+  tbody: TableBody,
+  tr: TableRow,
+  th: TableHead,
+  td: TableCell,
   Section,
   Shot: ({ n }: { n: string }) => <ProseShot shot={shotAt(project, n)} />,
   /**

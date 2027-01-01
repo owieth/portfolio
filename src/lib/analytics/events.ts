@@ -267,7 +267,7 @@ export const CLIENT_EVENT_NAMES = Object.keys(
 export const MAX_EVENT_NAME_LENGTH = 40;
 export const MAX_EVENT_PARAMS = 25;
 
-export const isValidEvent = (event: AnalyticsEvent): boolean => {
+export const isValidEvent = <E extends { name: string }>(event: E): boolean => {
   const paramCount = Object.keys(event).filter(key => key !== 'name').length;
 
   return (

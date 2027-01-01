@@ -16,7 +16,6 @@ const SWISSTOPO_SOURCE = {
   type: 'raster' as const,
   tiles: [SWISSTOPO_TILES],
   tileSize: 256,
-  minzoom: 0,
   maxzoom: 17,
   bounds: [
     CH_BOUNDS.west,
@@ -47,7 +46,6 @@ export const CHARTE_STYLE: StyleSpecification = {
       id: SWISSTOPO_LAYER_ID,
       type: 'raster',
       source: SWISSTOPO_SOURCE_ID,
-      paint: { 'raster-opacity': 1 },
     },
   ],
 };

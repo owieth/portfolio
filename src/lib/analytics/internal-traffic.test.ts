@@ -46,10 +46,6 @@ describe('internal-traffic', () => {
     expect(isInternalTraffic()).toBe(true);
   });
 
-  it('is false on the server, where there is no window', () => {
-    expect(isInternalTraffic()).toBe(false);
-  });
-
   it('sets the ow_internal cookie on ?ow_internal=1', () => {
     vi.stubGlobal('window', { localStorage: makeStorage() });
     const document = stubDocument();

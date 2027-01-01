@@ -24,15 +24,10 @@ export type UserProperties = {
   pointer_type: 'coarse' | 'fine' | 'none';
 };
 
-const colorScheme = (): UserProperties['color_scheme'] => {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
-};
+const colorScheme = (): UserProperties['color_scheme'] =>
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
 const pointerType = (): UserProperties['pointer_type'] => {
-  if (typeof window === 'undefined') return 'none';
   if (window.matchMedia('(pointer: fine)').matches) return 'fine';
   if (window.matchMedia('(pointer: coarse)').matches) return 'coarse';
   return 'none';
@@ -58,8 +53,8 @@ export const buildUserProperties = (
 /**
  * Sets the GA4 user properties by pushing them onto the GTM `dataLayer`, where
  * the container maps them onto the GA4 tag. Shares `track()`'s gating exactly:
- * no-ops (with a console trail) when analytics is disabled, respects Consent
- * Mode, and never touches `window` on the server.
+ * no-ops (with a console trail) when analytics is disabled and respects Consent
+ * Mode.
  */
 export const setUserProperties = (props: UserProperties): void => {
   if (!isAnalyticsEnabled) {
@@ -68,8 +63,6 @@ export const setUserProperties = (props: UserProperties): void => {
   }
 
   if (resolveConsent().analytics_storage !== 'granted') return;
-
-  if (typeof window === 'undefined') return;
 
   window.dataLayer ??= [];
   window.dataLayer.push({

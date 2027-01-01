@@ -12,6 +12,7 @@ export default function Image() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
+        gap: '20px',
         width: '100%',
         height: '100%',
         backgroundColor: '#000',
@@ -19,43 +20,34 @@ export default function Image() {
         fontFamily: 'system-ui, sans-serif',
       }}
     >
-      <div
+      <h1
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '20px',
+          fontSize: '64px',
+          fontWeight: 600,
+          margin: 0,
+          letterSpacing: '-0.02em',
         }}
       >
-        <h1
-          style={{
-            fontSize: '64px',
-            fontWeight: 600,
-            margin: 0,
-            letterSpacing: '-0.02em',
-          }}
-        >
-          Olivier Winkler
-        </h1>
-        <p
-          style={{
-            fontSize: '28px',
-            color: 'rgba(255,255,255,0.6)',
-            margin: 0,
-          }}
-        >
-          Building Software for the Future.
-        </p>
-        <p
-          style={{
-            fontSize: '22px',
-            color: '#71BC92',
-            margin: 0,
-          }}
-        >
-          frigg.eco
-        </p>
-      </div>
+        Olivier Winkler
+      </h1>
+      <p
+        style={{
+          fontSize: '28px',
+          color: 'rgba(255,255,255,0.6)',
+          margin: 0,
+        }}
+      >
+        Building Software for the Future.
+      </p>
+      <p
+        style={{
+          fontSize: '22px',
+          color: '#71BC92',
+          margin: 0,
+        }}
+      >
+        frigg.eco
+      </p>
     </div>,
     { ...size },
   );
