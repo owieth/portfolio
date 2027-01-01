@@ -1,3 +1,6 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- this file is CommonJS
+const { version: maplibreVersion } = require('maplibre-gl/package.json');
+
 /**
  * Report-Only so a wrong allowlist logs violations to the console instead of
  * breaking the site; flipping to the enforcing header is a follow-up. This
@@ -22,6 +25,8 @@ const nextConfig = {
   experimental: {
     useTypeScriptCli: true,
   },
+  // Part of the URL `loadMaplibre` imports from; see scripts/maplibre-worker.mjs.
+  env: { MAPLIBRE_VERSION: maplibreVersion },
   // `loadRailGeometry` reads the rail web geometry off the disk, and the ridden
   // track revalidates hourly in a function that would otherwise ship without it.
   // The wo-haere share card reads its Geist TTFs off the disk per request for
@@ -62,6 +67,17 @@ const nextConfig = {
           {
             key: 'Content-Security-Policy-Report-Only',
             value: contentSecurityPolicy,
+          },
+        ],
+      },
+      {
+        // Only the current version, so that the answer for a file that is gone
+        // can never be kept for a year.
+        source: `/maplibre/${maplibreVersion}/:file`,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
           },
         ],
       },

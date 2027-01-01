@@ -1,8 +1,9 @@
 import { preloadModule } from 'react-dom';
 
-const MAPLIBRE_URL = '/maplibre/maplibre-gl.mjs';
+const FOLDER = `/maplibre/${process.env.MAPLIBRE_VERSION}`;
+const MAPLIBRE_URL = `${FOLDER}/maplibre-gl.mjs`;
 /** What the main module imports. */
-const SHARED_URL = '/maplibre/maplibre-gl-shared.mjs';
+const SHARED_URL = `${FOLDER}/maplibre-gl-shared.mjs`;
 
 export type Maplibre = typeof import('maplibre-gl');
 
@@ -18,10 +19,11 @@ let loading: Promise<Maplibre> | null = null;
  * /stats and the throw button on /play, waits on a download only the maps use.
  *
  * It is not bundled either. The worker, which `scripts/maplibre-worker.mjs`
- * copies into `public/maplibre/`, imports `./maplibre-gl-shared.mjs` from
- * beside itself, and a bundled copy of the library carries that same module
- * inlined, so a cold visit downloaded its ~146 KB gzipped twice. Imported from
- * the same directory, the main module resolves the same URL as the worker.
+ * copies into `public/maplibre/<version>/`, imports `./maplibre-gl-shared.mjs`
+ * from beside itself, and a bundled copy of the library carries that same
+ * module inlined, so a cold visit downloaded its ~146 KB gzipped twice.
+ * Imported from the same directory, the main module resolves the same URL as
+ * the worker.
  *
  * A bundled copy would not find its worker at all. MapLibre resolves it from
  * `import.meta.url`, which a bundler replaces with something that is no http
