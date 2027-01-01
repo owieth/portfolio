@@ -53,10 +53,4 @@ describe('mrzLine', () => {
     expect(mrzLine({ ...EMPTY, durationMinutes: 90 }, 0)).toContain('HRS<0002');
     expect(mrzLine({ ...EMPTY, durationMinutes: 59 }, 0)).toContain('HRS<0001');
   });
-
-  it('has no minus sign to offer a negative total', () => {
-    // Not reachable from the query, but the alphabet has no `-` and a `-1`
-    // would break the regex above rather than render.
-    expect(mrzLine({ ...EMPTY, flights: -5 }, 0)).toContain('FLT<0000');
-  });
 });

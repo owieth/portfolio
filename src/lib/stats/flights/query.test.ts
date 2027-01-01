@@ -65,10 +65,10 @@ describe('loadFlights', () => {
     vi.unstubAllEnvs();
   });
 
-  it('reports an unset env as unconfigured', async () => {
+  it('answers an empty list when the env is unset', async () => {
     vi.mocked(getSupabaseClient).mockReturnValue(null);
 
-    expect(await loadFlights()).toEqual({ configured: false, flights: [] });
+    expect(await loadFlights()).toEqual({ flights: [] });
     expect(consoleError).not.toHaveBeenCalled();
   });
 
@@ -76,7 +76,6 @@ describe('loadFlights', () => {
     fakeClient([flight]);
 
     expect(await loadFlights()).toEqual({
-      configured: true,
       flights: [
         {
           flownOn: '2017-07-14',
@@ -106,11 +105,7 @@ describe('loadFlights', () => {
     vi.stubEnv('NEXT_PHASE', PHASE_PRODUCTION_BUILD);
     fakeClient({ message: 'Invalid API key' });
 
-    expect(await loadFlights()).toEqual({
-      configured: true,
-      error: 'Invalid API key',
-      flights: [],
-    });
+    expect(await loadFlights()).toEqual({ flights: [] });
     expect(consoleError).toHaveBeenCalledWith(
       '[stats/flights] read failed: Invalid API key',
     );

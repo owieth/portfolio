@@ -23,7 +23,7 @@ const EARTH_RADIUS_KM = 6371.0088;
  */
 export const EARTH_CIRCUMFERENCE_KM = 2 * Math.PI * EARTH_RADIUS_KM;
 
-const DEFAULT_SEGMENTS = 64;
+const SEGMENTS = 64;
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 const toDeg = (rad: number) => (rad * 180) / Math.PI;
@@ -65,45 +65,24 @@ export const toPosition = ([x, y, z]: Vector): Position => [
 ];
 
 /**
- * Some unit vector at right angles to `v`, used to pick a plane when the two
- * endpoints are antipodal and every great circle through them is equally
- * valid. Leaning on the north pole makes the arc go over the top, which at
- * least looks deliberate; the choice is arbitrary either way.
- */
-const orthogonal = ([x, y, z]: Vector): Vector => {
-  const dot = z;
-  const [ox, oy, oz]: Vector = [-dot * x, -dot * y, 1 - dot * z];
-  const length = Math.hypot(ox, oy, oz);
-
-  // `v` is itself a pole, so the north pole gives nothing to work with.
-  if (length < 1e-9) return [1, 0, 0];
-
-  return [ox / length, oy / length, oz / length];
-};
-
-/**
- * Spherical linear interpolation, `segments + 1` points from `a` to `b`
+ * Spherical linear interpolation, `SEGMENTS + 1` points from `a` to `b`
  * inclusive. Both endpoints come back untouched, so the arc always starts and
  * ends on the airport rather than near it.
  */
-const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
+const samplePoints = (a: LatLon, b: LatLon): Position[] => {
   const d = centralAngle(a, b);
   const va = toVector(a);
 
   // Coincident. `sin(d)` is zero, and there is no arc to walk anyway.
   if (d === 0) return [toPosition(va), toPosition(va)];
 
+  const vb = toVector(b);
   const sinD = Math.sin(d);
-  // Antipodal: `sin(d)` is zero again, but this time because the arc is a
-  // half-turn and the plane is undefined rather than absent. Pick one.
-  const vb = sinD === 0 ? orthogonal(va) : toVector(b);
 
-  return Array.from({ length: segments + 1 }, (_, i) => {
-    const f = i / segments;
-    const [A, B] =
-      sinD === 0
-        ? [Math.cos(f * d), Math.sin(f * d)]
-        : [Math.sin((1 - f) * d) / sinD, Math.sin(f * d) / sinD];
+  return Array.from({ length: SEGMENTS + 1 }, (_, i) => {
+    const f = i / SEGMENTS;
+    const A = Math.sin((1 - f) * d) / sinD;
+    const B = Math.sin(f * d) / sinD;
 
     return toPosition([
       A * va[0] + B * vb[0],
@@ -129,12 +108,8 @@ const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
  * None of the seeded flights cross the date line, which is exactly why this
  * has a unit test rather than a look at the screen.
  */
-export function greatCirclePath(
-  a: LatLon,
-  b: LatLon,
-  segments: number = DEFAULT_SEGMENTS,
-): MultiLineString {
-  const points = samplePoints(a, b, segments);
+export function greatCirclePath(a: LatLon, b: LatLon): MultiLineString {
+  const points = samplePoints(a, b);
   const coordinates: Position[][] = [];
   let current: Position[] = [points[0]];
 
@@ -163,10 +138,5 @@ export function greatCirclePath(
 
   coordinates.push(current);
 
-  // A crossing on the very first or last chord would otherwise leave a
-  // one-point line behind, which is not a valid LineString.
-  return {
-    type: 'MultiLineString',
-    coordinates: coordinates.filter(line => line.length >= 2),
-  };
+  return { type: 'MultiLineString', coordinates };
 }

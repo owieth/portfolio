@@ -18,36 +18,22 @@ import { getSupabaseClient } from '@/lib/supabase/server';
  */
 
 /**
- * A result at build time, an exception at runtime, for the reasons
- * `FlightsResult` gives: a throw at `next build` would break the build rather
+ * Empty lists at build time, an exception at runtime, for the reasons
+ * `loadFlights` gives: a throw at `next build` would break the build rather
  * than a request, and only a throw during the hourly regeneration keeps the
- * last good /stats. An unset env is still `configured: false`, silently.
+ * last good /stats. An unset env is still empty lists, silently.
  *
  * All or nothing. A failed read of any one table empties all three, because
  * lines without their stops, or rides without their lines, would render as
  * coverage that is quietly wrong rather than as an empty state.
  */
-export type RailResult =
-  | { configured: false; lines: []; stops: []; rides: [] }
-  | {
-      configured: true;
-      error?: string;
-      lines: RailLine[];
-      stops: RailStop[];
-      rides: RailRide[];
-    };
+interface RailData {
+  lines: RailLine[];
+  stops: RailStop[];
+  rides: RailRide[];
+}
 
-const empty = (): { lines: []; stops: []; rides: [] } => ({
-  lines: [],
-  stops: [],
-  rides: [],
-});
-
-const failed = (error: string): RailResult => ({
-  configured: true,
-  error,
-  ...empty(),
-});
+const EMPTY: RailData = { lines: [], stops: [], rides: [] };
 
 /**
  * Paged rather than raising the limit. PostgREST caps every response at
@@ -73,7 +59,7 @@ type Page<Row> = (
   to: number,
 ) => PromiseLike<{ data: Row[] | null; error: { message: string } | null }>;
 
-type ReadAll<Row> = { rows: Row[]; error: null } | { rows: null; error: string };
+type ReadAll<Row> = { rows: Row[]; error: string | null };
 
 async function readAll<Row>(page: Page<Row>): Promise<ReadAll<Row>> {
   const rows: Row[] = [];
@@ -81,7 +67,7 @@ async function readAll<Row>(page: Page<Row>): Promise<ReadAll<Row>> {
   for (;;) {
     const { data, error } = await page(rows.length, rows.length + PAGE_SIZE - 1);
 
-    if (error) return { rows: null, error: error.message };
+    if (error) return { rows, error: error.message };
     if (!data?.length) return { rows, error: null };
 
     rows.push(...data);
@@ -119,10 +105,10 @@ const toRide = (row: Tables<'rail_rides'>): RailRide => ({
   toDidok: row.to_didok,
 });
 
-export async function loadRail(): Promise<RailResult> {
+export async function loadRail(): Promise<RailData> {
   const supabase = getSupabaseClient();
 
-  if (!supabase) return { configured: false, ...empty() };
+  if (!supabase) return EMPTY;
 
   let reads: [
     ReadAll<Tables<'rail_lines'>>,
@@ -163,26 +149,19 @@ export async function loadRail(): Promise<RailResult> {
   } catch (thrown) {
     // Rarely reached, for the reason `loadFlights` gives.
     readFailed('stats/rail', String(thrown));
-    return failed('unreachable');
+    return EMPTY;
   }
 
   const [lines, stops, rides] = reads;
 
-  if (lines.error !== null) {
-    readFailed('stats/rail', lines.error);
-    return failed(lines.error);
-  }
-  if (stops.error !== null) {
-    readFailed('stats/rail', stops.error);
-    return failed(stops.error);
-  }
-  if (rides.error !== null) {
-    readFailed('stats/rail', rides.error);
-    return failed(rides.error);
+  const error = lines.error ?? stops.error ?? rides.error;
+
+  if (error !== null) {
+    readFailed('stats/rail', error);
+    return EMPTY;
   }
 
   return {
-    configured: true,
     lines: lines.rows.map(toLine),
     stops: stops.rows.map(toStop),
     rides: rides.rows.map(toRide),

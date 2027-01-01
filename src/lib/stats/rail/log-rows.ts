@@ -45,9 +45,6 @@ export function logRows({
  */
 export function logRange(pageIndex: number, pageSize: number, total: number) {
   const rides = `${formatCount(total)} ${total === 1 ? 'ride' : 'rides'}`;
-
-  if (total === 0) return rides;
-
   const first = pageIndex * pageSize + 1;
   const last = Math.min(total, first + pageSize - 1);
 

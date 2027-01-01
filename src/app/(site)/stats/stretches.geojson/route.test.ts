@@ -41,9 +41,7 @@ const ride = (from: string | null, to: string | null): RailRide => ({
 });
 
 const withRides = (...rides: RailRide[]) =>
-  vi
-    .mocked(loadRail)
-    .mockResolvedValue({ configured: true, lines: [line], stops, rides });
+  vi.mocked(loadRail).mockResolvedValue({ lines: [line], stops, rides });
 
 const track = async () =>
   (await (await GET()).json()) as FeatureCollection<MultiLineString>;
@@ -85,7 +83,6 @@ describe('GET /stats/stretches.geojson', () => {
 
   it('is empty without Supabase', async () => {
     vi.mocked(loadRail).mockResolvedValue({
-      configured: false,
       lines: [],
       stops: [],
       rides: [],

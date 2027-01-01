@@ -104,15 +104,6 @@ const Superlative = ({ label, leg }: { label: string; leg: FlightLeg }) => (
   />
 );
 
-const Page = ({ children }: { children: React.ReactNode }) => (
-  <div className="w-full max-w-3xl">
-    <h1 className="text-4xl font-medium text-balance italic sm:text-5xl">
-      Stats
-    </h1>
-    {children}
-  </div>
-);
-
 const shareOf = (covered: number, stops: number) =>
   stops === 0 ? '—' : formatShare(covered, stops);
 
@@ -426,7 +417,10 @@ export default async function StatsPage() {
   const legs = toLegs(flights);
 
   return (
-    <Page>
+    <div className="w-full max-w-3xl">
+      <h1 className="text-4xl font-medium text-balance italic sm:text-5xl">
+        Stats
+      </h1>
       <p className="text-muted mt-4 text-pretty">
         Every flight I have taken and every Swiss train line I have ridden, the
         routes I keep repeating, and how far it all adds up to.
@@ -464,6 +458,6 @@ export default async function StatsPage() {
           <CustomLink link="/">Back home</CustomLink>
         </div>
       )}
-    </Page>
+    </div>
   );
 }
