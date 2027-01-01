@@ -10,7 +10,6 @@ import { resolveHit, type Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu } from '@/lib/wo-haere/reactions';
 import { parseWurf } from '@/lib/wo-haere/wurfParam';
 
-export const runtime = 'nodejs';
 export const size = { width: 1200, height: 630 };
 
 const geist = (data: Buffer, weight: 400 | 700 | 900) => ({
