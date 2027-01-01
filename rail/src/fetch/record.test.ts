@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   assertSafeFeedId,
   decideCache,
-  geopsFeedId,
   officialFeedId,
   readRecord,
   recordPath,
@@ -62,28 +61,6 @@ describe('feed ids', () => {
   it('carries the timetable year, because two series publish the same date', () => {
     expect(officialFeedId(2026, '20260919')).toBe('otd-fp2026-20260919');
     expect(officialFeedId(2027, '20260919')).toBe('otd-fp2027-20260919');
-  });
-
-  it('derives a geops id from the validators, which are its only version', () => {
-    const id = geopsFeedId(
-      'complete',
-      'Mon, 21 Sep 2026 01:01:45 GMT',
-      '"6ab081f9-b8dc69d"',
-      new Date('2026-09-22T14:00:00Z'),
-    );
-
-    expect(id).toMatch(/^geops-complete-20260921-[0-9a-f]{8}$/);
-  });
-
-  it('falls back to the fetch time when the mirror sends no validators', () => {
-    const id = geopsFeedId(
-      'complete',
-      null,
-      null,
-      new Date('2026-09-22T14:00:00Z'),
-    );
-
-    expect(id).toBe('geops-complete-20260922140000');
   });
 
   // A feed id becomes a directory name and is derived from remote input.

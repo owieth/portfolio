@@ -12,7 +12,6 @@
  * directory containing `feed.json` contains a complete, checksummed archive.
  */
 
-import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -93,32 +92,6 @@ export function officialFeedId(feedYear: number, feedDate: string): string {
   return assertSafeFeedId(`otd-fp${feedYear}-${feedDate}`);
 }
 
-/**
- * `geops-complete-20260921-4f2a1c9d`. The mirror publishes no version anywhere —
- * one mutable URL, rebuilt daily — so the id comes from the cache validators.
- * The Last-Modified date is the readable part; the ETag digest is the tiebreak
- * for two rebuilds in one day. Digested rather than used raw because an nginx
- * ETag is quoted and is not something to put in a path.
- */
-export function geopsFeedId(
-  variant: string,
-  lastModified: string | null,
-  etag: string | null,
-  now: Date,
-): string {
-  const day = lastModified ? new Date(lastModified) : null;
-  const stamp =
-    day && !Number.isNaN(day.getTime())
-      ? day.toISOString().slice(0, 10).replaceAll('-', '')
-      : now.toISOString().slice(0, 19).replaceAll(/[-:T]/g, '');
-
-  const suffix = etag
-    ? `-${createHash('sha256').update(etag).digest('hex').slice(0, 8)}`
-    : '';
-
-  return assertSafeFeedId(`geops-${variant}-${stamp}${suffix}`);
-}
-
 /** Strips the presigned query, which expires in 60 seconds and is not reusable. */
 export function withoutQuery(url: string): string {
   const parsed = new URL(url);
@@ -186,9 +159,8 @@ export interface CacheState {
 }
 
 /**
- * The cache decision for the official feed, kept pure so the interesting part is
- * testable without a filesystem. The geops mirror has none to make: its URL is
- * mutable and carries no version, so the server has to be asked.
+ * The cache decision, kept pure so the interesting part is
+ * testable without a filesystem.
  */
 export function decideCache(
   record: FeedRecord | null,
