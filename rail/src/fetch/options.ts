@@ -44,14 +44,14 @@ export type ParsedOptions =
   { ok: true; value: FetchOptions } | { ok: false; error: string };
 
 /**
- * The second Sunday of December, which is when the Swiss timetable switches.
+ * The first day of the new timetable: the Sunday after the second Saturday of
+ * December. When 1 December is a Sunday, that is the 15th and not the 8th.
  * Confirmed against the publisher's own `dct:temporal`: the 2026 series runs
  * 2025-12-14 to 2026-12-12 and the 2027 series starts 2026-12-13.
  */
 export function timetableSwitch(year: number): Date {
-  const first = new Date(year, 11, 1);
-  const firstSunday = 1 + ((7 - first.getDay()) % 7);
-  return new Date(year, 11, firstSunday + 7);
+  const secondSaturday = 14 - new Date(year, 11, 1).getDay();
+  return new Date(year, 11, secondSaturday + 1);
 }
 
 /**

@@ -12,9 +12,12 @@ describe('timetableSwitch', () => {
   // to trust the rule at all: the 2026 series runs 2025-12-14 to 2026-12-12 and
   // the 2027 series starts 2026-12-13.
   const CASES: [number, string][] = [
+    // 1 December is a Sunday, so the 8th comes before the second Saturday.
+    [2024, '2024-12-15'],
     [2025, '2025-12-14'],
     [2026, '2026-12-13'],
     [2027, '2027-12-12'],
+    [2030, '2030-12-15'],
   ];
 
   it.each(CASES)('resolves %i to %s', (year, expected) => {
@@ -36,6 +39,8 @@ describe('timetableYearOn', () => {
     ['2026-12-13', 2027],
     // January is already inside the year that started the previous December.
     ['2027-01-05', 2027],
+    // The second Saturday of 2030 is the 14th.
+    ['2030-12-09', 2030],
   ];
 
   it.each(CASES)('on %s the timetable year is %i', (day, expected) => {
