@@ -65,23 +65,6 @@ export const toPosition = ([x, y, z]: Vector): Position => [
 ];
 
 /**
- * Some unit vector at right angles to `v`, used to pick a plane when the two
- * endpoints are antipodal and every great circle through them is equally
- * valid. Leaning on the north pole makes the arc go over the top, which at
- * least looks deliberate; the choice is arbitrary either way.
- */
-const orthogonal = ([x, y, z]: Vector): Vector => {
-  const dot = z;
-  const [ox, oy, oz]: Vector = [-dot * x, -dot * y, 1 - dot * z];
-  const length = Math.hypot(ox, oy, oz);
-
-  // `v` is itself a pole, so the north pole gives nothing to work with.
-  if (length < 1e-9) return [1, 0, 0];
-
-  return [ox / length, oy / length, oz / length];
-};
-
-/**
  * Spherical linear interpolation, `segments + 1` points from `a` to `b`
  * inclusive. Both endpoints come back untouched, so the arc always starts and
  * ends on the airport rather than near it.
@@ -93,17 +76,13 @@ const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
   // Coincident. `sin(d)` is zero, and there is no arc to walk anyway.
   if (d === 0) return [toPosition(va), toPosition(va)];
 
+  const vb = toVector(b);
   const sinD = Math.sin(d);
-  // Antipodal: `sin(d)` is zero again, but this time because the arc is a
-  // half-turn and the plane is undefined rather than absent. Pick one.
-  const vb = sinD === 0 ? orthogonal(va) : toVector(b);
 
   return Array.from({ length: segments + 1 }, (_, i) => {
     const f = i / segments;
-    const [A, B] =
-      sinD === 0
-        ? [Math.cos(f * d), Math.sin(f * d)]
-        : [Math.sin((1 - f) * d) / sinD, Math.sin(f * d) / sinD];
+    const A = Math.sin((1 - f) * d) / sinD;
+    const B = Math.sin(f * d) / sinD;
 
     return toPosition([
       A * va[0] + B * vb[0],

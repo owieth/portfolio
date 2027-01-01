@@ -184,8 +184,8 @@ describe('greatCirclePath', () => {
   });
 
   it('returns drawable geometry for antipodal points', () => {
-    // sin(d) is zero again, for the opposite reason: every great circle
-    // through the pair is equally correct, so the module picks one.
+    // Half a turn, where sin(d) should be zero. In floating point it is not,
+    // so the path stays finite and still ends where it should.
     const from = { lat: 45, lon: 10 };
     const to = { lat: -45, lon: -170 };
     const { coordinates } = greatCirclePath(from, to);
