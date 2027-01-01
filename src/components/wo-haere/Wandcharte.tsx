@@ -73,6 +73,31 @@ interface MapCtx {
 const styleModeFor = (aasicht: Aasicht): StyleMode =>
   aasicht === 'charte' ? 'papier' : 'wäut';
 
+function ortAmPixel(map: MlMap, x: number, y: number): LatLon | null {
+  const lngLat = map.unproject([x, y]);
+  if (!Number.isFinite(lngLat.lat) || !Number.isFinite(lngLat.lng)) return null;
+  if (Math.abs(lngLat.lat) > 90) return null;
+
+  // Round-trip guard: on the globe, pixels beyond the horizon still
+  // unproject, but they do not project back to where they came from.
+  const back = map.project(lngLat);
+  if (Math.hypot(back.x - x, back.y - y) > 2) return null;
+
+  return { lat: lngLat.lat, lon: lngLat.lng };
+}
+
+function pixelVomOrt(map: MlMap, ort: LatLon): { x: number; y: number } | null {
+  const p = map.project([ort.lon, ort.lat]);
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+
+  // Far-side guard: on the globe, unproject returns the near-side point
+  // under a pixel, so a coordinate behind the horizon comes back elsewhere.
+  const back = map.unproject(p);
+  if (distanceKm({ lat: back.lat, lon: back.lng }, ort) > 1) return null;
+
+  return { x: p.x, y: p.y };
+}
+
 export default function Wandcharte({
   aasicht,
   wuerf,
@@ -132,32 +157,11 @@ export default function Wandcharte({
   useImperativeHandle(ref, () => ({
     async pixelZuOrt(x, y) {
       const map = ctxRef.current?.map;
-      if (!map) return null;
-
-      const lngLat = map.unproject([x, y]);
-      if (!Number.isFinite(lngLat.lat) || !Number.isFinite(lngLat.lng))
-        return null;
-      if (Math.abs(lngLat.lat) > 90) return null;
-
-      // Round-trip guard: on the globe, pixels beyond the horizon still
-      // unproject, but they do not project back to where they came from.
-      const back = map.project(lngLat);
-      if (Math.hypot(back.x - x, back.y - y) > 2) return null;
-
-      return { lat: lngLat.lat, lon: lngLat.lng };
+      return map ? ortAmPixel(map, x, y) : null;
     },
     ortZuPixel(ort) {
       const map = ctxRef.current?.map;
-      if (!map) return null;
-      const p = map.project([ort.lon, ort.lat]);
-      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
-
-      // Far-side guard: on the globe, unproject returns the near-side point
-      // under a pixel, so a coordinate behind the horizon comes back elsewhere.
-      const back = map.unproject(p);
-      if (distanceKm({ lat: back.lat, lon: back.lng }, ort) > 1) return null;
-
-      return { x: p.x, y: p.y };
+      return map ? pixelVomOrt(map, ort) : null;
     },
     zeigOrt(ort) {
       const map = ctxRef.current?.map;
