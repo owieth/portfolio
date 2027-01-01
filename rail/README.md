@@ -753,8 +753,8 @@ Everything below cost time to find out and none of it is in the documentation.
   immutable per publication, which is a stronger check than an ETag and costs no
   request.
 - `dct:temporal` gives the timetable period: 2026 runs 2025-12-14 to 2026-12-12,
-  2027 starts 2026-12-13. Both start on the **second Sunday of December**, which
-  is the rule `--year` defaults on.
+  2027 starts 2026-12-13. Both start the night after the **second Saturday of
+  December**, which is the rule `--year` defaults on.
 - The mirror is the opposite shape. `gtfs_complete.zip` is one mutable, undated
   URL rebuilt daily, so ETag and Last-Modified are its only version signal — but
   `HEAD` works there and a conditional GET answers 304 as it should.
@@ -1014,7 +1014,7 @@ dry-run before applying it.
 
 ### The December runbook
 
-1. **Wait for the switch.** The switch is the second Sunday of December. The
+1. **Wait for the switch.** It comes after the second Saturday of December. The
    portal publishes the next year's dataset months before that, but the early
    publications are drafts. The September 2026 publication of the 2027 feed was
    69 MB against 256 MB for 2026. It allowed 464 routes where 2026 allowed 676,
