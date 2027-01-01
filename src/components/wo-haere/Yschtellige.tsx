@@ -28,14 +28,12 @@ interface YschtelligeProps {
 
 const AASICHT_OPTIONE: WahlOption<Aasicht>[] = AASICHT_IDS.map(id => ({
   id,
-  name: AASICHTE[id].name,
-  hiuf: AASICHTE[id].hiuf,
+  ...AASICHTE[id],
 }));
 
 const WURFART_OPTIONE: WahlOption<Wurfart>[] = WURFART_IDS.map(id => ({
   id,
-  name: WURFARTE[id].name,
-  hiuf: WURFARTE[id].hiuf,
+  ...WURFARTE[id],
 }));
 
 export default function Yschtellige({
