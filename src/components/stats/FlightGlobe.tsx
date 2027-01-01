@@ -19,6 +19,7 @@ import CityPolaroid from '@/components/stats/CityPolaroid';
 import { Button } from '@/components/ui/button';
 import type { LatLon } from '@/lib/geo/ch';
 import { formatDistanceKm } from '@/lib/stats/flights/format';
+import { toPosition, toVector } from '@/lib/stats/flights/geo';
 import type { GlobeAirport, GlobeRoute } from '@/lib/stats/flights/globe';
 import { AIRPORT_VISIT_TIERS, tierValue } from '@/lib/stats/flights/tiers';
 import { cn } from '@/lib/wo-haere/cn';
@@ -158,7 +159,6 @@ type Selection =
   | { kind: 'airport'; iata: string; label: string };
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
-const toDeg = (rad: number) => (rad * 180) / Math.PI;
 
 /**
  * The `phi` that turns a longitude to face the camera. cobe places a location
@@ -169,17 +169,11 @@ const phiFacing = (lon: number) => (3 * Math.PI) / 2 - toRad(lon);
 
 /** The point halfway along the great circle, for turning a route into view. */
 function midpoint(a: LatLon, b: LatLon): LatLon {
-  const vector = ({ lat, lon }: LatLon) => [
-    Math.cos(toRad(lat)) * Math.cos(toRad(lon)),
-    Math.cos(toRad(lat)) * Math.sin(toRad(lon)),
-    Math.sin(toRad(lat)),
-  ];
-  const [x, y, z] = vector(a).map((value, i) => value + vector(b)[i]);
+  const [ax, ay, az] = toVector(a);
+  const [bx, by, bz] = toVector(b);
+  const [lon, lat] = toPosition([ax + bx, ay + by, az + bz]);
 
-  return {
-    lat: toDeg(Math.atan2(z, Math.hypot(x, y))),
-    lon: toDeg(Math.atan2(y, x)),
-  };
+  return { lat, lon };
 }
 
 const mix = (from: Rgb, to: Rgb, amount: number): Rgb =>

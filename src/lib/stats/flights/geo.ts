@@ -46,7 +46,7 @@ export function greatCircleDistanceKm(a: LatLon, b: LatLon): number {
 
 type Vector = [x: number, y: number, z: number];
 
-const toVector = ({ lat, lon }: LatLon): Vector => {
+export const toVector = ({ lat, lon }: LatLon): Vector => {
   const phi = toRad(lat);
   const lambda = toRad(lon);
 
@@ -58,7 +58,7 @@ const toVector = ({ lat, lon }: LatLon): Vector => {
 };
 
 /** `atan2` answers in (-180, 180], so a sample can never be out of range. */
-const toPosition = ([x, y, z]: Vector): Position => [
+export const toPosition = ([x, y, z]: Vector): Position => [
   toDeg(Math.atan2(y, x)),
   toDeg(Math.atan2(z, Math.hypot(x, y))),
 ];
