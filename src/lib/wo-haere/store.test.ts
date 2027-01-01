@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { makeStorage } from '@/lib/storage.fixture';
 import { STANDARD_YSCHTELLIGE, type WurfEintrag } from '@/lib/wo-haere/types';
 
 const hooks = vi.hoisted(() => ({
@@ -19,19 +20,6 @@ vi.mock('react', () => ({
 
 type FakeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type StorageHandler = (e: Pick<StorageEvent, 'key'>) => void;
-
-const makeStorage = (initial: Record<string, string> = {}) => {
-  const store: Record<string, string> = { ...initial };
-  return {
-    getItem: (key: string) => (key in store ? store[key] : null),
-    setItem: (key: string, value: string) => {
-      store[key] = String(value);
-    },
-    removeItem: (key: string) => {
-      delete store[key];
-    },
-  };
-};
 
 const blockedStorage = (): FakeStorage => {
   const blocked = () => {
