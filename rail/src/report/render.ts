@@ -37,8 +37,8 @@ export interface ReportFeed {
   id: string;
   source: string;
   page: string;
-  filename: string | null;
-  issued: string | null;
+  filename: string;
+  issued: string;
 }
 
 export interface ReportInput {
@@ -115,8 +115,8 @@ function heading(input: ReportInput): string {
       [
         ['Feed', code(feed.id)],
         ['Source', `[${feed.source}](${feed.page})`],
-        ['Archive', feed.filename === null ? null : code(feed.filename)],
-        ['Published', feed.issued === null ? null : feed.issued.slice(0, 10)],
+        ['Archive', code(feed.filename)],
+        ['Published', feed.issued.slice(0, 10)],
         ...osm,
       ],
     ),

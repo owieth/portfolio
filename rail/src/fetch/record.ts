@@ -34,21 +34,21 @@ export interface FeedRecord {
   source: 'opentransportdata';
   timetableYear: number;
   dataset: {
-    id: string | null;
+    id: string;
     /** The human page, so a reader can go and look. */
     page: string;
     /** The DCAT URL actually requested, after the redirect. */
-    catalogUrl: string | null;
+    catalogUrl: string;
     uuid: string | null;
     validFrom: string | null;
     validTo: string | null;
   };
   resource: {
     /** CKAN resource uuid — immutable per publication, and the cache key. */
-    id: string | null;
-    filename: string | null;
+    id: string;
+    filename: string;
     /** Verbatim, including the +02:00: the offset is evidence of who published it. */
-    issued: string | null;
+    issued: string;
     modified: string | null;
     declaredBytes: number | null;
     license: string | null;
@@ -164,7 +164,7 @@ export interface CacheState {
  */
 export function decideCache(
   record: FeedRecord | null,
-  expectedResourceId: string | null,
+  expectedResourceId: string,
   state: CacheState,
 ): 'hit' | 'download' {
   if (record === null) {
@@ -178,8 +178,5 @@ export function decideCache(
   // The CKAN resource uuid is immutable per publication — a new zip is always a
   // new resource, never a new body behind the same id — so matching it is a
   // strictly stronger check than an ETag, and it costs no request.
-  return record.resource.id !== null &&
-    record.resource.id === expectedResourceId
-    ? 'hit'
-    : 'download';
+  return record.resource.id === expectedResourceId ? 'hit' : 'download';
 }

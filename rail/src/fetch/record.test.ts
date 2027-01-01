@@ -82,13 +82,7 @@ describe('withoutQuery', () => {
 });
 
 describe('decideCache', () => {
-  const CASES: [
-    string,
-    FeedRecord | null,
-    string | null,
-    CacheState,
-    string,
-  ][] = [
+  const CASES: [string, FeedRecord | null, string, CacheState, string][] = [
     [
       'a matching resource id and a complete directory',
       record(),
