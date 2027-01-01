@@ -1,4 +1,4 @@
-import type { GeoPoint } from '@/lib/stats/flights/geo';
+import type { LatLon } from '@/lib/geo/ch';
 import { airportVisits, rankRoutes } from '@/lib/stats/flights/stats';
 import type { Airport, FlightLeg } from '@/lib/stats/flights/types';
 
@@ -13,7 +13,7 @@ import type { Airport, FlightLeg } from '@/lib/stats/flights/types';
  * by accident.
  */
 
-export interface GlobeEndpoint extends GeoPoint {
+export interface GlobeEndpoint extends LatLon {
   iata: string;
   city: string;
 }

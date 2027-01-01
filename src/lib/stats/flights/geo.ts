@@ -9,16 +9,8 @@
  * treatment for `prefersReducedMotion`.
  */
 
+import type { LatLon } from '@/lib/geo/ch';
 import type { MultiLineString, Position } from '@/lib/stats/flights/types';
-
-/**
- * Structural on purpose, so an `Airport` passes straight in and a test can
- * reach for an airport the registry has never heard of.
- */
-export interface GeoPoint {
-  lat: number;
-  lon: number;
-}
 
 /** IUGG mean Earth radius. The 0.0088 is worth about a metre transatlantic. */
 const EARTH_RADIUS_KM = 6371.0088;
@@ -36,7 +28,7 @@ const toRad = (deg: number) => (deg * Math.PI) / 180;
 const toDeg = (rad: number) => (rad * 180) / Math.PI;
 
 /** Angular separation in radians — the part both exports are built on. */
-const centralAngle = (a: GeoPoint, b: GeoPoint): number => {
+const centralAngle = (a: LatLon, b: LatLon): number => {
   const dLat = toRad(b.lat - a.lat);
   const dLon = toRad(b.lon - a.lon);
   const h =
@@ -48,13 +40,13 @@ const centralAngle = (a: GeoPoint, b: GeoPoint): number => {
   return 2 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
 
-export function greatCircleDistanceKm(a: GeoPoint, b: GeoPoint): number {
+export function greatCircleDistanceKm(a: LatLon, b: LatLon): number {
   return EARTH_RADIUS_KM * centralAngle(a, b);
 }
 
 type Vector = [x: number, y: number, z: number];
 
-const toVector = ({ lat, lon }: GeoPoint): Vector => {
+const toVector = ({ lat, lon }: LatLon): Vector => {
   const phi = toRad(lat);
   const lambda = toRad(lon);
 
@@ -93,11 +85,7 @@ const orthogonal = ([x, y, z]: Vector): Vector => {
  * inclusive. Both endpoints come back untouched, so the arc always starts and
  * ends on the airport rather than near it.
  */
-const samplePoints = (
-  a: GeoPoint,
-  b: GeoPoint,
-  segments: number,
-): Position[] => {
+const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
   const d = centralAngle(a, b);
   const va = toVector(a);
 
@@ -141,8 +129,8 @@ const samplePoints = (
  * has a unit test rather than a look at the screen.
  */
 export function greatCirclePath(
-  a: GeoPoint,
-  b: GeoPoint,
+  a: LatLon,
+  b: LatLon,
   segments: number = DEFAULT_SEGMENTS,
 ): MultiLineString {
   const points = samplePoints(a, b, segments);

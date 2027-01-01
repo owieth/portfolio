@@ -17,8 +17,8 @@ import {
 import CityPhotoCredits from '@/components/stats/CityPhotoCredits';
 import CityPolaroid from '@/components/stats/CityPolaroid';
 import { Button } from '@/components/ui/button';
+import type { LatLon } from '@/lib/geo/ch';
 import { formatDistanceKm } from '@/lib/stats/flights/format';
-import type { GeoPoint } from '@/lib/stats/flights/geo';
 import type { GlobeAirport, GlobeRoute } from '@/lib/stats/flights/globe';
 import { AIRPORT_VISIT_TIERS, tierValue } from '@/lib/stats/flights/tiers';
 import { cn } from '@/lib/wo-haere/cn';
@@ -168,8 +168,8 @@ const toDeg = (rad: number) => (rad * 180) / Math.PI;
 const phiFacing = (lon: number) => (3 * Math.PI) / 2 - toRad(lon);
 
 /** The point halfway along the great circle, for turning a route into view. */
-function midpoint(a: GeoPoint, b: GeoPoint): GeoPoint {
-  const vector = ({ lat, lon }: GeoPoint) => [
+function midpoint(a: LatLon, b: LatLon): LatLon {
+  const vector = ({ lat, lon }: LatLon) => [
     Math.cos(toRad(lat)) * Math.cos(toRad(lon)),
     Math.cos(toRad(lat)) * Math.sin(toRad(lon)),
     Math.sin(toRad(lat)),
@@ -767,7 +767,7 @@ function GlobeTargets({
   raised: string | null;
   built: boolean;
   onSelect: (next: Selection) => void;
-  onTurnTo: (point: GeoPoint) => void;
+  onTurnTo: (point: LatLon) => void;
 }) {
   /**
    * A keyboard reader tabbing onto a dot round the back would otherwise focus
@@ -775,7 +775,7 @@ function GlobeTargets({
    * the button too in most browsers — does not yank the globe round.
    */
   const turnToOnKeyboardFocus =
-    (point: GeoPoint) => (event: FocusEvent<HTMLButtonElement>) => {
+    (point: LatLon) => (event: FocusEvent<HTMLButtonElement>) => {
       if (event.currentTarget.matches(':focus-visible')) onTurnTo(point);
     };
 
@@ -921,7 +921,7 @@ export default function FlightGlobe({
    * Tilted as well as turned: zoomed in, the box clips the sphere, and a
    * target facing the camera from too far north would take focus out of sight.
    */
-  const turnTo = (point: GeoPoint) => {
+  const turnTo = (point: LatLon) => {
     phiRef.current = phiFacing(point.lon);
     thetaRef.current = clampTheta(toRad(point.lat));
     globeRef.current?.update({

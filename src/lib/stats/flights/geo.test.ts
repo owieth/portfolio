@@ -79,7 +79,7 @@ describe('greatCircleDistanceKm', () => {
 /**
  * Tokyo and Los Angeles, the only pair here that crosses the date line.
  * Neither is in the registry — none of the 26 seeded flights leaves Europe
- * and the Atlantic — which is why `greatCirclePath` takes a bare `GeoPoint`
+ * and the Atlantic — which is why `greatCirclePath` takes a bare `LatLon`
  * rather than an `AirportCode`.
  */
 const NRT = { lat: 35.7647, lon: 140.3863 };
