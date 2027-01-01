@@ -63,10 +63,6 @@ export const INGEST = `
 /**
  * What a stored table was built from, so a later run can tell whether it still
  * answers for the CSV on disk.
- *
- * One row per source rather than one row per store, because the steps after this
- * one will have their own tables to record and a table per ledger would be a
- * worse version of the same thing.
  */
 export const LEDGER = `
   create table if not exists ${STORE}.ingest (

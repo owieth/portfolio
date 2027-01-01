@@ -1,10 +1,8 @@
 /**
  * The ids of rides, and of the rows the Trips job writes.
  *
- * Every row carries an id derived from its own contents, so an insert can end
- * `on conflict (id) do nothing` and a seed is safe to run twice. Without it a
- * second `db push --include-seed` would double the ride log, which for a table
- * whose whole purpose is counting would be the worst kind of quiet wrong.
+ * An id is made from what identifies the row, so writing the same row again
+ * finds the one already there instead of counting it twice.
  */
 
 import { createHash } from 'node:crypto';
