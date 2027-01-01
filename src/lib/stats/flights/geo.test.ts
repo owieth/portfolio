@@ -162,12 +162,6 @@ describe('greatCirclePath', () => {
     }
   });
 
-  it('honours the segment count', () => {
-    expect(
-      greatCirclePath(AIRPORTS.ZRH, AIRPORTS.JFK, 8).coordinates[0],
-    ).toHaveLength(9);
-  });
-
   it('returns drawable geometry for coincident points', () => {
     // sin(d) is zero here, and an unguarded slerp divides by it.
     const { coordinates } = greatCirclePath(AIRPORTS.ZRH, AIRPORTS.ZRH);

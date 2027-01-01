@@ -23,7 +23,7 @@ const EARTH_RADIUS_KM = 6371.0088;
  */
 export const EARTH_CIRCUMFERENCE_KM = 2 * Math.PI * EARTH_RADIUS_KM;
 
-const DEFAULT_SEGMENTS = 64;
+const SEGMENTS = 64;
 
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 const toDeg = (rad: number) => (rad * 180) / Math.PI;
@@ -65,11 +65,11 @@ export const toPosition = ([x, y, z]: Vector): Position => [
 ];
 
 /**
- * Spherical linear interpolation, `segments + 1` points from `a` to `b`
+ * Spherical linear interpolation, `SEGMENTS + 1` points from `a` to `b`
  * inclusive. Both endpoints come back untouched, so the arc always starts and
  * ends on the airport rather than near it.
  */
-const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
+const samplePoints = (a: LatLon, b: LatLon): Position[] => {
   const d = centralAngle(a, b);
   const va = toVector(a);
 
@@ -79,8 +79,8 @@ const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
   const vb = toVector(b);
   const sinD = Math.sin(d);
 
-  return Array.from({ length: segments + 1 }, (_, i) => {
-    const f = i / segments;
+  return Array.from({ length: SEGMENTS + 1 }, (_, i) => {
+    const f = i / SEGMENTS;
     const A = Math.sin((1 - f) * d) / sinD;
     const B = Math.sin(f * d) / sinD;
 
@@ -108,12 +108,8 @@ const samplePoints = (a: LatLon, b: LatLon, segments: number): Position[] => {
  * None of the seeded flights cross the date line, which is exactly why this
  * has a unit test rather than a look at the screen.
  */
-export function greatCirclePath(
-  a: LatLon,
-  b: LatLon,
-  segments: number = DEFAULT_SEGMENTS,
-): MultiLineString {
-  const points = samplePoints(a, b, segments);
+export function greatCirclePath(a: LatLon, b: LatLon): MultiLineString {
+  const points = samplePoints(a, b);
   const coordinates: Position[][] = [];
   let current: Position[] = [points[0]];
 
