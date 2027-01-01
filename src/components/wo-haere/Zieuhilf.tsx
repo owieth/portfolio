@@ -92,35 +92,8 @@ export default function Zieuhilf({
           strokeWidth={2}
         />
         <circle cx={ziel.x} cy={ziel.y} r={2.5} fill={rot} />
-        <line
-          x1={ziel.x - 23}
-          y1={ziel.y}
-          x2={ziel.x - 8}
-          y2={ziel.y}
-          stroke={rot}
-          strokeWidth={2}
-        />
-        <line
-          x1={ziel.x + 8}
-          y1={ziel.y}
-          x2={ziel.x + 23}
-          y2={ziel.y}
-          stroke={rot}
-          strokeWidth={2}
-        />
-        <line
-          x1={ziel.x}
-          y1={ziel.y - 23}
-          x2={ziel.x}
-          y2={ziel.y - 8}
-          stroke={rot}
-          strokeWidth={2}
-        />
-        <line
-          x1={ziel.x}
-          y1={ziel.y + 8}
-          x2={ziel.x}
-          y2={ziel.y + 23}
+        <path
+          d={`M${ziel.x - 23} ${ziel.y}h15m16 0h15M${ziel.x} ${ziel.y - 23}v15m0 16v15`}
           stroke={rot}
           strokeWidth={2}
         />
