@@ -24,10 +24,7 @@ export const AKTIONE = {
   nidTeilt: 'Het nid klappet',
   ufDCharte: 'Uf d Charte',
   zrugg: 'Zrügg',
-  zue: 'Zue',
-  ladet: 'Ds Pfyl flügt…',
   loslah: 'Lah los!',
-  tippMi: 'Tipp uf d Charte',
 } as const;
 
 export const YSCHTELLIGE = {
@@ -35,8 +32,6 @@ export const YSCHTELLIGE = {
   aasicht: 'Aasicht',
   wurfart: 'Wurfart',
   ton: 'Ton',
-  tonA: 'Ton a',
-  tonUs: 'Ton us',
   pfylsorte: 'Pfyl-Sorte',
 } as const;
 
@@ -63,7 +58,6 @@ export const RESULTAT = {
   voBaern: 'vo Bärn',
   wasMachsch: 'Was machsch dert?',
   preicht: 'Preicht!',
-  gnauUfsZiu: 'Gnau ufs Ziu — das git e Chueglogge!',
 } as const;
 
 export const DERNAEBE = {
@@ -95,7 +89,6 @@ export const STAEMPFEL = {
 export const FAEHLER = {
   titu: 'Öppis isch schiefgloffe',
   swisstopo: "swisstopo git grad nid Antwort. Probier's nomau.",
-  nomauProbiere: 'Nomau probiere',
 } as const;
 
 /** Canton abbreviations to Berndeutsch names. */
@@ -146,5 +139,4 @@ export type PfylsorteId = (typeof PFYLSORTE)[number]['id'];
 
 export const ATTRIBUTION = {
   swisstopo: '© swisstopo',
-  osm: '© OpenFreeMap · © OpenStreetMap',
 } as const;
