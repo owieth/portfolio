@@ -211,7 +211,7 @@ describe('expandCalendar', () => {
     });
 
     await expect(expandCalendar(feedDir, log)).rejects.toThrow(
-      'calendar.txt is missing sunday; rerun pnpm recon:data to see what the feed does carry',
+      'calendar.txt is missing sunday (it has service_id, monday, tuesday, wednesday, thursday, friday, saturday, start_date, end_date)',
     );
   });
 

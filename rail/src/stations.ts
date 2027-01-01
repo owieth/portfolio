@@ -18,12 +18,12 @@
  * cannot find.
  */
 
-import { openGtfs } from './db.ts';
+import { assertColumns, openGtfs } from './db.ts';
 import { count } from './log.ts';
 import type { Log } from './log.ts';
 import { classify, SWISS_COUNTRY } from './stations/switzerland.ts';
-import { COLUMNS, REQUIRED_COLUMNS, STATIONS } from './stations/queries.ts';
-import type { ColumnRow, StationRow } from './stations/queries.ts';
+import { REQUIRED_COLUMNS, STATIONS } from './stations/queries.ts';
+import type { StationRow } from './stations/queries.ts';
 
 export interface Station {
   /**
@@ -76,25 +76,6 @@ function tallies(counts: Map<string, number>): Tally[] {
 }
 
 /**
- * `original_stop_id` and `didok` are Swiss-profile extensions rather than core
- * GTFS, and the geOps mirror re-derives the feed with its own ids. Checking by
- * name up front turns "the mirror does not carry the Didok number" into that
- * sentence, instead of into a DuckDB binder error from inside a query.
- */
-async function assertColumns(
-  query: (sql: string) => Promise<ColumnRow[]>,
-): Promise<void> {
-  const present = new Set((await query(COLUMNS)).map(row => row.column_name));
-  const missing = REQUIRED_COLUMNS.filter(column => !present.has(column));
-
-  if (missing.length > 0) {
-    throw new Error(
-      `stops.txt is missing ${missing.join(', ')}; those are opentransportdata's own columns, so a feed without them is probably the geOps mirror — rerun pnpm recon:data to see what it does carry`,
-    );
-  }
-}
-
-/**
  * Takes the extracted feed directory rather than the `FetchedFeed` around it,
  * because `stops.txt` is all it reads and a test can then hand it a directory it
  * wrote itself instead of a stub of a download.
@@ -106,7 +87,11 @@ export async function resolveStations(
   const db = await openGtfs(gtfsDir, ['stops']);
 
   try {
-    await assertColumns(sql => db.query<ColumnRow>(sql));
+    await assertColumns(
+      db,
+      REQUIRED_COLUMNS,
+      "original_stop_id and didok are opentransportdata's own columns, so a feed without them is probably the geOps mirror",
+    );
 
     const rows = await db.query<StationRow>(STATIONS);
 
