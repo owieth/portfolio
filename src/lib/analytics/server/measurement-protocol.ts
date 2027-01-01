@@ -4,14 +4,14 @@ import {
   isServerAnalyticsEnabled,
 } from '@/lib/analytics/config';
 import { CONSENT_COOKIE } from '@/lib/analytics/consent';
-import { MAX_EVENT_NAME_LENGTH, MAX_EVENT_PARAMS } from '@/lib/analytics/events';
+import { isValidEvent } from '@/lib/analytics/events';
 import { INTERNAL_TRAFFIC_COOKIE } from '@/lib/analytics/internal-traffic';
 
 /**
  * The server-side event contract, delivered to GA4 through the Measurement
  * Protocol rather than the browser `dataLayer`. It is a union of its own — a
  * server event can never travel through client `track()` (no `window`), so the
- * two layers keep separate vocabularies while sharing the GA4 limit constants.
+ * two layers keep separate vocabularies while sharing the GA4 limits.
  *
  * Every name carries the `_server` suffix so these can never double-count the
  * client events. `name` becomes the GA4 event name; the remaining keys become
@@ -144,19 +144,6 @@ export const deriveClientId = (
     : { clientId: crypto.randomUUID(), clientSource: 'synthetic' };
 };
 
-/**
- * GA4 silently drops an event whose name exceeds 40 characters or that carries
- * more than 25 parameters. Mirrors client `isValidEvent`, reusing the same
- * pinned limits.
- */
-export const isValidServerEvent = (event: ServerAnalyticsEvent): boolean => {
-  const paramCount = Object.keys(event).filter(key => key !== 'name').length;
-
-  return (
-    event.name.length <= MAX_EVENT_NAME_LENGTH && paramCount <= MAX_EVENT_PARAMS
-  );
-};
-
 export type MeasurementProtocolPayload = {
   client_id: string;
   events: { name: string; params: Record<string, unknown> }[];
@@ -195,7 +182,7 @@ export const sendMeasurementProtocolEvent = async (
 ): Promise<void> => {
   if (!isServerAnalyticsEnabled) return;
 
-  if (process.env.NODE_ENV !== 'production' && !isValidServerEvent(event)) {
+  if (process.env.NODE_ENV !== 'production' && !isValidEvent(event)) {
     console.warn(
       '[analytics] server event exceeds GA4 limits, will be dropped',
       event,
