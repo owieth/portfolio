@@ -15,7 +15,7 @@ import Wandcharte, {
 } from '@/components/wo-haere/Wandcharte';
 import type { ZugStand } from '@/components/wo-haere/Wurfsteuerig';
 import Zieuhilf from '@/components/wo-haere/Zieuhilf';
-import { fragWurf, type Antwort } from '@/lib/wo-haere/fragWurf';
+import { fragWurf } from '@/lib/wo-haere/fragWurf';
 import type { LatLon } from '@/lib/wo-haere/geo/ch';
 import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
@@ -35,20 +35,31 @@ interface WoHaereProps {
   startWurf: LatLon | null;
 }
 
+/** What became of a dart: null when it went off the map. */
+type Landig =
+  { wurf: Wurf; ort: LatLon } | { wurf: null; status: number | null } | null;
+
 /** A dart in the air, from the throw until it lands. */
 interface Flug {
-  ort: LatLon;
   /** Whether it replays a shared ?wurf= link instead of a throw of the visitor. */
   replay: boolean;
-  /** Asked for at the throw, so that the flight hides the wait. */
-  antwort: Promise<Antwort>;
+  /** Looked up from the throw on, so that the flight hides the wait. */
+  landig: Promise<Landig>;
 }
 
-const flugUf = (ort: LatLon, replay: boolean): Flug => ({
-  ort,
-  replay,
-  antwort: fragWurf(ort),
-});
+async function suechLandig(
+  ziel: LatLon | Promise<LatLon | null>,
+): Promise<Landig> {
+  try {
+    const ort = await ziel;
+    if (!ort) return null;
+    const antwort = await fragWurf(ort);
+    return antwort.wurf ? { ...antwort, ort } : antwort;
+  } catch {
+    // Without a map nobody knows where the dart went.
+    return { wurf: null, status: null };
+  }
+}
 
 function mitti(el: HTMLElement | null) {
   if (!el) return { x: 0, y: 0 };
@@ -67,10 +78,9 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
   // The throw's own style, captured at launch so the completion event can carry
   // it once the API resolves — a ref so `zeigResultat` need not depend on it.
   const stilRef = useRef<WurfStil>('sufer');
-  // The dart in flight, or null when it is headed off the map. Captured at
-  // launch and read back once the flight animation completes — a ref for the
-  // same reason as `stilRef`: nothing renders it, so committing it would only
-  // re-render the whole game.
+  // The dart in flight, captured at launch and read back once the flight
+  // animation completes — a ref for the same reason as `stilRef`: nothing
+  // renders it, so committing it would only re-render the whole game.
   const flugRef = useRef<Flug | null>(null);
   // A replayed throw leaves its hole on the map but never joins the log, so it
   // lives here rather than in the store.
@@ -125,20 +135,6 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
     [merkWurf, wurfbuech, yschtellige.ton],
   );
 
-  const zeigAntwort = useCallback(
-    async (flug: Flug) => {
-      const antwort = await flug.antwort;
-      setLaufend(false);
-      if (antwort.wurf) {
-        zeigResultat(antwort.wurf, flug.ort, flug.replay);
-        return;
-      }
-      setFähler(true);
-      track({ name: 'throw_api_error', status: antwort.status });
-    },
-    [zeigResultat],
-  );
-
   const wurf = useCallback(
     ({ zieu, stil: wurfStil }: WurfErgebnis) => {
       if (laufend) return;
@@ -155,8 +151,10 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
       const container = handle.container();
 
       if (zieu.kind === 'pixel') {
-        const ort = handle.pixelZuOrt(zieu.x, zieu.y);
-        flugRef.current = ort && flugUf(ort, false);
+        flugRef.current = {
+          replay: false,
+          landig: suechLandig(handle.pixelZuOrt(zieu.x, zieu.y)),
+        };
         setZiel({ x: zieu.x, y: zieu.y });
         setLaufend(true);
         return;
@@ -176,19 +174,22 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         p.y <= rect.height;
 
       if (!sichtbar) handle.zeigOrt(zieu.ort);
-      flugRef.current = flugUf(zieu.ort, false);
+      flugRef.current = { replay: false, landig: suechLandig(zieu.ort) };
       setZiel(sichtbar ? p : mitti(container));
       setLaufend(true);
     },
     [laufend, teiletextZrugg],
   );
 
-  const gladet = useCallback(() => {
+  const gladet = useCallback(async () => {
     if (yschtellige.ton) thwack();
 
     const flug = flugRef.current;
+    if (!flug) return;
+    const landig = await flug.landig;
+    setLaufend(false);
 
-    if (!flug) {
+    if (!landig) {
       setResultat({
         wurf: { art: 'dernaebe', grund: 'nid_uf_der_charte', lat: 0, lon: 0 },
         ziu: null,
@@ -196,13 +197,18 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
         isPreich: false,
       });
       if (yschtellige.ton) tonDernaebe();
-      setLaufend(false);
       track({ name: 'throw_off_map' });
       return;
     }
 
-    void zeigAntwort(flug);
-  }, [zeigAntwort, yschtellige.ton]);
+    if (!landig.wurf) {
+      setFähler(true);
+      track({ name: 'throw_api_error', status: landig.status });
+      return;
+    }
+
+    zeigResultat(landig.wurf, landig.ort, flug.replay);
+  }, [yschtellige.ton, zeigResultat]);
 
   /**
    * A shared ?wurf= link replays that throw once the map is able to project
@@ -210,19 +216,19 @@ export default function WoHaere({ startWurf }: WoHaereProps) {
    * initialisation.
    *
    * A visitor who threw before the map loaded keeps their dart: the replay is
-   * skipped rather than taking over a throw that is still in flight.
+   * skipped rather than taking over their throw or its result.
    */
   const charteZwaeg = useCallback(() => {
     if (!startWurf) return;
     track({ name: 'shared_throw_opened' });
-    if (laufend) return;
+    if (wurfNr > 0) return;
     const handle = charteRef.current;
     handle?.zeigOrt(startWurf);
     setWurfNr(n => n + 1);
-    flugRef.current = flugUf(startWurf, true);
+    flugRef.current = { replay: true, landig: suechLandig(startWurf) };
     setZiel(mitti(handle?.container() ?? null));
     setLaufend(true);
-  }, [laufend, startWurf]);
+  }, [startWurf, wurfNr]);
 
   const gsammlet = gsammleteKantöne(wurfbuech);
   // Memoised because every pointer move re-renders the game, and a fresh array

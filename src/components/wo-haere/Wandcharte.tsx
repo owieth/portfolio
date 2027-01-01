@@ -8,13 +8,14 @@ import {
   useRef,
   type RefObject,
 } from 'react';
-// maplibre-gl v6 has no default export — named imports only.
-import { LngLat, Map as MlMap, Marker } from 'maplibre-gl';
+// Types only. The library itself comes from `loadMaplibre`, and one value
+// import here would bundle it back into the page's first scripts.
+import type { Map as MlMap, Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { track } from '@/lib/analytics/track';
-import { ensureMaplibreWorker } from '@/lib/maplibre/worker';
-import { CH_BOUNDS, type LatLon } from '@/lib/wo-haere/geo/ch';
+import { loadMaplibre, type Maplibre } from '@/lib/maplibre/load';
+import { CH_BOUNDS, distanceKm, type LatLon } from '@/lib/wo-haere/geo/ch';
 import {
   CH_ROOM,
   creditsFor,
@@ -39,9 +40,10 @@ export interface WandcharteHandle {
    * Screen pixel to coordinate. Returns null when the pixel is not on the
    * globe at all — on a sphere the far side of the planet also unprojects to
    * a coordinate, so the result is round-tripped and rejected if it does not
-   * land back on the same pixel.
+   * land back on the same pixel. Waits for a map that is still being built,
+   * and rejects when there is none to wait for.
    */
-  pixelZuOrt(x: number, y: number): LatLon | null;
+  pixelZuOrt(x: number, y: number): Promise<LatLon | null>;
   /**
    * Coordinate to screen pixel. Returns null when the coordinate is on the far
    * side of the globe — projecting it still yields a pixel inside the globe
@@ -49,6 +51,7 @@ export interface WandcharteHandle {
    * near the coordinate.
    */
   ortZuPixel(ort: LatLon): { x: number; y: number } | null;
+  /** Flies there, as soon as there is a map. */
   zeigOrt(ort: LatLon): void;
   container(): HTMLDivElement | null;
 }
@@ -66,7 +69,68 @@ type StyleMode = 'papier' | 'wäut';
 /** Per-map-instance state, so a replaced map never inherits stale readiness. */
 interface MapCtx {
   map: MlMap;
+  Marker: typeof Marker;
+  styleMode: StyleMode;
   styleZwaeg: boolean;
+}
+
+const styleModeFor = (aasicht: Aasicht): StyleMode =>
+  aasicht === 'charte' ? 'papier' : 'wäut';
+
+interface MapEvents {
+  onStyleLoad: () => void;
+  onEngage: () => void;
+  onLoad: () => void;
+}
+
+/** `map.remove()` releases the listeners along with the map. */
+function openMap(
+  maplibre: Maplibre,
+  container: HTMLDivElement,
+  aasicht: Aasicht,
+  { onStyleLoad, onEngage, onLoad }: MapEvents,
+): MapCtx {
+  const map = new maplibre.Map({ container, ...wandcharteOptions(aasicht) });
+  const ctx: MapCtx = {
+    map,
+    Marker: maplibre.Marker,
+    styleMode: styleModeFor(aasicht),
+    styleZwaeg: false,
+  };
+  map.on('style.load', () => {
+    ctx.styleZwaeg = true;
+    onStyleLoad();
+  });
+  map.on('mousedown', onEngage);
+  map.on('touchstart', onEngage);
+  map.on('wheel', onEngage);
+  map.once('load', onLoad);
+  return ctx;
+}
+
+function ortAmPixel(map: MlMap, x: number, y: number): LatLon | null {
+  const lngLat = map.unproject([x, y]);
+  if (!Number.isFinite(lngLat.lat) || !Number.isFinite(lngLat.lng)) return null;
+  if (Math.abs(lngLat.lat) > 90) return null;
+
+  // Round-trip guard: on the globe, pixels beyond the horizon still
+  // unproject, but they do not project back to where they came from.
+  const back = map.project(lngLat);
+  if (Math.hypot(back.x - x, back.y - y) > 2) return null;
+
+  return { lat: lngLat.lat, lon: lngLat.lng };
+}
+
+function pixelVomOrt(map: MlMap, ort: LatLon): { x: number; y: number } | null {
+  const p = map.project([ort.lon, ort.lat]);
+  if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+
+  // Far-side guard: on the globe, unproject returns the near-side point
+  // under a pixel, so a coordinate behind the horizon comes back elsewhere.
+  const back = map.unproject(p);
+  if (distanceKm({ lat: back.lat, lon: back.lng }, ort) > 1) return null;
+
+  return { x: p.x, y: p.y };
 }
 
 export default function Wandcharte({
@@ -76,17 +140,16 @@ export default function Wandcharte({
   onZwaeg,
 }: WandcharteProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MlMap | null>(null);
   const markerRef = useRef<Marker[]>([]);
   const rotationRef = useRef<number | null>(null);
   // First user touch of the globe, tracked once for the component's lifetime.
   const hasEngagedRef = useRef(false);
-  const styleModeRef = useRef<StyleMode>(
-    aasicht === 'charte' ? 'papier' : 'wäut',
-  );
   // Read inside map callbacks, which outlive any single render.
   const aasichtRef = useRef<Aasicht>(aasicht);
+  const wuerfRef = useRef<WurfEintrag[]>(wuerf);
   const ctxRef = useRef<MapCtx | null>(null);
+  /** Resolves to null when the map could not be built. */
+  const bauRef = useRef<Promise<MlMap | null>>(null);
   // Held in a ref so the map is never rebuilt just because the callback changed.
   const onZwaegRef = useRef(onZwaeg);
   useEffect(() => {
@@ -129,37 +192,17 @@ export default function Wandcharte({
   );
 
   useImperativeHandle(ref, () => ({
-    pixelZuOrt(x, y) {
-      const map = mapRef.current;
-      if (!map) return null;
-
-      const lngLat = map.unproject([x, y]);
-      if (!Number.isFinite(lngLat.lat) || !Number.isFinite(lngLat.lng))
-        return null;
-      if (Math.abs(lngLat.lat) > 90) return null;
-
-      // Round-trip guard: on the globe, pixels beyond the horizon still
-      // unproject, but they do not project back to where they came from.
-      const back = map.project(lngLat);
-      if (Math.hypot(back.x - x, back.y - y) > 2) return null;
-
-      return { lat: lngLat.lat, lon: lngLat.lng };
+    async pixelZuOrt(x, y) {
+      const map = await bauRef.current;
+      if (!map) throw new Error('There is no map to look the pixel up on');
+      return ortAmPixel(map, x, y);
     },
     ortZuPixel(ort) {
-      const map = mapRef.current;
-      if (!map) return null;
-      const p = map.project([ort.lon, ort.lat]);
-      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
-
-      // Far-side guard: on the globe, unproject returns the near-side point
-      // under a pixel, so a coordinate behind the horizon comes back elsewhere.
-      const back = map.unproject(p);
-      if (back.distanceTo(new LngLat(ort.lon, ort.lat)) > 1000) return null;
-
-      return { x: p.x, y: p.y };
+      const map = ctxRef.current?.map;
+      return map ? pixelVomOrt(map, ort) : null;
     },
-    zeigOrt(ort) {
-      const map = mapRef.current;
+    async zeigOrt(ort) {
+      const map = await bauRef.current;
       if (!map) return;
       stopRotation();
       const target = {
@@ -210,64 +253,20 @@ export default function Wandcharte({
     }
   }, []);
 
-  // One map instance for the component's lifetime; the view mode only swaps
-  // the style and projection, which keeps the dart holes and camera alive.
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current) return;
+  /** Moves the camera to what the view mode shows, on the style it needs. */
+  const richtUus = useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    const { map } = ctx;
 
-    ensureMaplibreWorker();
-    const map = new MlMap({
-      container,
-      ...wandcharteOptions(aasichtRef.current),
-    });
-    mapRef.current = map;
-    const ctx: MapCtx = { map, styleZwaeg: false };
-    ctxRef.current = ctx;
-
-    const onStyleLoad = () => {
-      ctx.styleZwaeg = true;
-      syncStyle();
-    };
-    const onLoad = () => onZwaegRef.current?.();
-    map.on('style.load', onStyleLoad);
-    map.on('mousedown', engage);
-    map.on('touchstart', engage);
-    map.on('wheel', engage);
-    map.once('load', onLoad);
-
-    return () => {
-      stopRotation();
-      for (const m of markerRef.current) m.remove();
-      markerRef.current = [];
-      // `map.remove()` drops every listener with the instance, so the `off`
-      // calls are redundant at runtime — they are here so the effect visibly
-      // releases what it registered.
-      map.off('style.load', onStyleLoad);
-      map.off('mousedown', engage);
-      map.off('touchstart', engage);
-      map.off('wheel', engage);
-      map.off('load', onLoad);
-      map.remove();
-      mapRef.current = null;
-      if (ctxRef.current === ctx) ctxRef.current = null;
-    };
-    // The map is created once; the view mode is read from a ref.
-  }, [engage, stopRotation, syncStyle]);
-
-  // Move the camera when the view mode changes.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    aasichtRef.current = aasicht;
+    const aasicht = aasichtRef.current;
     stopRotation();
 
-    const styleMode: StyleMode = aasicht === 'charte' ? 'papier' : 'wäut';
-    if (styleModeRef.current !== styleMode) {
-      styleModeRef.current = styleMode;
+    const styleMode = styleModeFor(aasicht);
+    if (ctx.styleMode !== styleMode) {
+      ctx.styleMode = styleMode;
       // A swap invalidates readiness; `style.load` re-runs the sync.
-      if (ctxRef.current) ctxRef.current.styleZwaeg = false;
+      ctx.styleZwaeg = false;
       map.setStyle(styleFor(aasicht));
     }
     syncStyle();
@@ -311,24 +310,72 @@ export default function Wandcharte({
       duration: 4200,
       essential: true,
     });
-  }, [aasicht, startRotation, stopRotation, syncStyle]);
+  }, [startRotation, stopRotation, syncStyle]);
 
-  // Past throws stay pinned to the map as little dart holes.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+  /** Past throws stay pinned to the map as little dart holes. */
+  const steckLöcher = useCallback(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
 
     for (const m of markerRef.current) m.remove();
-    markerRef.current = wuerf.map(eintrag => {
+    markerRef.current = wuerfRef.current.map(eintrag => {
       const el = document.createElement('div');
       el.className = 'pfyl-loch';
       el.setAttribute('aria-hidden', 'true');
       el.title = eintrag.ziuName ?? '';
-      return new Marker({ element: el })
+      return new ctx.Marker({ element: el })
         .setLngLat([eintrag.wurf.lon, eintrag.wurf.lat])
-        .addTo(map);
+        .addTo(ctx.map);
     });
-  }, [wuerf]);
+  }, []);
+
+  // One map instance for the component's lifetime; the view mode only swaps
+  // the style and projection, which keeps the dart holes and camera alive.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    // Set first in the cleanup, so a build still waiting on the library
+    // stands down rather than opening a map nothing will remove.
+    let disposed = false;
+
+    const build = async () => {
+      const maplibre = await loadMaplibre();
+      if (disposed) return null;
+
+      ctxRef.current = openMap(maplibre, container, aasichtRef.current, {
+        onStyleLoad: syncStyle,
+        onEngage: engage,
+        onLoad: () => onZwaegRef.current?.(),
+      });
+      richtUus();
+      steckLöcher();
+      return ctxRef.current.map;
+    };
+    bauRef.current = build().catch((error: unknown) => {
+      console.error(error);
+      return null;
+    });
+
+    return () => {
+      disposed = true;
+      stopRotation();
+      for (const m of markerRef.current) m.remove();
+      markerRef.current = [];
+      ctxRef.current?.map.remove();
+      ctxRef.current = null;
+    };
+  }, [engage, richtUus, steckLöcher, stopRotation, syncStyle]);
+
+  useEffect(() => {
+    aasichtRef.current = aasicht;
+    richtUus();
+  }, [aasicht, richtUus]);
+
+  useEffect(() => {
+    wuerfRef.current = wuerf;
+    steckLöcher();
+  }, [wuerf, steckLöcher]);
 
   // Sized explicitly rather than with `absolute inset-0`: maplibre's own
   // stylesheet forces `position: relative` on .maplibregl-map, which would

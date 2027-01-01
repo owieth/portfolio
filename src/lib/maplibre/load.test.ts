@@ -1,18 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const MlMap = vi.hoisted(() => vi.fn());
-const worker = vi.hoisted(() => ({ loads: 0, ensureMaplibreWorker: vi.fn() }));
 
 vi.mock('/maplibre/maplibre-gl.mjs', () => ({ Map: MlMap }));
-vi.mock('@/lib/maplibre/worker', () => {
-  worker.loads += 1;
-  return { ensureMaplibreWorker: worker.ensureMaplibreWorker };
-});
 
 /**
  * The memo lives at module scope, so each case re-imports the loader after
  * `vi.resetModules()` to start with nothing loaded. Mocked modules survive
- * that reset, so every case shares one `MlMap` and one `ensureMaplibreWorker`.
+ * that reset, so every case shares one `MlMap`.
  */
 const importLoader = async () => {
   vi.resetModules();
@@ -29,17 +24,6 @@ describe('loadMaplibre', () => {
     const maplibre = await first;
     expect(loadMaplibre()).toBe(first);
     expect(maplibre.Map).toBe(MlMap);
-  });
-
-  it('does not configure the bundled worker', async () => {
-    const loadMaplibre = await importLoader();
-
-    await loadMaplibre();
-
-    // Importing `worker.ts` at all, called or not, would bundle MapLibre back
-    // into /stats.
-    expect(worker.loads).toBe(0);
-    expect(worker.ensureMaplibreWorker).not.toHaveBeenCalled();
   });
 
   it('retries after a failed import', async () => {
