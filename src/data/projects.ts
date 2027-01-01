@@ -51,7 +51,7 @@ export const projects: Project[] = [
     tagline:
       'Throw a dart at a map of Switzerland and let it decide where to go next.',
     year: 2026,
-    lastModified: '2026-09-21',
+    lastModified: '2027-01-01',
     stack: ['Next.js', 'MapLibre GL', 'swisstopo', 'Web Audio', 'Tailwind CSS'],
     links: [{ label: 'Play it', href: PLAY_PATH }],
     cover: woHaere(

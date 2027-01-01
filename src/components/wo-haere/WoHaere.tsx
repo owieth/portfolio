@@ -15,8 +15,6 @@ import Wandcharte, {
 } from '@/components/wo-haere/Wandcharte';
 import type { ZugStand } from '@/components/wo-haere/Wurfsteuerig';
 import Zieuhilf from '@/components/wo-haere/Zieuhilf';
-// Attribution is not rendered here: maplibre shows it from the source specs
-// (© swisstopo on the raster source, OpenFreeMap/OSM from the world style).
 import type { LatLon } from '@/lib/wo-haere/geo/ch';
 import type { Wurf } from '@/lib/wo-haere/geo/resolveHit';
 import { noechschtsZiu, reaktion } from '@/lib/wo-haere/reactions';
