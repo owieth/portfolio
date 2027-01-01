@@ -7,22 +7,17 @@ import {
   resolveConsent,
 } from '@/lib/analytics/consent';
 import { consentBootstrapScript } from '@/lib/analytics/consent-bootstrap';
+import { stubDocument, stubNavigator } from '@/lib/analytics/consent.fixture';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 /**
  * The inline script is a hand-written copy of `resolveConsent()`, so each case
  * runs it in a fresh VM context and compares its `gtag('consent', 'default', …)`
  * call with what the TypeScript version returns under the same globals.
  */
-const stubNavigator = (
-  props: { globalPrivacyControl?: boolean; doNotTrack?: string } = {},
-) => vi.stubGlobal('navigator', props);
-
-const stubDocument = (cookie = '') => vi.stubGlobal('document', { cookie });
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 const runBootstrap = (cookie: string): unknown[] => {
   const window: { dataLayer?: ArrayLike<unknown>[] } = {};
   vm.runInNewContext(consentBootstrapScript, {

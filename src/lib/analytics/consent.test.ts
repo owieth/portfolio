@@ -7,18 +7,12 @@ import {
   resolveConsent,
   writeConsentCookie,
 } from '@/lib/analytics/consent';
+import { stubDocument, stubNavigator } from '@/lib/analytics/consent.fixture';
 
 /**
  * The state machine reads `document` and `navigator` at call time, so each test
- * stubs the globals it needs. Node 21+ ships a real `navigator`, so a privacy
- * signal has to be stubbed explicitly rather than assumed absent.
+ * stubs the globals it needs.
  */
-const stubNavigator = (
-  props: { globalPrivacyControl?: boolean; doNotTrack?: string } = {},
-) => vi.stubGlobal('navigator', props);
-
-const stubDocument = (cookie = '') => vi.stubGlobal('document', { cookie });
-
 afterEach(() => {
   vi.unstubAllGlobals();
 });
