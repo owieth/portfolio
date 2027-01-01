@@ -48,7 +48,7 @@ export type ParsedOptions =
  * Confirmed against the publisher's own `dct:temporal`: the 2026 series runs
  * 2025-12-14 to 2026-12-12 and the 2027 series starts 2026-12-13.
  */
-export function secondSundayOfDecember(year: number): Date {
+export function timetableSwitch(year: number): Date {
   const first = new Date(year, 11, 1);
   const firstSunday = 1 + ((7 - first.getDay()) % 7);
   return new Date(year, 11, firstSunday + 7);
@@ -60,7 +60,7 @@ export function secondSundayOfDecember(year: number): Date {
  */
 export function timetableYearOn(date: Date): number {
   const year = date.getFullYear();
-  return date >= secondSundayOfDecember(year) ? year + 1 : year;
+  return date >= timetableSwitch(year) ? year + 1 : year;
 }
 
 function isSource(value: string): value is Source {

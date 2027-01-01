@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { FlagValue } from './options.ts';
 import {
   parseFetchOptions,
-  secondSundayOfDecember,
+  timetableSwitch,
   timetableYearOn,
 } from './options.ts';
 
-describe('secondSundayOfDecember', () => {
+describe('timetableSwitch', () => {
   // Checked against the publisher's own dct:temporal, which is the only reason
   // to trust the rule at all: the 2026 series runs 2025-12-14 to 2026-12-12 and
   // the 2027 series starts 2026-12-13.
@@ -18,7 +18,7 @@ describe('secondSundayOfDecember', () => {
   ];
 
   it.each(CASES)('resolves %i to %s', (year, expected) => {
-    const date = secondSundayOfDecember(year);
+    const date = timetableSwitch(year);
     expect(date.getDay(), 'the switch is always a Sunday').toBe(0);
     expect(
       `${date.getFullYear()}-12-${String(date.getDate()).padStart(2, '0')}`,
