@@ -17,6 +17,8 @@ describe('timetableSwitch', () => {
     [2025, '2025-12-14'],
     [2026, '2026-12-13'],
     [2027, '2027-12-12'],
+    // 1 December is a Saturday, which makes this the earliest switch there is.
+    [2029, '2029-12-09'],
     [2030, '2030-12-15'],
   ];
 
@@ -41,6 +43,8 @@ describe('timetableYearOn', () => {
     ['2027-01-05', 2027],
     // The second Saturday of 2030 is the 14th.
     ['2030-12-09', 2030],
+    ['2030-12-14', 2030],
+    ['2030-12-15', 2031],
   ];
 
   it.each(CASES)('on %s the timetable year is %i', (day, expected) => {
