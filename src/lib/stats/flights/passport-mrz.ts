@@ -16,17 +16,13 @@ const WIDTH = 44;
 const FILLER = '<';
 
 /**
- * Zero-padded, and clamped at zero because the MRZ alphabet has no minus.
- * Values wider than their field are left wide rather than cut: a number that
- * has outgrown its slot should push the line over 44 and lose its tail to the
- * truncation below, which is visible, rather than silently print a wrong
- * total.
+ * Zero-padded. Values wider than their field are left wide rather than cut: a
+ * number that has outgrown its slot should push the line over 44 and lose its
+ * tail to the truncation below, which is visible, rather than silently print a
+ * wrong total.
  */
 const digits = (value: number, width: number): string =>
-  String(Math.max(0, Math.round(Number.isFinite(value) ? value : 0))).padStart(
-    width,
-    '0',
-  );
+  String(Math.round(value)).padStart(width, '0');
 
 const MINUTES_PER_HOUR = 60;
 
