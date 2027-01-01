@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og';
 import SiteImage from '@/app/(site)/opengraph-image';
 import { flagDataUri } from '@/lib/stats/flights/flag-data';
 import { formatDistanceKm, formatDuration } from '@/lib/stats/flights/format';
-import { passportMapDataUri } from '@/lib/stats/flights/passport-map';
+import { passportMapSvg } from '@/lib/stats/flights/passport-map';
 import {
   chipSvg,
   circularArrowSvg,
@@ -185,7 +185,7 @@ export default async function Image() {
       >
         <img
           alt=""
-          src={passportMapDataUri(legs)}
+          src={dataUri(passportMapSvg(legs))}
           width={MAP_SIZE.width}
           height={MAP_SIZE.height}
         />

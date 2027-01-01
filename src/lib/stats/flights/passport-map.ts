@@ -81,6 +81,3 @@ export function passportMapSvg(legs: FlightLeg[]): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${MAP_SIZE.width}" height="${MAP_SIZE.height}" viewBox="0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}"><rect width="${MAP_SIZE.width}" height="${MAP_SIZE.height}" fill="${GROUND}"/><path d="${WORLD_PATH}" fill="${LAND}" fill-rule="evenodd"/>${arcs}${dots}</svg>`;
 }
-
-export const passportMapDataUri = (legs: FlightLeg[]): string =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(passportMapSvg(legs))}`;

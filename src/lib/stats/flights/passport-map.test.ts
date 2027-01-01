@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { greatCirclePath } from '@/lib/stats/flights/geo';
-import {
-  passportMapDataUri,
-  passportMapSvg,
-} from '@/lib/stats/flights/passport-map';
+import { passportMapSvg } from '@/lib/stats/flights/passport-map';
 import { MAP_SIZE } from '@/lib/stats/flights/projection';
 import { SEED } from '@/lib/stats/flights/seed.fixture';
 import { airportVisits, rankRoutes, toLegs } from '@/lib/stats/flights/stats';
@@ -79,14 +76,5 @@ describe('passportMapSvg', () => {
     expect(empty).toContain(WORLD_PATH);
     expect(empty).not.toContain('<polyline');
     expect(empty).not.toContain('<circle');
-  });
-});
-
-describe('passportMapDataUri', () => {
-  it('round-trips the svg', () => {
-    const uri = passportMapDataUri(LEGS);
-
-    expect(uri.startsWith('data:image/svg+xml;utf8,')).toBe(true);
-    expect(decodeURIComponent(uri.split(',')[1])).toBe(SVG);
   });
 });
