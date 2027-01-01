@@ -99,12 +99,6 @@ function findings(overrides: Partial<Findings> = {}): Findings {
         ],
       },
     ],
-    mirror: {
-      ok: true,
-      url: 'https://gtfs.geops.ch/dl/gtfs_complete.zip',
-      archiveBytes: 193_840_797,
-      entries: MEMBERS,
-    },
     ...overrides,
   };
 }
@@ -159,7 +153,7 @@ describe('contradictions', () => {
     expect(report).toContain(
       'OpenStreetMap is the primary geometry source, not a fallback',
     );
-    expect(report).toContain('**Neither GTFS source ships geometry.**');
+    expect(report).toContain('**The feed ships no geometry.**');
   });
 
   it('says nothing about geometry when the feed does ship shapes', () => {
@@ -250,21 +244,6 @@ describe('the funicular and operator answers', () => {
       '**1 operator of the ones searched for is absent**',
     );
     expect(report).toContain("#476's seed file");
-  });
-});
-
-describe('the mirror probe', () => {
-  it('prints the reason rather than the answer when the mirror could not be read', () => {
-    const mirror = {
-      ok: false as const,
-      url: 'https://gtfs.geops.ch/dl/gtfs_complete.zip',
-      reason: 'asked for bytes=-66560 and got 200, not 206 Partial Content',
-    };
-
-    const report = render(findings({ mirror }));
-
-    expect(report).toContain('could not be checked — asked for bytes=-66560');
-    expect(report).toContain('The geOps mirror could not be checked.');
   });
 });
 

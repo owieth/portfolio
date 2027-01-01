@@ -23,7 +23,6 @@ import type {
   SampleRow,
   VariantRow,
 } from './queries.ts';
-import type { MirrorProbe } from './mirror.ts';
 
 export interface FeedIdentity {
   id: string;
@@ -52,7 +51,6 @@ export interface Findings {
   variants: VariantRow[];
   exceptions: SampleRow[];
   operators: OperatorProbe[];
-  mirror: MirrorProbe;
 }
 
 const GEOMETRY_DATASET = {
@@ -124,19 +122,13 @@ function heading(findings: Findings): string {
  */
 function contradictions(findings: Findings): string[] {
   const found: string[] = [];
-  const { feed, categories, agencies, mirror } = findings;
+  const { feed, categories, agencies } = findings;
 
   if (!feed.members.includes('shapes.txt')) {
-    const mirrorSays = mirror.ok
-      ? mirror.entries.includes('shapes.txt')
-        ? ' The geOps mirror does have one.'
-        : ' The geOps mirror does not have one either.'
-      : ' The geOps mirror could not be checked.';
-
     found.push(
       'The README says GTFS `shapes.txt` "is checked first; if it covers most' +
         ' lines, OSM becomes the fallback rather than the primary source".' +
-        ` There is no \`shapes.txt\` in this feed.${mirrorSays}` +
+        ' There is no `shapes.txt` in this feed.' +
         ' OpenStreetMap is the primary geometry source, not a fallback, and' +
         ' #479/#480 are on the critical path rather than optional.',
     );
@@ -400,15 +392,9 @@ function sectionLineNumber(findings: Findings): string {
 }
 
 function sectionGeometry(findings: Findings): string {
-  const { feed, mirror } = findings;
+  const { feed } = findings;
 
   const official = feed.members.includes('shapes.txt');
-
-  const mirrorLine = mirror.ok
-    ? `- **geOps mirror** (\`${mirror.url}\`, ${(mirror.archiveBytes / 1_000_000).toFixed(0)} MB):` +
-      ` ${mirror.entries.includes('shapes.txt') ? '**has** `shapes.txt`' : 'no `shapes.txt`'}.` +
-      ` Members: ${mirror.entries.map(name => `\`${name}\``).join(', ')}.`
-    : `- **geOps mirror** (\`${mirror.url}\`): could not be checked — ${mirror.reason}.`;
 
   return [
     '## 4. Is there a `shapes.txt`',
@@ -416,7 +402,6 @@ function sectionGeometry(findings: Findings): string {
     `- **Official feed** (\`${feed.id}\`):` +
       ` ${official ? '**has** `shapes.txt`' : 'no `shapes.txt`'}.` +
       ` Members: ${feed.members.map(name => `\`${name}\``).join(', ')}.`,
-    mirrorLine,
     `- **${GEOMETRY_DATASET.name}** (\`${GEOMETRY_DATASET.layer}\`): line geometry for the` +
       ' Swiss network exists and is public, but it is a geodata layer keyed on the BAV' +
       ' line number, not on anything in the GTFS feed. Joining it would mean first' +
@@ -425,7 +410,7 @@ function sectionGeometry(findings: Findings): string {
     '',
     official
       ? '**The feed has geometry.** Check its coverage before committing to Overpass.'
-      : '**Neither GTFS source ships geometry.** The README has this the wrong way round:' +
+      : '**The feed ships no geometry.** The README has this the wrong way round:' +
         ' OpenStreetMap is the only practical source of line shapes, so #479 and #480' +
         ' are the primary path and there is no GTFS fallback behind them. The BAV layer' +
         ' is a second-order option that costs a join the feed cannot currently support.',
