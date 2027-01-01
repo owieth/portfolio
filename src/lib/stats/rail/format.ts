@@ -26,3 +26,10 @@ export const formatTermini = ({
   [trueTerminalA, trueTerminalB]
     .map(name => name.replace(/ \([A-Z]\)$/, ''))
     .join(' – ');
+
+/**
+ * Pinned rather than left to the server's default locale, so the order is the
+ * same whichever machine renders the page. Numeric, so the S2 comes before
+ * the S10.
+ */
+export const COLLATOR = new Intl.Collator('de-CH', { numeric: true });
