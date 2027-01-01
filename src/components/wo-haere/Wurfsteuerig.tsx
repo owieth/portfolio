@@ -43,11 +43,6 @@ interface WurfsteuerigProps {
 const HIUF =
   'rounded-full bg-white/85 px-3 py-1 text-xs text-stone-700 shadow-sm dark:bg-stone-900/85 dark:text-stone-300';
 
-const ZUG_ART: Record<'zieh' | 'schlüder', ZugArt> = {
-  zieh: 'zrugg',
-  schlüder: 'häre',
-};
-
 export default function Wurfsteuerig({
   wurfart,
   gsperrt,
@@ -73,7 +68,7 @@ export default function Wurfsteuerig({
   // A drag interrupted by unmounting must not leave an oscillator running.
   useEffect(() => tonUs, [tonUs]);
 
-  const art = wurfart === 'schlüder' ? ZUG_ART.schlüder : ZUG_ART.zieh;
+  const art: ZugArt = wurfart === 'schlüder' ? 'häre' : 'zrugg';
 
   // The pointer-drag path serves both drag modes; the mode names the method.
   const dragMethod = wurfart === 'schlüder' ? 'fling' : 'drag';
