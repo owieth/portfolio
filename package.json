@@ -17,7 +17,6 @@
     "react-doctor": "react-doctor",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prettier": "prettier --write .",
     "og:world": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/og-world.mjs",
     "og:flags": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/og-flags.mjs",
     "vocab:wo-haere": "node scripts/wo-haere-vocab.mjs",
