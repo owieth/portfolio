@@ -79,7 +79,6 @@ describe('loadFlights', () => {
       configured: true,
       flights: [
         {
-          id: '3b0c6f2a-0000-4000-8000-000000000001',
           flownOn: '2017-07-14',
           origin: 'ZRH',
           destination: 'BCN',

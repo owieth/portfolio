@@ -7,8 +7,8 @@
  * from `Tables<'flights'>` in `@/lib/supabase/database.types`. Mapping the
  * snake_case row onto it belongs to the page that runs the query; keeping the
  * generated type out of here is what keeps this layer free of Supabase.
- * `created_at` has no counterpart — it orders rows inside Postgres and says
- * nothing the page renders.
+ * `id` and `created_at` have no counterpart: they identify and order rows
+ * inside Postgres and say nothing the page renders.
  */
 
 /**
@@ -63,7 +63,6 @@ export interface Aircraft {
 }
 
 export interface Flight {
-  id: string;
   /** `YYYY-MM-DD`. The column is a `date`, so there is no time and no zone. */
   flownOn: string;
   /**

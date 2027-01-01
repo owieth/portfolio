@@ -74,9 +74,7 @@ describe('toLegs', () => {
   it('preserves input order', () => {
     // Ordering belongs to the query. If this ever sorts, the flight log and
     // the globe stop agreeing on which flight is which.
-    expect(SEED_LEGS.map(({ flight }) => flight.id)).toEqual(
-      SEED_FLIGHTS.map(({ id }) => id),
-    );
+    expect(SEED_LEGS.map(({ flight }) => flight)).toEqual(SEED_FLIGHTS);
   });
 
   it('skips a flight with an unknown code and says which one', () => {
@@ -84,7 +82,7 @@ describe('toLegs', () => {
     // not the value, and there is no airports table to foreign-key against.
     // Silently counting a zero-distance leg would put the error in the totals.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const typo: Flight = { ...SEED_FLIGHTS[0], id: 'typo', destination: 'XXX' };
+    const typo: Flight = { ...SEED_FLIGHTS[0], destination: 'XXX' };
 
     const legs = toLegs([...SEED_FLIGHTS, typo]);
 
@@ -408,8 +406,8 @@ describe('flightSuperlatives', () => {
     // about which Basel leg is the shortest.
     const reversed = flightSuperlatives([...SEED_LEGS].reverse());
 
-    expect(reversed.shortest?.flight.id).toBe(shortest?.flight.id);
-    expect(reversed.longest?.flight.id).toBe(longest?.flight.id);
+    expect(reversed.shortest?.flight).toBe(shortest?.flight);
+    expect(reversed.longest?.flight).toBe(longest?.flight);
   });
 
   it('answers with the same flight twice for a log of one', () => {

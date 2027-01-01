@@ -46,7 +46,6 @@ export type FlightsResult =
   | { configured: true; error?: string; flights: Flight[] };
 
 const toFlight = (row: Tables<'flights'>): Flight => ({
-  id: row.id,
   flownOn: row.flown_on,
   origin: row.origin,
   destination: row.destination,
