@@ -70,6 +70,17 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Only the current version, so that the answer for a file that is gone
+        // can never be kept for a year.
+        source: `/maplibre/${maplibreVersion}/:file`,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
     ];
   },
 };
