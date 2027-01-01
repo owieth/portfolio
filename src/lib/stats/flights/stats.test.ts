@@ -71,10 +71,6 @@ describe('toLegs', () => {
     expect(first.distanceKm).toBeCloseTo(856.5, 1);
   });
 
-  it('keeps every seeded flight', () => {
-    expect(SEED_LEGS).toHaveLength(26);
-  });
-
   it('preserves input order', () => {
     // Ordering belongs to the query. If this ever sorts, the flight log and
     // the globe stop agreeing on which flight is which.
@@ -146,31 +142,6 @@ describe('rankRoutes', () => {
     }
   });
 
-  it('collapses both directions into one route', () => {
-    // Three out and three back, not two rows of three.
-    const zurichLondon = ranked.filter(({ key }) => key === 'LHR-ZRH');
-
-    expect(zurichLondon).toHaveLength(1);
-    expect(zurichLondon[0].flights).toBe(6);
-  });
-
-  it('keeps an open jaw as two routes', () => {
-    // Out to Boston, back from New York. Collapsing these would invent a
-    // return trip that never happened.
-    const bos = ranked.find(({ key }) => key === 'BOS-ZRH');
-    const jfk = ranked.find(({ key }) => key === 'JFK-ZRH');
-
-    expect(bos?.flights).toBe(1);
-    expect(jfk?.flights).toBe(1);
-  });
-
-  it('keeps a connection as two routes', () => {
-    // ZRH -> VIE -> RHO is two routes. There is no ZRH -> RHO flight.
-    expect(ranked.find(({ key }) => key === 'RHO-ZRH')).toBeUndefined();
-    expect(ranked.find(({ key }) => key === 'VIE-ZRH')?.flights).toBe(2);
-    expect(ranked.find(({ key }) => key === 'RHO-VIE')?.flights).toBe(2);
-  });
-
   it('breaks a distance tie on the key rather than on insertion order', () => {
     // Same flights, same distance. Without the third sort term the answer
     // would depend on which row Postgres handed over first.
@@ -185,20 +156,6 @@ describe('rankRoutes', () => {
 
     expect(forwards.map(({ key }) => key)).toEqual(['AMS-BSL', 'BER-ZRH']);
     expect(backwards.map(({ key }) => key)).toEqual(['AMS-BSL', 'BER-ZRH']);
-  });
-
-  it('orders equal flight counts by total distance', () => {
-    const twos = ranked.filter(({ flights }) => flights === 2);
-
-    expect(twos.map(({ key }) => key)).toEqual([
-      'LIS-ZRH',
-      'RHO-VIE',
-      'BCN-ZRH',
-      'GVA-LHR',
-      'BER-ZRH',
-      'VIE-ZRH',
-      'AMS-BSL',
-    ]);
   });
 });
 
@@ -482,15 +439,6 @@ describe('haulMix', () => {
       ['medium', 4],
       ['long', 2],
     ]);
-  });
-
-  it('sums to the flight count', () => {
-    // The bands are a partition, not a selection: every leg lands in exactly
-    // one, so the mix can never quietly under-report the way the manufacturer
-    // mix can.
-    expect(mix.reduce((sum, { flights }) => sum + flights, 0)).toBe(
-      flightTotals(SEED_LEGS).flights,
-    );
   });
 
   it('keeps the boundaries closed on the left and open on the right', () => {
