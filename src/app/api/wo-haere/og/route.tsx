@@ -12,7 +12,6 @@ import { parseWurf } from '@/lib/wo-haere/wurfParam';
 
 export const runtime = 'nodejs';
 export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
 
 const geist = (data: Buffer, weight: 400 | 700 | 900) => ({
   name: 'Geist',

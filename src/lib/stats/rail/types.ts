@@ -8,9 +8,7 @@
  * the snake_case rows onto these; keeping the generated types out of here is
  * what keeps this layer free of Supabase.
  *
- * `created_at`, `edited_fields` and `route_ids` have no counterpart. They are
- * bookkeeping for the reconcile in rail/src/reconcile.ts and say nothing the
- * page renders.
+ * Columns the page does not read have no counterpart here.
  */
 
 export interface RailLine {
@@ -19,15 +17,9 @@ export interface RailLine {
   displayName: string;
   /** The feed's `route_desc` code, unchecked: the feed gains categories. */
   category: string;
-  networkRegion: string;
-  operators: string[];
-  terminalA: string;
-  terminalB: string;
+  /** Where the trains really end, which can be across the border. */
   trueTerminalA: string;
   trueTerminalB: string;
-  /** Null on a line seeded by hand, which has no timetable behind it. */
-  seasonal: boolean | null;
-  tripsPerWeek: number | null;
   /** Whether `public/rail/lines.geojson` has a feature with this `id`. */
   hasGeometry: boolean;
   /**
@@ -48,7 +40,6 @@ export interface RailStop {
   /** From 1, in canonical order: the trunk, then each branch block. */
   sequence: number;
   stopName: string;
-  sloid: string | null;
   /** Seven digits. Null only for a stop seeded by hand the register lacks. */
   didok: string | null;
   lat: number | null;
@@ -135,7 +126,6 @@ export interface RailCategoryProgress {
 /** A station, once however many lines it is on. */
 export interface RailStation {
   didok: string;
-  stopName: string;
   lat: number | null;
   lon: number | null;
 }

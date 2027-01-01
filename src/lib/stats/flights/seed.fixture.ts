@@ -2,8 +2,7 @@ import type { Flight } from '@/lib/stats/flights/types';
 
 /**
  * The seed, mirrored from `supabase/migrations/20260921061623_seed_flights.sql`
- * so the numbers asserted against it are the numbers the page renders. Ids
- * stand in for the generated uuids; nothing reads them.
+ * so the numbers asserted against it are the numbers the page renders.
  *
  * Shared rather than local to one suite: `stats.test.ts` derives every total
  * from it, and the registry tests assert that every `airline` and `aircraft`
@@ -16,7 +15,6 @@ import type { Flight } from '@/lib/stats/flights/types';
  */
 export const SEED = [
   {
-    id: '01',
     flownOn: '2017-07-14',
     origin: 'ZRH',
     destination: 'BCN',
@@ -26,7 +24,6 @@ export const SEED = [
     durationMinutes: 110,
   },
   {
-    id: '02',
     flownOn: '2017-07-21',
     origin: 'BCN',
     destination: 'ZRH',
@@ -36,7 +33,6 @@ export const SEED = [
     durationMinutes: 105,
   },
   {
-    id: '03',
     flownOn: '2018-03-09',
     origin: 'ZRH',
     destination: 'LHR',
@@ -46,7 +42,6 @@ export const SEED = [
     durationMinutes: 110,
   },
   {
-    id: '04',
     flownOn: '2018-03-12',
     origin: 'LHR',
     destination: 'ZRH',
@@ -56,7 +51,6 @@ export const SEED = [
     durationMinutes: 100,
   },
   {
-    id: '05',
     flownOn: '2018-09-28',
     origin: 'BSL',
     destination: 'AMS',
@@ -66,7 +60,6 @@ export const SEED = [
     durationMinutes: 90,
   },
   {
-    id: '06',
     flownOn: '2018-10-02',
     origin: 'AMS',
     destination: 'BSL',
@@ -76,7 +69,6 @@ export const SEED = [
     durationMinutes: 85,
   },
   {
-    id: '07',
     flownOn: '2019-05-17',
     origin: 'ZRH',
     destination: 'OSL',
@@ -86,7 +78,6 @@ export const SEED = [
     durationMinutes: 145,
   },
   {
-    id: '08',
     flownOn: '2019-05-24',
     origin: 'OSL',
     destination: 'ZRH',
@@ -96,7 +87,6 @@ export const SEED = [
     durationMinutes: 140,
   },
   {
-    id: '09',
     flownOn: '2019-11-01',
     origin: 'ZRH',
     destination: 'LIS',
@@ -106,7 +96,6 @@ export const SEED = [
     durationMinutes: 170,
   },
   {
-    id: '10',
     flownOn: '2019-11-08',
     origin: 'LIS',
     destination: 'ZRH',
@@ -116,7 +105,6 @@ export const SEED = [
     durationMinutes: 160,
   },
   {
-    id: '11',
     flownOn: '2021-08-13',
     origin: 'ZRH',
     destination: 'LHR',
@@ -126,7 +114,6 @@ export const SEED = [
     durationMinutes: 105,
   },
   {
-    id: '12',
     flownOn: '2021-08-16',
     origin: 'LHR',
     destination: 'ZRH',
@@ -136,7 +123,6 @@ export const SEED = [
     durationMinutes: 95,
   },
   {
-    id: '13',
     flownOn: '2022-04-22',
     origin: 'ZRH',
     destination: 'BER',
@@ -146,7 +132,6 @@ export const SEED = [
     durationMinutes: 85,
   },
   {
-    id: '14',
     flownOn: '2022-04-25',
     origin: 'BER',
     destination: 'ZRH',
@@ -156,7 +141,6 @@ export const SEED = [
     durationMinutes: 90,
   },
   {
-    id: '15',
     flownOn: '2022-09-30',
     origin: 'ZRH',
     destination: 'VIE',
@@ -166,7 +150,6 @@ export const SEED = [
     durationMinutes: 80,
   },
   {
-    id: '16',
     flownOn: '2022-09-30',
     origin: 'VIE',
     destination: 'RHO',
@@ -176,7 +159,6 @@ export const SEED = [
     durationMinutes: 135,
   },
   {
-    id: '17',
     flownOn: '2022-10-09',
     origin: 'RHO',
     destination: 'VIE',
@@ -186,7 +168,6 @@ export const SEED = [
     durationMinutes: 140,
   },
   {
-    id: '18',
     flownOn: '2022-10-09',
     origin: 'VIE',
     destination: 'ZRH',
@@ -196,7 +177,6 @@ export const SEED = [
     durationMinutes: 85,
   },
   {
-    id: '19',
     flownOn: '2023-06-02',
     origin: 'GVA',
     destination: 'LHR',
@@ -206,7 +186,6 @@ export const SEED = [
     durationMinutes: 105,
   },
   {
-    id: '20',
     flownOn: '2023-06-06',
     origin: 'LHR',
     destination: 'GVA',
@@ -216,7 +195,6 @@ export const SEED = [
     durationMinutes: 95,
   },
   {
-    id: '21',
     flownOn: '2024-02-16',
     origin: 'ZRH',
     destination: 'OSL',
@@ -226,7 +204,6 @@ export const SEED = [
     durationMinutes: 150,
   },
   {
-    id: '22',
     flownOn: '2024-02-23',
     origin: 'OSL',
     destination: 'ZRH',
@@ -236,7 +213,6 @@ export const SEED = [
     durationMinutes: 145,
   },
   {
-    id: '23',
     flownOn: '2025-03-07',
     origin: 'ZRH',
     destination: 'LHR',
@@ -246,7 +222,6 @@ export const SEED = [
     durationMinutes: 110,
   },
   {
-    id: '24',
     flownOn: '2025-03-11',
     origin: 'LHR',
     destination: 'ZRH',
@@ -256,7 +231,6 @@ export const SEED = [
     durationMinutes: 100,
   },
   {
-    id: '25',
     flownOn: '2026-05-08',
     origin: 'ZRH',
     destination: 'BOS',
@@ -266,7 +240,6 @@ export const SEED = [
     durationMinutes: 505,
   },
   {
-    id: '26',
     flownOn: '2026-05-19',
     origin: 'JFK',
     destination: 'ZRH',

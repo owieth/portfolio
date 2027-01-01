@@ -578,7 +578,6 @@ function useCobeGlobe({
     let canvas: HTMLCanvasElement | null = null;
     let frame: number | null = null;
     let previousFrameTime = 0;
-    let visible = false;
     // A reader who has asked for less motion never gets the spin at all.
     const spins = !prefersReducedMotion();
     // When the globe last had a reason to hold still; see `held`.
@@ -695,8 +694,7 @@ function useCobeGlobe({
     const intersectionObserver = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
-          visible = entry.isIntersecting;
-          if (!visible) {
+          if (!entry.isIntersecting) {
             stopSpin();
             continue;
           }

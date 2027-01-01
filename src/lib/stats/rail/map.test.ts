@@ -11,14 +11,8 @@ const line = (
   id,
   displayName,
   category: 'S',
-  networkRegion: 'test',
-  operators: ['SBB'],
-  terminalA: 'A',
-  terminalB: 'B',
   trueTerminalA: 'A',
   trueTerminalB: 'B',
-  seasonal: false,
-  tripsPerWeek: 100,
   hasGeometry,
   missingSince: null,
 });
@@ -63,7 +57,6 @@ describe('mapLines', () => {
       progress(
         {
           ...line('test:RE1', 'RE1'),
-          terminalA: 'Preglia',
           trueTerminalA: 'Domodossola (I)',
         },
         0,

@@ -22,14 +22,8 @@ const line = (id: string, category: string): RailLine => ({
   id,
   displayName: id,
   category,
-  networkRegion: 'test',
-  operators: ['SBB'],
-  terminalA: 'A',
-  terminalB: 'B',
   trueTerminalA: 'A',
   trueTerminalB: 'B',
-  seasonal: false,
-  tripsPerWeek: 100,
   hasGeometry: true,
   missingSince: null,
 });
@@ -44,7 +38,6 @@ const stop = (
   lineId,
   sequence,
   stopName: `Stop ${didok ?? sequence}`,
-  sloid: null,
   didok,
   lat: null,
   lon: null,
@@ -451,8 +444,8 @@ describe('stationsVisited', () => {
     const coverage = toCoverage(LINES, STOPS, [ride(IR1.id)]);
 
     expect(stationsVisited(STOPS, coverage)).toEqual([
-      { didok: '8500004', stopName: 'Stop 8500004', lat: null, lon: null },
-      { didok: '8500020', stopName: 'Stop 8500020', lat: null, lon: null },
+      { didok: '8500004', lat: null, lon: null },
+      { didok: '8500020', lat: null, lon: null },
     ]);
   });
 });

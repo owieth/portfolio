@@ -352,7 +352,7 @@ export function lineProgress(
  *
  * A stop with no Didok number still counts towards its line's share, but is
  * left out here, since there is nothing to tell it apart from the same station
- * on another line. The name and position are the first stop's to list it.
+ * on another line. The position is the first stop's to list it.
  */
 export function stationsVisited(
   stops: RailStop[],
@@ -361,17 +361,14 @@ export function stationsVisited(
   const covered = coveredByLine(coverage);
   const stations = new Map<string, RailStation>();
 
-  for (const { lineId, sequence, didok, stopName, lat, lon } of stops) {
+  for (const { lineId, sequence, didok, lat, lon } of stops) {
     if (didok === null || stations.has(didok)) continue;
     if (!covered.get(lineId)?.has(sequence)) continue;
 
-    stations.set(didok, { didok, stopName, lat, lon });
+    stations.set(didok, { didok, lat, lon });
   }
 
-  return [...stations.values()].sort(
-    (x, y) =>
-      x.stopName.localeCompare(y.stopName) || x.didok.localeCompare(y.didok),
-  );
+  return [...stations.values()];
 }
 
 /**
