@@ -9,8 +9,9 @@
  * treatment for `prefersReducedMotion`.
  */
 
+import type { MultiLineString, Position } from 'geojson';
+
 import type { LatLon } from '@/lib/geo/ch';
-import type { MultiLineString, Position } from '@/lib/stats/flights/types';
 
 /** IUGG mean Earth radius. The 0.0088 is worth about a metre transatlantic. */
 const EARTH_RADIUS_KM = 6371.0088;

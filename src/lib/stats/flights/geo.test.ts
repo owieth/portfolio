@@ -1,3 +1,4 @@
+import type { MultiLineString } from 'geojson';
 import { describe, expect, it } from 'vitest';
 
 import { AIRPORTS } from '@/lib/stats/flights/airports';
@@ -5,7 +6,6 @@ import {
   greatCircleDistanceKm,
   greatCirclePath,
 } from '@/lib/stats/flights/geo';
-import type { MultiLineString } from '@/lib/stats/flights/types';
 
 /**
  * Ground truth: the haversine formula at R = 6371.0088 km over the registry's
