@@ -52,8 +52,6 @@ export const CONSENT_COOKIE = 'ow_consent';
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 export const readConsentCookie = (): ConsentState | null => {
-  if (typeof document === 'undefined') return null;
-
   const match = document.cookie
     .split('; ')
     .find(row => row.startsWith(`${CONSENT_COOKIE}=`));
@@ -68,8 +66,6 @@ export const readConsentCookie = (): ConsentState | null => {
 };
 
 export const writeConsentCookie = (state: ConsentState): void => {
-  if (typeof document === 'undefined') return;
-
   const value = encodeURIComponent(JSON.stringify(state));
   document.cookie = `${CONSENT_COOKIE}=${value}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`;
 };
@@ -78,14 +74,9 @@ export const writeConsentCookie = (state: ConsentState): void => {
  * A browser privacy signal is a legally binding opt-out; it wins over the cookie
  * and the defaults alike.
  */
-export const isPrivacySignalOn = (): boolean => {
-  if (typeof navigator === 'undefined') return false;
-
-  return (
-    (navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl === true || navigator.doNotTrack === '1'
-  );
-};
+export const isPrivacySignalOn = (): boolean =>
+  (navigator as Navigator & { globalPrivacyControl?: boolean })
+    .globalPrivacyControl === true || navigator.doNotTrack === '1';
 
 export const resolveConsent = (): ConsentState => {
   if (isPrivacySignalOn()) return ALL_DENIED;

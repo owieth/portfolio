@@ -30,8 +30,6 @@ export const track = (event: AnalyticsEvent): void => {
 
   if (resolveConsent().analytics_storage !== 'granted') return;
 
-  if (typeof window === 'undefined') return;
-
   if (process.env.NODE_ENV !== 'production' && !isValidEvent(event)) {
     console.warn(
       '[analytics] event exceeds GA4 limits, will be dropped',

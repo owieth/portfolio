@@ -17,8 +17,6 @@ export const INTERNAL_TRAFFIC_COOKIE = 'ow_internal';
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 const writeInternalTrafficCookie = (maxAge: number): void => {
-  if (typeof document === 'undefined') return;
-
   document.cookie = `${INTERNAL_TRAFFIC_COOKIE}=1; path=/; max-age=${maxAge}; SameSite=Lax`;
 };
 
@@ -30,8 +28,6 @@ const writeInternalTrafficCookie = (maxAge: number): void => {
  * the cookie existed pick it up and its expiry keeps rolling forward.
  */
 export const syncInternalTrafficFlag = (search: string): void => {
-  if (typeof window === 'undefined') return;
-
   const value = new URLSearchParams(search).get(INTERNAL_TRAFFIC_PARAM);
 
   try {
@@ -50,8 +46,6 @@ export const syncInternalTrafficFlag = (search: string): void => {
 };
 
 export const isInternalTraffic = (): boolean => {
-  if (typeof window === 'undefined') return false;
-
   try {
     return window.localStorage.getItem(INTERNAL_TRAFFIC_KEY) === '1';
   } catch {
